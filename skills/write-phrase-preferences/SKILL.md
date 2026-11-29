@@ -1,6 +1,6 @@
 ---
 name: write-phrase-preferences
-description: Use when the user explicitly states a lasting phrase preference or repeatedly uses a distinctive word or phrase in their own language, suggesting that Codex should remember it for future writing.
+description: Use when the user explicitly states a lasting phrase preference or repeatedly uses a distinctive word or phrase in their own language, suggesting that the agent should remember it for future writing.
 ---
 
 # Write Phrase Preferences

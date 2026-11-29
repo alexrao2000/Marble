@@ -9,7 +9,7 @@ Shape authored prose with the user's shared loved and hated phrase lists.
 
 ## Output Contract
 
-Before drafting, read `/Users/alexrao/.codex/phrase-preferences/phrases.json` when it exists. Use it only when it is a version-1 JSON object with string-only `love` and `hate` lists.
+Before drafting, read `~/.codex/phrase-preferences/phrases.json` when it exists. Use it only when it is a version-1 JSON object with string-only `love` and `hate` lists.
 
 - Use every loved phrase actively wherever meaning and tone permit. Repetition is acceptable; version 1 has no frequency cap.
 - Produce no authored occurrence of a hated phrase.

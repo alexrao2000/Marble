@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 
-DEFAULT_PATH = Path("/Users/alexrao/.codex/phrase-preferences/phrases.json")
+DEFAULT_PATH = Path.home() / ".codex" / "phrase-preferences" / "phrases.json"
 
 
 def validate_ledger(value: object) -> dict[str, object]:

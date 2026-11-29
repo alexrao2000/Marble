@@ -4,7 +4,7 @@ description: Godot 4.5.1 may crash in its rotating logger when a sandboxed headl
 metadata:
   type: observation
   subject: Godot 4.5.1 headless on macOS under the Codex workspace-write sandbox
-  observed: 2026-10-30
+  observed: 2026-11-29
   status: active
   recheck_after_days: 30
 ---
@@ -30,3 +30,4 @@ Give one-off headless commands an explicit --log-file path inside the workspace 
 ## History
 
 - 2026-10-30 — Codex measured default-path startup crash and successful writable-log comparison; recorded the narrow sandbox condition.
+- 2026-11-29 — Reproduced signal 11 during default log rotation on the same Godot release. The Poem exchange-framing probe started and checked all twelve layouts with an explicit writable log path.

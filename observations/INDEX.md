@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Blender background Metal initialization can crash in the workspace sandbox](blender-macos-sandbox-metal-init.md) — Blender 4.5.12 LTS / macOS 27.0.1 · observed 2026-12-01 · retry through authorized background execution
+
 - [Godot spring-arm clearance follows physics updates](godot-spring-arm-turn-clearance.md) — Godot 4.5.1 headless on macOS · observed 2026-12-01 · query the updated viewing direction for same-frame camera clearance
 
 - [WebKit offline emulation can block local HTML files](webkit-offline-file-navigation.md) — Playwright WebKit 26.5 on macOS · observed 2026-12-01 · open local files in a normal context and intercept HTTP requests

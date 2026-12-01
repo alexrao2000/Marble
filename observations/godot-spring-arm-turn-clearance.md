@@ -27,4 +27,4 @@ If a custom camera changes its bearing during render updates and needs collision
 
 ## History
 
-- 2026-12-01 — Codex reproduced the stale clearance with a fixed wall and an isolated SpringArm3D, after brief camera contacts appeared during quick turns in Coffin Princess.
+- 2026-12-01 — Codex reproduced the stale clearance with a fixed wall and an isolated SpringArm3D.

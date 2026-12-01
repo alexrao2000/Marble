@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Godot spring-arm clearance follows physics updates](godot-spring-arm-turn-clearance.md) — Godot 4.5.1 headless on macOS · observed 2026-12-01 · query the updated viewing direction for same-frame camera clearance
+
 - [WebKit offline emulation can block local HTML files](webkit-offline-file-navigation.md) — Playwright WebKit 26.5 on macOS · observed 2026-12-01 · open local files in a normal context and intercept HTTP requests
 
 - [Godot stopped animation may have an invalid cursor](godot-stopped-animation-cursor.md) — Godot 4.5.1 on macOS · observed 2026-11-30 · an assigned clip can survive stop while its time cannot be queried

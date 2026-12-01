@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [WebKit offline emulation can block local HTML files](webkit-offline-file-navigation.md) — Playwright WebKit 26.5 on macOS · observed 2026-12-01 · open local files in a normal context and intercept HTTP requests
+
 - [Godot stopped animation may have an invalid cursor](godot-stopped-animation-cursor.md) — Godot 4.5.1 on macOS · observed 2026-11-30 · an assigned clip can survive stop while its time cannot be queried
 
 - [Codex creates dated folders for chats outside projects](codex-projectless-workspace-folders.md) — Codex Desktop 26.1120.50957 on macOS · observed 2026-11-29 · check the desktop chat folder setting when dates appear in the home directory

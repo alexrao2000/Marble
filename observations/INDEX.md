@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Vercel Shareable Links use the _vercel_share query parameter](vercel-shareable-link-query.md) — Vercel Deployment Protection · observed 2026-12-02 · keep access scoped to the tested deployment
+
 - [Blender background Metal initialization can crash in the workspace sandbox](blender-macos-sandbox-metal-init.md) — Blender 4.5.12 LTS / macOS 27.0.1 · observed 2026-12-01 · retry through authorized background execution
 
 - [Godot spring-arm clearance follows physics updates](godot-spring-arm-turn-clearance.md) — Godot 4.5.1 headless on macOS · observed 2026-12-01 · query the updated viewing direction for same-frame camera clearance

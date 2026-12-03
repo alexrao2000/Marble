@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Playwright WebKit rejects a synthetic 304 response](playwright-webkit-304-route-fulfill.md) — Playwright 1.62.1 · observed 2026-12-02 · return 304 from a loopback HTTP fixture
+
 - [Godot embedded-window removal can emit an input error](godot-embedded-dialog-input-removal.md) — Godot 4.5.1 embedded Window · observed 2026-12-02 · defer detaching a dialog during its pointer callback
 
 - [Godot Web logs missing interface lookups](godot-web-missing-interface-log.md) — Godot 4.5.1 JavaScriptBridge · observed 2026-12-02 · register the window object before lookup

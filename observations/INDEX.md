@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Godot headless ImageTexture readback can retain the initial pixels](godot-headless-image-texture-update.md) — Godot 4.5.1 headless on macOS · observed 2026-12-03 · compare in-place updates with fresh textures
+
 - [An open Codex browser tab requested a PNG at a fresh favicon URL](codex-browser-favicon-refresh.md) — Codex desktop in-app browser · observed 2026-12-03 · compare tab reload requests after a missing icon
 
 - [Playwright WebKit rejects a synthetic 304 response](playwright-webkit-304-route-fulfill.md) — Playwright 1.62.1 · observed 2026-12-02 · return 304 from a loopback HTTP fixture

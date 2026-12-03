@@ -30,6 +30,28 @@ tokens.
 - Tie conditional fields to actual selection state with a visible, hidden, and
   required state. Keep hidden fields out of keyboard and assistive navigation.
 
+## Loading states
+
+- Show a skeleton where an asynchronous panel would otherwise appear blank.
+  Match the loaded layout, spacing, and breakpoints so headings, controls, and
+  neighboring content keep their position. Reuse shared placeholder styles for
+  repeated cards, rows, and charts.
+- Keep existing results visible while refreshing the same view. Give progress,
+  empty results, and errors distinct states. Remove the skeleton when the
+  request settles, and expose loading through the region’s busy state and a
+  short status message. Keep the skeleton decorative and use static shapes
+  when reduced motion is requested.
+
+## Tab selection
+
+- Restore the last valid tab on reload or return. Store a stable tab ID in
+  local preferences for the relevant tab group. Resolve an explicit URL to its
+  target before reading the preference, and respect browser history for linked
+  tabs. When a preference is unavailable or invalid, use the default.
+- Restore the selected tab and its panel together. Keep keyboard focus
+  independent of automatic restoration and reveal the selected tab when the
+  navigation can scroll.
+
 ## Web starter and checks
 
 Use the [web controls stylesheet](web/controls.css) as a baseline. Keep a

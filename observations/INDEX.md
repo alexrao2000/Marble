@@ -5,6 +5,10 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Godot embedded-window removal can emit an input error](godot-embedded-dialog-input-removal.md) — Godot 4.5.1 embedded Window · observed 2026-12-02 · defer detaching a dialog during its pointer callback
+
+- [Godot Web logs missing interface lookups](godot-web-missing-interface-log.md) — Godot 4.5.1 JavaScriptBridge · observed 2026-12-02 · register the window object before lookup
+
 - [Godot hover callbacks can see the previous button state](godot-button-hover-signal-order.md) — Godot 4.5.1 Control and BaseButton · observed 2026-12-02 · use the signal direction for immediate hover previews
 
 - [Vercel Shareable Links use the _vercel_share query parameter](vercel-shareable-link-query.md) — Vercel Deployment Protection · observed 2026-12-02 · keep access scoped to the tested deployment

@@ -13,6 +13,9 @@ tokens.
   and setup controls in settings.
 - Keep text readable and use a consistent hierarchy for titles, labels, help, and
   status. Allow long labels to wrap inside the label column.
+- With a themed backdrop, leave containers and unused space transparent. Use
+  translucent or opaque surfaces where text, controls, or interaction states
+  need contrast. Keep those surfaces close to the content they support.
 
 ## Controls
 
@@ -62,8 +65,6 @@ tokens.
 - Place conversation history directly beside the app's tab rail on wide screens.
   Keep a compact history control on narrow screens. Make it easy to start fresh,
   pick up an existing conversation, and keep drafts with the conversation they belong to.
-- With a themed backdrop, use solid surfaces for text, the composer, and history.
-  Let the backdrop show through the rest of the conversation view.
 
 ## Web starter and checks
 

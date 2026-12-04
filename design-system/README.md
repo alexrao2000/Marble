@@ -52,6 +52,19 @@ tokens.
   independent of automatic restoration and reveal the selected tab when the
   navigation can scroll.
 
+## Chat
+
+- Open a new chat with one compact composer and an optional short greeting.
+  Keep examples and setup out of the way unless they help the user send a message.
+- Grow the composer with the draft. On send, show the user's message immediately,
+  move the same composer below the transcript, and keep it within reach while
+  the transcript scrolls. Keep failed messages available for retry.
+- Place conversation history directly beside the app's tab rail on wide screens.
+  Keep a compact history control on narrow screens. Make it easy to start fresh,
+  pick up an existing conversation, and keep drafts with the conversation they belong to.
+- With a themed backdrop, use solid surfaces for text, the composer, and history.
+  Let the backdrop show through the rest of the conversation view.
+
 ## Web starter and checks
 
 Use the [web controls stylesheet](web/controls.css) as a baseline. Keep a

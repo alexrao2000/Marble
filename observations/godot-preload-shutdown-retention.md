@@ -30,3 +30,5 @@ Keep the council's shared-backdrop lookup as runtime load in this project. Godot
 ## History
 
 - 2026-10-30 — Recorded after controlled call-site comparison eliminated the retention without changing scene suspension or weakening cleanup checks; engine root cause remains unisolated.
+
+- 2026-12-04 — The visual workshop produced a second call-site comparison on Godot 4.5.1 headless on macOS. With the isolated river battle restored, the complete `tests/test_visuals.gd` suite passed its assertions but reported eight retained GDScript and shader resources at shutdown. Verbose output named field visibility, map overlays, and their dependencies and showed no retained scene nodes. Changing only the workshop’s rules-script lookup from `preload` to runtime `load` made the same suite exit cleanly. This comparison does not retest the council backdrop.

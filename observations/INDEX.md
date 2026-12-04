@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Godot macOS ZIP exports can share the same staging bundle](godot-macos-zip-staging.md) — Godot 4.5.1 macOS exporter · observed 2026-12-04 · compare simultaneous exports with a shared and separate TMPDIR
+
 - [Godot logs when a lambda captures a freed node](godot-freed-lambda-capture.md) — Godot 4.5.1 GDScript on macOS · observed 2026-12-04 · compare direct and weak captures after freeing a node
 
 - [Godot headless ImageTexture readback can retain the initial pixels](godot-headless-image-texture-update.md) — Godot 4.5.1 headless on macOS · observed 2026-12-03 · compare in-place updates with fresh textures

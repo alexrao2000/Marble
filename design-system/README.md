@@ -12,7 +12,8 @@ tokens.
 - Keep one primary action per panel. Put frequent choices in the main workflow
   and setup controls in settings.
 - Keep text readable and use a consistent hierarchy for titles, labels, help, and
-  status. Allow long labels to wrap inside the label column.
+  status. Let long labels and titles wrap to fit their column. Preserve their
+  full text and avoid truncating them with ellipses.
 - With a themed backdrop, leave containers and unused space transparent. Use
   translucent or opaque surfaces where text, controls, or interaction states
   need contrast. Keep those surfaces close to the content they support.

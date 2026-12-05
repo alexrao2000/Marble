@@ -12,8 +12,11 @@ tokens.
 - Keep one primary action per panel. Put frequent choices in the main workflow
   and setup controls in settings.
 - Keep text readable and use a consistent hierarchy for titles, labels, help, and
-  status. Let long labels and titles wrap to fit their column. Preserve their
-  full text and avoid truncating them with ellipses.
+  status. Wrap or clip long titles and labels to fit. When clipping, preserve
+  the full text for tooltips and assistive technology and omit ellipsis markers.
+- Disable text selection on titles, button labels, and other interface text
+  people have no reason to copy. Keep messages, user-entered text, and copyable
+  values selectable. Give chat messages Copy and Read aloud actions.
 - With a themed backdrop, leave containers and unused space transparent. Use
   translucent or opaque surfaces where text, controls, or interaction states
   need contrast. Keep those surfaces close to the content they support.

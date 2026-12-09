@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Curie runner retries an unreachable model, then stays failed](curie-runner-model-outage-retry.md) — Curie 0.17.8 skill-tier runner · observed 2026-12-09 · return 502 from the model endpoint and read /status afterwards
+
 - [Curie with local Qwen3 could still emit reasoning with thinking disabled](curie-ollama-disabled-thinking.md) — Curie 0.17.8 / Claude Agent SDK / Ollama 0.24.0 · observed 2026-12-08 · compare SDK settings and assistant blocks in a synthetic tool turn
 
 - [Godot macOS ZIP exports can share the same staging bundle](godot-macos-zip-staging.md) — Godot 4.5.1 macOS exporter · observed 2026-12-04 · compare simultaneous exports with a shared and separate TMPDIR

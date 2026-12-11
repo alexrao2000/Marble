@@ -9,6 +9,12 @@ tokens.
 
 - Start with a shared spacing scale of 4, 8, 12, 16, 24, and 32 px. Use matching
   insets for related rows and panels and keep label baselines aligned.
+- Align the outside edges of adjacent groups. Two cards above a wide panel
+  should share its overall left and right edges. Check those relationships after
+  docking, resizing, scrolling, and switching views.
+- Keep compact values such as currency and unit labels on one line. Use
+  responsive widths, type sizes, or compact notation with access to the full
+  value. Test with realistic long amounts and names.
 - Keep one primary action per panel. Put frequent choices in the main workflow
   and setup controls in settings.
 - Keep text readable and use a consistent hierarchy for titles, labels, help, and
@@ -20,6 +26,10 @@ tokens.
 - With a themed backdrop, leave containers and unused space transparent. Use
   translucent or opaque surfaces where text, controls, or interaction states
   need contrast. Keep those surfaces close to the content they support.
+- Give interactive backdrops enough exposed area to use. Anchor object controls
+  to the object and keep their visibility in sync with it. Make decorative
+  effects optional while keeping core controls available. Respect reduced
+  motion for ambient animation and transitions.
 
 ## Controls
 
@@ -34,6 +44,14 @@ tokens.
   selected state clear, including in high-contrast mode.
 - Use one button layout for text and its icon. Center both on the same axis,
   use a fixed icon box, and leave consistent space between them.
+- Align dropdowns to their trigger, and keep the label and chevron centered
+  vertically. Offer search and keyboard navigation when the options are long.
+- Keep visual encoding, data scope, and period independently adjustable.
+  Preserve a filter while browsing away from it. When a changed parent scope
+  invalidates a dependent choice, clear it. Let users click an optional active
+  filter again to turn it off.
+- When space is tight, reflow, use well-labeled compact controls, or show that
+  more content can scroll into view. Keep labels and actions clear of cut edges.
 - Tie conditional fields to actual selection state with a visible, hidden, and
   required state. Keep hidden fields out of keyboard and assistive navigation.
 
@@ -58,17 +76,46 @@ tokens.
 - Restore the selected tab and its panel together. Keep keyboard focus
   independent of automatic restoration and reveal the selected tab when the
   navigation can scroll.
+- Draw active indicators without shifting labels or reserving a blank icon slot.
+  If navigation reveals on hover, keep it reachable with a keyboard or touch.
+  Clip the hidden state and test it during drag and scroll.
 
 ## Chat
 
 - Open a new chat with one compact composer and an optional short greeting.
   Keep examples and setup out of the way unless they help the user send a message.
+  Center a standalone greeting over the composer. Keep the active conversation
+  easy to read with aligned edges, comfortable type, and a consistent reading
+  width. Use a short list of plain-language suggestions when examples help.
 - Grow the composer with the draft. On send, show the user's message immediately,
   move the same composer below the transcript, and keep it within reach while
   the transcript scrolls. Keep failed messages available for retry.
 - Place conversation history directly beside the app's tab rail on wide screens.
   Keep a compact history control on narrow screens. Make it easy to start fresh,
   pick up an existing conversation, and keep drafts with the conversation they belong to.
+- For chat alongside ongoing work, use a nonmodal popover. If it can float,
+  dock, or expand, preserve the draft and scroll position across modes. Dock
+  within the existing layout so nearby cards reflow. Let the open panel replace
+  its launcher and restore the launcher on close.
+- Keep attachments and dropped components inline at the surrounding text size
+  and baseline. Use a small label and remove action. The composer should grow
+  only when its content needs another line. Give draggable controls a clear
+  affordance while keeping ordinary message text selectable. Check the actual
+  clipboard for layout breaks and preserve intentional multiline text.
+- Show the user turn immediately. Let fast replies begin after a brief,
+  intentional delay and fill in smoothly. Render Markdown as it streams with
+  provisional closing delimiters for incomplete formatting. Honor reduced motion.
+- Render forms and other tool output in the conversation when requested.
+  A dedicated UI action can open the same form locally. Show how the agent
+  interpreted consequential input, confirm ambiguous actions, and explain
+  visible side effects where they occur. Bring an affected offscreen region
+  into view when useful without taking the user out of the conversation.
+
+## Guided tours
+
+Point to the real control involved in each step. Move the highlight and callout
+as the tour advances, bring offscreen targets into view, and let users dismiss
+or replay the tour.
 
 ## Web starter and checks
 

@@ -32,3 +32,4 @@
 - [Visual design and product screenshots](feedback_visual_design_proportions_and_screenshots.md) — use actual populated product examples, deliberate proportions, consistent alignment and verified portable images
 - [Browser-first desktop apps](feedback_browser_first_desktop.md) — share the browser interface with the desktop wrapper unless the app is desktop-only, and always provide desktop hot reload
 - [App UI design and verification](feedback_app_ui_design_and_verification.md) — keep frequent controls near the work and visually check real, populated app workflows
+- [Agent evaluation from feedback](feedback_agent_evaluation.md) — turn observed failures into reproducible cases and check replies, actions, and resulting state

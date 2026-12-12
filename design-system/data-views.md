@@ -24,6 +24,10 @@
   make sense together. Preserve date, geography, and valid filters when
   changing views. When a combination has no useful interpretation, explain
   the available choices and keep the alternative easy to reach.
+- Keep the plot and neighboring panels in place when a point is selected or
+  its details appear. Make range zoom local to the chart and keep the report
+  dates intact. Provide a reset action and a keyboard way to zoom. Check point
+  selection and zoom at desktop and phone widths.
 - For dense plots, provide a searchable way to find a named entity. Highlight
   its marks while leaving the rest available for comparison. Distinguish a
   hover or keyboard preview from an applied selection. Make actions reflect

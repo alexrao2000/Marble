@@ -79,15 +79,21 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
 
 ## Loading states
 
-- Show a skeleton where an asynchronous panel would otherwise appear blank.
-  Match the loaded layout, spacing, and breakpoints so headings, controls, and
-  neighboring content keep their position. Reuse shared placeholder styles for
-  repeated cards, rows, and charts.
+- For a dashboard that opens onto a themed backdrop, show the backdrop first.
+  Reveal the globe after its first complete draw and reveal each panel when its
+  content is rendered. Keep unfinished surfaces out of view and keyboard
+  navigation. Use brief entrance motion and honor reduced motion.
+- When the design calls for a skeleton, match the loaded layout, spacing, and
+  breakpoints so headings, controls, and neighboring content keep their
+  position. Reuse shared placeholder styles for repeated cards, rows, and charts.
 - Keep existing results visible while refreshing the same view. Give progress,
   empty results, and errors distinct states. Remove the skeleton when the
   request settles, and expose loading through the region’s busy state and a
   short status message. Keep the skeleton decorative and use static shapes
   when reduced motion is requested.
+- Verify a full reload at the preview URL the user will open. Delay data and
+  visual assets independently to catch premature reveals. If several local
+  previews are running, identify the build and dataset behind each URL.
 
 ## Tab selection
 

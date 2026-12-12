@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Chrome toolbar popups can shrink with a viewport-relative body width](chrome-extension-toolbar-popup-viewport-width.md) — Chrome 158.0.8127.109 on macOS · observed 2026-12-11 · compare two CSS width declarations using an actual toolbar popup
+
 - [Headless Chromium previews can retain the whole HTTP response on disk](chromium-headless-preview-http-cache.md) — Chrome for Testing 156.0.8078.4 on macOS · observed 2026-12-11 · compare disposable profile cache sizes with and without no-store
 
 - [Claude Code PATH can select an older JavaScript CLI](claude-code-path-selects-old-js-cli.md) — npm 2.0.1 and native 2.1.197 on macOS · observed 2026-12-11 · compare both executables with --version

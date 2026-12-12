@@ -23,7 +23,7 @@ tokens.
   and Y-Axis as display labels. Use sentence case for help and status messages.
 - Keep titles, labels, help, and status distinct. Use a short label when space
   is tight. Let titles wrap where there is room. Keep compact labels and values
-  on one line and clip cleanly without ellipsis markers or a faded edge.
+  on one line and clip cleanly.
   Expose the full text to assistive technology. For a clipped title in a list,
   show the full text beside its row after a short hover delay or on keyboard
   focus, leaving neighboring titles readable.
@@ -35,6 +35,10 @@ tokens.
   need contrast. Keep those surfaces close to the content they support. When
   a glass panel animates in, render its blur and tint from the first visible
   frame. Check readability against the lightest and darkest parts of the scene.
+- Keep a floating control visually separate from the backdrop. Leave its
+  wrapper and gutters clear, and fade the tint or blur to transparency at
+  the perimeter. Apply the fade to the background layer so text, icons,
+  and focus rings stay crisp.
 - Give interactive backdrops enough exposed area to use. Anchor object controls
   to the object and keep their visibility in sync with it. Make decorative
   effects optional while keeping core controls available.
@@ -127,7 +131,10 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
   most important action first. Keep the active conversation easy to read with
   aligned edges, comfortable type, and a consistent reading width.
 - Derive chat titles from the first substantive request, using enough detail
-  to recognize the conversation in history.
+  to recognize the conversation in history. Let clipped titles scroll on
+  hover or keyboard focus. Fade each edge only while text is hidden beyond
+  it, including while the title moves. Keep the full title available in a
+  tooltip and honor reduced motion.
 - Keep the caret at the text start. Overlay a subdued placeholder so it takes
   up zero space in the editable line. Give the composer room to grow downward
   while keeping the first line steady. Let a floating pane expand until it

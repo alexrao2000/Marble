@@ -24,7 +24,9 @@ tokens.
 - Keep titles, labels, help, and status distinct. Use a short label when space
   is tight. Let titles wrap where there is room. Keep compact labels and values
   on one line and clip cleanly without ellipsis markers or a faded edge.
-  Expose the full text on hover or focus and to assistive technology.
+  Expose the full text to assistive technology. For a clipped title in a list,
+  show the full text beside its row after a short hover delay or on keyboard
+  focus, leaving neighboring titles readable.
 - Disable text selection on titles, button labels, and other interface text
   people have no reason to copy. Keep messages, user-entered text, and copyable
   values selectable. Give chat messages Copy and Read aloud actions.

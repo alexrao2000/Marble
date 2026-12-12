@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Claude Code PATH can select an older JavaScript CLI](claude-code-path-selects-old-js-cli.md) — npm 2.0.1 and native 2.1.197 on macOS · observed 2026-12-11 · compare both executables with --version
+
 - [Godot built-in D-pad directions listen to controller 0](godot-built-in-controller-bindings.md) — Godot 4.5.1 macOS InputMap · observed 2026-12-11 · compare default actions with device 0, device 2, and an any-device binding
 
 - [Curie runner retries an unreachable model, then stays failed](curie-runner-model-outage-retry.md) — Curie 0.17.8 skill-tier runner · observed 2026-12-09 · return 502 from the model endpoint and read /status afterwards

@@ -51,8 +51,9 @@ tokens.
   styles to text-entry controls. Give selection indicators their own fixed size
   and spacing so labels can never squeeze, stretch, or move them.
 - Use one trailing indicator column for single-choice rows. Let the label use the
-  remaining space. For compact choice groups, align the controls and keep target
-  heights consistent when the group wraps.
+  remaining space. Leave room between the indicator and the scrollbar, including
+  when the scrollbar overlays the list. For compact choice groups, align the
+  controls and keep target heights consistent when the group wraps.
 - Use one clear keyboard focus ring. When a row shows the ring for its native
   control, keep the visual ring on the row. Keep keyboard progression and the
   selected state clear, including in high-contrast mode.

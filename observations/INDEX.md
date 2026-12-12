@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Headless Chromium previews can retain the whole HTTP response on disk](chromium-headless-preview-http-cache.md) — Chrome for Testing 156.0.8078.4 on macOS · observed 2026-12-11 · compare disposable profile cache sizes with and without no-store
+
 - [Claude Code PATH can select an older JavaScript CLI](claude-code-path-selects-old-js-cli.md) — npm 2.0.1 and native 2.1.197 on macOS · observed 2026-12-11 · compare both executables with --version
 
 - [Godot built-in D-pad directions listen to controller 0](godot-built-in-controller-bindings.md) — Godot 4.5.1 macOS InputMap · observed 2026-12-11 · compare default actions with device 0, device 2, and an any-device binding

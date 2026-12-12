@@ -12,6 +12,10 @@ For any task that designs, builds, or reviews a user interface, read the [Marble
 
 When asked to make a browser app, use the [tab icon skill](/Users/alexr/Marble/skills/tab-icon/SKILL.md).
 
+## Improve the harness as you work
+
+Look for improvements during each task. Treat user corrections, repeated friction, and measured failures as evidence. Use the [feedback loop](/Users/alexr/Marble/memory/feedback_harness_improvement.md) to improve the part that let the problem through, including the harness itself. Verify durable fixes before ending the task.
+
 # Personal memory
 
 The versioned memory index is `/Users/alexr/Marble/memory/MEMORY.md`.

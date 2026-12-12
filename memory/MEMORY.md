@@ -1,4 +1,5 @@
 - [Review private context before publishing](feedback_review_private_context_before_publishing.md) — confirm repository visibility and inspect code, paths, commits, and PR metadata for unauthorized private information
+- [Improve the harness as you work](feedback_harness_improvement.md) — turn feedback and recurring friction into verified improvements to guidance, tools, and checks
 - [Implementation and test cadence](feedback_implementation_and_test_cadence.md) — implement first, batch tests and runs, and autonomously compare cadences on real project work using delivery time and rework
 - [Run checks before committing](feedback_run_checks_before_committing.md) — run relevant tests, lint, types, and builds before completed-code commits; batch implementation and report blocked checks clearly
 - [Keep personal setup out of repositories](feedback_keep_personal_setup_out_of_repositories.md) — tool setup stays local; never commit credentials, authentication, or personal configuration, even to private repositories

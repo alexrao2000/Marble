@@ -19,6 +19,8 @@ tokens.
   and setup controls in settings.
 - Use copy for information, navigation, actions, and status. Remove promotional
   subtitles and indicators that add no information. See [Interface copy](../memory/feedback_interface_copy.md).
+- Use title case for interface headings, titles, and short labels. Use X-Axis
+  and Y-Axis as display labels. Use sentence case for help and status messages.
 - Keep titles, labels, help, and status distinct. Use a short label when space
   is tight. Let titles wrap where there is room. Keep compact labels and values
   on one line and clip cleanly without ellipsis markers or a faded edge.
@@ -127,9 +129,9 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
   reaches the viewport edge, then use the available space above and cap the
   composer with internal scrolling. Store manual pane sizes separately from
   content-driven growth.
-- On send, show the user's message immediately, move the same composer below
-  the transcript, and keep it within reach while the transcript scrolls. Keep
-  failed messages available for retry.
+- On the first send, show the user’s message immediately and move the same
+  composer to the bottom of the chat surface. Let the transcript scroll above
+  it and keep failed messages available for retry.
 - Place conversation history directly beside the app's tab rail on wide screens.
   Keep a compact history control on narrow screens. Make it easy to start fresh,
   pick up an existing conversation, and keep drafts with each conversation.

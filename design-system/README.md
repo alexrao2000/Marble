@@ -131,6 +131,8 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
   reaches the viewport edge, then use the available space above and cap the
   composer with internal scrolling. Store manual pane sizes separately from
   content-driven growth.
+- Convert long plain-text pastes into removable attachments immediately.
+  Preserve the pasted text and keep short pastes inline.
 - On the first send, show the user’s message immediately and move the same
   composer to the bottom of the chat surface. Let the transcript scroll above
   it and keep failed messages available for retry.

@@ -1,0 +1,164 @@
+.ds-chat-popover {
+  position: fixed;
+  z-index: var(--ds-chat-layer, 20);
+  box-sizing: border-box;
+  width: var(--ds-chat-width, 410px);
+  height: var(--ds-chat-height, 410px);
+  color: var(--ds-ink);
+  background: var(--ds-surface-raised);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-chat-radius, 16px);
+  box-shadow: var(--ds-chat-shadow, 0 16px 50px #12182730);
+}
+.ds-chat-popover [data-chat-drag] { cursor: grab; touch-action: none; }
+.ds-chat-popover [data-chat-drag]:active { cursor: grabbing; }
+.ds-chat-popover button[data-resize-edge="nw"]::after {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-top: 1px solid var(--ds-muted);
+  border-left: 1px solid var(--ds-muted);
+  border-radius: 2px 0 0;
+  opacity: .65;
+}
+
+[data-empty][data-placeholder] { position: relative; }
+[data-empty][data-placeholder]::before {
+  position: absolute;
+  content: attr(data-placeholder);
+  color: var(--ds-muted);
+  pointer-events: none;
+}
+[contenteditable][data-placeholder] { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ds-composer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .2em;
+  max-inline-size: min(15em, 100%);
+  block-size: 1.15em;
+  box-sizing: border-box;
+  padding-inline: .38em .12em;
+  border: 1px solid var(--ds-line);
+  border-radius: .45em;
+  background: var(--ds-surface-selected);
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: -.11em;
+  white-space: nowrap;
+}
+.ds-composer-chip > span { overflow: hidden; text-overflow: ellipsis; }
+.ds-composer-chip > button {
+  flex: none;
+  border: 0;
+  border-radius: .2em;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+  padding-inline: .18em;
+}
+
+.ds-search-native { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
+.ds-search-trigger.ds-field {
+  position: relative;
+  padding-inline-end: 2em;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ds-search-trigger:disabled { opacity: .55; cursor: default; }
+.ds-search-trigger::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 13px;
+  inset-block-start: 50%;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-72%) rotate(45deg);
+}
+.ds-search-menu {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: var(--ds-menu-layer, 30);
+  padding: var(--ds-space-2);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-surface-raised);
+  color: var(--ds-ink);
+  box-shadow: 0 12px 28px #12182740;
+}
+.ds-search-menu input { box-sizing: border-box; color: inherit; font: inherit; }
+.ds-search-list { overflow: auto; overscroll-behavior: contain; }
+.ds-search-list [role="option"], .ds-search-empty:not(:empty) {
+  padding: var(--ds-space-2);
+  border-radius: var(--ds-control-radius);
+  overflow-wrap: anywhere;
+}
+.ds-search-list [role="option"]:not([aria-disabled]) { cursor: pointer; }
+.ds-search-list [aria-disabled], .ds-search-empty { color: var(--ds-muted); }
+.ds-search-list [aria-selected="true"] { font-weight: 650; }
+.ds-search-list [data-active], .ds-search-list [role="option"]:not([aria-disabled]):hover {
+  background: var(--ds-surface-selected);
+}
+
+.ds-starfield {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ds-star {
+  position: absolute;
+  width: var(--star-size, .65em);
+  height: var(--star-size, .65em);
+  color: var(--ds-star-color, #deebff);
+  background: currentColor;
+  border-radius: 50%;
+  opacity: var(--star-alpha, 1);
+}
+.ds-star-flare {
+  width: calc(var(--star-size, .65em) * 2.8);
+  height: calc(var(--star-size, .65em) * 2.8);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+}
+.ds-star[style*="--star-delay"] { animation: ds-twinkle 9s var(--star-delay) ease-in-out infinite; }
+@keyframes ds-twinkle {
+  50% { opacity: calc(var(--star-alpha, 1) * .35); }
+}
+
+.ds-globe { position: relative; isolation: isolate; inline-size: 100%; aspect-ratio: 1; }
+.ds-globe canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 50%;
+  outline-offset: -5px;
+}
+.ds-globe[data-dragging] canvas { cursor: grabbing; }
+.ds-globe-markers { position: absolute; inset: 0; pointer-events: none; }
+.ds-globe-marker {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: auto;
+  border: 1px solid var(--ds-line);
+  border-radius: 99px;
+  padding: .35em .65em;
+  background: var(--ds-surface-raised);
+  color: var(--ds-ink);
+  cursor: pointer;
+  font: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-star[style*="--star-delay"] { animation: none; }
+}

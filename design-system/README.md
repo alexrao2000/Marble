@@ -145,6 +145,9 @@ or replay the tour.
 
 ## Web starter and checks
 
+The [web component guide](web/components.md) covers the chat popover, inline composer chips,
+searchable selects, starfield, and globe.
+
 Use the [web controls stylesheet](web/controls.css) as a baseline. Keep a
 project-local copy or implement the same primitives in the project's component
 system so builds are portable. Use `ds-field` for text entry, `ds-choice` for

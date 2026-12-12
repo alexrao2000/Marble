@@ -1,0 +1,43 @@
+# Web components
+
+The components use native JavaScript modules and CSS. Copy the files you use into your project and load [controls.css](controls.css) and [components.css](components.css). The chat also uses [resize-edges.js](resize-edges.js) and [resize-edges.css](resize-edges.css). Call each initializer after its host is mounted and call `destroy()` when the host is removed. Use the design system's CSS variables to match the surrounding interface.
+
+[Demo markup](demo/index.html) · [Demo JavaScript](demo/demo.js)
+
+To run the demo, serve the repository root with `python3 -m http.server 4320 --bind 127.0.0.1` and open [the component gallery](http://127.0.0.1:4320/design-system/web/demo/).
+
+## Chat popover
+
+`createChatPopover(panel, { launcher, minWidth = 300, minHeight = 280, margin = 16 })` takes a labeled panel and a launcher button. Give the panel a heading referenced by `aria-labelledby`. Mark the move surface with `data-chat-drag` and a close button with `data-chat-close`. Use a body-level panel so an ancestor's overflow or transform does not clip the fixed position. The panel works with scrolling content and stays interactive alongside the surrounding page.
+
+Drag any side or corner to resize while keeping the opposite edge fixed. The keyboard resize button uses the arrow keys to move the top-left corner and Enter to reset the size. Escape closes the panel and restores focus. Override `--ds-chat-width`, `--ds-chat-height`, or the surface tokens to suit the host. The controller exposes `open(trigger?)` and `close()`, which can be used by shortcuts and alternative launch buttons.
+
+[Chat popover module](chat-popover.js)
+
+## Inline composer chips
+
+`createChipComposer(editor, { onChange, readDrop })` takes a labeled multiline textbox host. Supply a `data-placeholder` and set the editor's font and line height in the host theme. Drafts are arrays of strings and objects with a `label` and any additional application data. `parts()` reads the current draft, `setParts(parts)` replaces it, and `insert(parts)` inserts at the current or last editor caret. The optional `readDrop(dataTransfer)` returns parts for a recognized drop type. Returning `undefined` uses the plain-text drop handler.
+
+Pasted text stays plain text. Chips remain within the text line and can be removed with a named button. The host handles sending, keyboard shortcuts, file uploads, and persistence.
+
+[Composer chip module](composer-chips.js)
+
+## Searchable select
+
+`createSearchableSelect(select, { label, placeholder })` enhances a labeled single-choice HTML select. Its value remains available to forms and changes emit native `input` and `change` events. Options can change dynamically. Call `sync()` after setting the select's value directly without an event. Disabled choices stay visible but cannot be selected. The menu anchors to its trigger and flips above when needed. Each chart control can independently enhance its own select.
+
+[Searchable select module](searchable-select.js)
+
+## Starfield
+
+`createStarfield(host, { count = 110, seed = 481, twinkle = true })` places a pointer-transparent decorative layer in a positioned host. Use `--ds-star-color` to customize the stars and use `element.hidden` or `destroy()` to turn the effect off. Place it behind interactive content and any foreground globe. Reduced motion disables twinkle. To use one inline flare in your own navigation, position an element with the `ds-star ds-star-flare` classes inside its control and mark it `aria-hidden`.
+
+[Starfield module](starfield.js)
+
+## Globe
+
+`createGlobe(host, { yaw = 0, pitch = 15, spin = 3, markers, texture, onSelect, label })` places an orthographic globe inside a sized host. Pitch and yaw are in degrees and spin is in degrees per second. Set `spin: 0` to turn off idle rotation. Drag on either axis or use the arrow keys. Rotation coasts and settles after a drag, then resumes idle spin. Reduced motion disables coasting and idle spin.
+
+Markers use `{ label, shortLabel?, latitude, longitude }` and call `onSelect(marker)`. Only visible markers are interactive. Use `setMarkers(markers)`, `setOrientation(yaw, pitch)`, and `getOrientation()` to connect the globe to a dashboard. The built-in surface is a latitude and longitude grid. Supply a same-origin or CORS-enabled equirectangular texture URL or a readable, loaded image for map artwork.
+
+[Globe module](globe.js)

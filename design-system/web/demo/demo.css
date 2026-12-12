@@ -1,0 +1,98 @@
+:root {
+  color-scheme: dark;
+  --ds-ink: #f1f4ff;
+  --ds-muted: #a9b7d0;
+  --ds-line: #aac6ef39;
+  --ds-focus: #9fd8ff;
+  --ds-surface-selected: #263c60;
+  --ds-surface-raised: #14243c;
+  --ds-chat-shadow: 0 20px 70px #030915ae;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; background: #080f20; color: var(--ds-ink); }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: #b8d8ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.65rem); font-weight: 630; letter-spacing: -.055em; line-height: 1.04; }
+h2 { font-size: 1.15rem; font-weight: 630; }
+.sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 75% 24%, #234661a6, transparent 50%), radial-gradient(ellipse at 18% 52%, #26245579, transparent 50%);
+}
+main { position: relative; max-width: 1160px; margin: 0 auto; padding: clamp(20px, 6vw, 70px); }
+.page-heading, .section-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.page-heading { margin-bottom: 30px; }
+.page-heading a { display: inline-block; margin-bottom: 12px; font-size: .875rem; }
+.page-heading a span { color: var(--ds-muted); padding-inline: .25em; }
+.quiet, .round {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-control-radius);
+  padding: .45em .8em;
+  background: #1b2f4c;
+}
+.quiet:hover, .round:hover { background: var(--ds-surface-selected); }
+.quiet[aria-pressed="false"] { background: transparent; }
+.quiet { white-space: nowrap; font-size: .875rem; }
+.gallery { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.glass, .chat {
+  border: 1px solid var(--ds-line);
+  background: linear-gradient(150deg, #42567655, #11223bbf 70%);
+  border-radius: 18px;
+  box-shadow: 0 18px 55px #060b183d, inset 0 1px #d1e4ff16;
+}
+.glass { padding: clamp(16px, 3vw, 28px); }
+.section-heading p, .places p { color: var(--ds-muted); font-size: .875rem; }
+.chart-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-block: 21px; }
+.chart-controls label { display: block; color: var(--ds-muted); font-size: .8rem; margin-bottom: 4px; }
+.chart-controls .ds-field { font-size: .9rem; }
+.bars {
+  display: flex;
+  align-items: end;
+  gap: 5%;
+  height: clamp(130px, 22vw, 220px);
+  padding-inline: 6%;
+  border-bottom: 1px solid var(--ds-line);
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), #aac6ef1f 25%);
+}
+.bars span {
+  flex: 1;
+  height: var(--share);
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(#b3daff, #6a85c0 50%, #495f97);
+  opacity: calc(.63 + var(--bar) * .07);
+  transition: height 180ms ease;
+}
+.places p { text-align: center; }
+#globe { margin: 0 auto; max-width: 310px; }
+.ds-globe-marker { font-size: .75rem; }
+.launcher { position: fixed; right: 16px; bottom: 16px; box-shadow: 0 8px 32px #050b1b; }
+.chat { display: flex; flex-direction: column; backdrop-filter: blur(18px); }
+.chat > header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--ds-line); }
+.round { border-radius: 50%; width: 32px; height: 32px; padding: 0; }
+.transcript { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 16px; overflow: auto; }
+.transcript p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sent { align-self: end; border: 1px solid var(--ds-line); border-radius: 12px; padding: 7px 11px; background: #263c606e; }
+.composer {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  margin: 0 12px 12px;
+  padding: 6px;
+  border: 1px solid var(--ds-line);
+  border-radius: 14px;
+  background: #101c32;
+}
+.composer:focus-within { outline: 1px solid var(--ds-focus); }
+.composer [role="textbox"] { flex: 1; min-width: 0; min-height: 32px; max-height: 120px; overflow: auto; outline: none; padding: 4px 5px; }
+.send { background: #3e6397; }
+@media (max-width: 720px) { .gallery { grid-template-columns: 1fr; } }
+@media (max-width: 375px) { .chart-controls { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .bars span { transition: none; } }

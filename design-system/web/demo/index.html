@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marble UI Components</title>
+  <link rel="stylesheet" href="../controls.css">
+  <link rel="stylesheet" href="../components.css">
+  <link rel="stylesheet" href="../resize-edges.css">
+  <link rel="stylesheet" href="./demo.css">
+  <script type="module" src="./demo.js"></script>
+</head>
+<body>
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <main>
+    <header class="page-heading">
+      <div>
+        <a href="../components.md">Marble <span aria-hidden="true">/</span> Web</a>
+        <h1>Component gallery</h1>
+      </div>
+      <button type="button" class="quiet ds-focus" id="atmosphere" aria-pressed="true">Starfield</button>
+    </header>
+    <div class="gallery">
+      <section class="glass chart" aria-labelledby="activity-title">
+        <div class="section-heading">
+          <div><h2 id="activity-title">Activity</h2><p id="chart-summary"></p></div>
+          <button type="button" class="quiet ds-focus" id="attach-metric" draggable="true">Attach metric</button>
+        </div>
+        <div class="chart-controls">
+          <div><label for="metric">Metric</label><select id="metric" name="metric">
+            <option>Revenue</option><option>Deals</option><option>Average deal size</option>
+          </select></div>
+          <div><label for="market">Market</label><select id="market" name="market">
+            <option>All markets</option><option>São Paulo</option><option>London</option><option>Tokyo</option>
+          </select></div>
+          <div><label for="range">Period</label><select id="range" name="range">
+            <option>Last 6 weeks</option><option>Last 3 months</option><option>Last 6 months</option>
+          </select></div>
+        </div>
+        <div class="bars" id="bars" role="img" aria-label="Sample activity"></div>
+      </section>
+      <section class="glass places" aria-labelledby="places-title">
+        <h2 id="places-title">Markets</h2>
+        <div id="globe"></div>
+        <p>Drag to rotate. Select a market to filter activity.</p>
+      </section>
+    </div>
+  </main>
+  <button type="button" class="quiet launcher ds-focus" id="launcher">Open chat</button>
+  <section class="chat" id="chat" aria-labelledby="chat-title" hidden>
+    <header data-chat-drag>
+      <h2 id="chat-title">Chat</h2>
+      <button class="round ds-focus" type="button" data-chat-close aria-label="Close chat">×</button>
+    </header>
+    <div class="transcript" id="transcript" role="log" aria-label="Messages">
+      <p>Try attaching the Activity metric and adding a question.</p>
+    </div>
+    <form class="composer" id="composer">
+      <div id="editor" role="textbox" aria-label="Message" aria-multiline="true" data-placeholder="Ask about activity…"></div>
+      <button class="round send ds-focus" type="submit" aria-label="Send message">↑</button>
+    </form>
+  </section>
+</body>
+</html>

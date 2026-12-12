@@ -38,3 +38,7 @@ layout after it settles, using realistic inputs at desktop and phone widths.
 - Follow a link from an older reply after a different filter has been applied.
   Open it in the current tab and in a new tab. Check the destination filters
   and rows, then verify that the original popover and draft are still usable.
+
+- When changing chat cards, use the [Action cards and receipts](../design-system/README.md#action-cards-and-receipts)
+  checklist. Check the approved state, a completed action reopened from
+  history, and a failed or interrupted response at desktop and phone widths.

@@ -169,6 +169,24 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
   preview, the number of matches, and a link to the full result. For proposed
   edits, show the exact target and what will change before approval.
 
+### Action cards and receipts
+
+- Use Title Case for card headings, including confirmation and receipt cards.
+  Status and error messages use sentence case.
+- Align related cards to both edges of the same conversation column. Use the
+  same width for a save confirmation and its following change receipt.
+- Group transaction metadata with a familiar icon and its value. Use spacing
+  and wrapping between the groups. Give each group an accessible label and
+  avoid decorative dot separators.
+- Use icon buttons for familiar secondary actions such as undo. Provide an
+  accessible name and a tooltip. Use a clear text label when confirming a
+  consequential action.
+- Put action feedback beside the control it explains. Restore current status
+  when reopening saved cards, including changes made in another tab. Show a
+  completed undo as complete and retire its action. Explain when a newer
+  change blocks undo. If the outcome is unknown, check it before suggesting
+  another attempt. Keep diagnostics and internal identifiers private.
+
 ## Guided tours
 
 Point to the real control involved in each step. Move the highlight and callout

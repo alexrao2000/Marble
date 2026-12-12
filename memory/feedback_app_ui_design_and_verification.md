@@ -3,7 +3,7 @@ name: feedback-app-ui-design-and-verification
 description: Design and check actual app workflows with representative data. Put frequent controls where people use them.
 metadata:
   type: feedback
-  modified: 2026-11-23
+  modified: 2026-12-11
 ---
 
 Start with the [Marble design system](../design-system/README.md).
@@ -18,3 +18,23 @@ main view, and switching between related views. Look for truncated names, overla
 labels, awkward empty states, and lost reading positions or drafts. Fix problems
 found in the actual flow, then recheck the affected screen. Use screenshots from
 the running app as evidence when visuals are part of the deliverable.
+
+Turn interaction feedback into focused browser checks. Measure the rendered
+layout after it settles, using realistic inputs at desktop and phone widths.
+
+- Measure shared edges before and after docking, switching views, and
+  resizing. Check that hidden controls stay hidden during a drag and that
+  navigation works with reduced motion.
+- Focus an empty composer, type past the first line, and clear it. Measure
+  which edge moves, test a pane against the viewport edge, and confirm that
+  manual resizing still works. Insert an inline chip and check that a single
+  line keeps its height. Drag an actionable component into the composer and
+  confirm the drag attaches context without firing its click action. Read the
+  clipboard after selecting a message.
+- Check chart axis labels and the exact scope behind a selected mark. Try
+  long names, overlapping points, one-day ranges, empty results, and a
+  narrow viewport. Verify that hover, keyboard focus, and selection lead to
+  the intended values and actions.
+- Follow a link from an older reply after a different filter has been applied.
+  Open it in the current tab and in a new tab. Check the destination filters
+  and rows, then verify that the original popover and draft are still usable.

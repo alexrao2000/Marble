@@ -17,6 +17,8 @@ tokens.
   value. Test with realistic long amounts and names.
 - Keep one primary action per panel. Put frequent choices in the main workflow
   and setup controls in settings.
+- Use copy for information, navigation, actions, and status. Remove promotional
+  subtitles and indicators that add no information. See [Interface copy](../memory/feedback_interface_copy.md).
 - Keep text readable and use a consistent hierarchy for titles, labels, help, and
   status. Wrap or clip long titles and labels to fit. When clipping, preserve
   the full text for tooltips and assistive technology and omit ellipsis markers.
@@ -30,6 +32,11 @@ tokens.
   to the object and keep their visibility in sync with it. Make decorative
   effects optional while keeping core controls available. Respect reduced
   motion for ambient animation and transitions.
+- For a manipulable 3D backdrop, let the object itself respond to the gesture
+  and allow the full intended range of movement. Pause ambient motion during
+  manipulation and resume it after the object settles. Keep contextual markers
+  attached to their positions and hide them when those positions are out of
+  view. Dismiss a first-use hint once the gesture succeeds.
 
 ## Controls
 
@@ -54,6 +61,14 @@ tokens.
   more content can scroll into view. Keep labels and actions clear of cut edges.
 - Tie conditional fields to actual selection state with a visible, hidden, and
   required state. Keep hidden fields out of keyboard and assistive navigation.
+- When a recurring action needs confirmation, describe what will happen and how
+  to stop it. Keep the pause or stop action easy to reach and immediate.
+
+## Data views
+
+Design charts around the question, the record each mark represents, and the
+scope carried into the underlying records. See [Data views and drill-down](data-views.md)
+for chart choices, selection, axes, and links that restore an earlier result.
 
 ## Loading states
 
@@ -77,8 +92,10 @@ tokens.
   independent of automatic restoration and reveal the selected tab when the
   navigation can scroll.
 - Draw active indicators without shifting labels or reserving a blank icon slot.
-  If navigation reveals on hover, keep it reachable with a keyboard or touch.
-  Clip the hidden state and test it during drag and scroll.
+  A brief, directional slide can show movement between adjacent views. Animate
+  the indicator independently of layout and skip both motions with reduced
+  motion enabled. If navigation reveals on hover, keep it reachable with a
+  keyboard or touch. Clip the hidden state and test it during drag and scroll.
 
 ## Chat
 
@@ -87,9 +104,15 @@ tokens.
   Center a standalone greeting over the composer. Keep the active conversation
   easy to read with aligned edges, comfortable type, and a consistent reading
   width. Use a short list of plain-language suggestions when examples help.
-- Grow the composer with the draft. On send, show the user's message immediately,
-  move the same composer below the transcript, and keep it within reach while
-  the transcript scrolls. Keep failed messages available for retry.
+- Keep the caret at the text start. Overlay a subdued placeholder so it takes
+  up zero space in the editable line. Give the composer room to grow downward
+  while keeping the first line steady. Let a floating pane expand until it
+  reaches the viewport edge, then use the available space above and cap the
+  composer with internal scrolling. Store manual pane sizes separately from
+  content-driven growth.
+- On send, show the user's message immediately, move the same composer below
+  the transcript, and keep it within reach while the transcript scrolls. Keep
+  failed messages available for retry.
 - Place conversation history directly beside the app's tab rail on wide screens.
   Keep a compact history control on narrow screens. Make it easy to start fresh,
   pick up an existing conversation, and keep drafts with the conversation they belong to.
@@ -100,16 +123,19 @@ tokens.
 - Keep attachments and dropped components inline at the surrounding text size
   and baseline. Use a small label and remove action. The composer should grow
   only when its content needs another line. Give draggable controls a clear
-  affordance while keeping ordinary message text selectable. Check the actual
-  clipboard for layout breaks and preserve intentional multiline text.
+  affordance while keeping ordinary message text selectable. Copy the text
+  within the selection, preserving intentional line breaks. Limit any cleanup
+  of layout whitespace to the affected selection so copying across several
+  messages still works.
 - Show the user turn immediately. Let fast replies begin after a brief,
   intentional delay and fill in smoothly. Render Markdown as it streams with
   provisional closing delimiters for incomplete formatting. Honor reduced motion.
 - Render forms and other tool output in the conversation when requested.
   A dedicated UI action can open the same form locally. Show how the agent
   interpreted consequential input, confirm ambiguous actions, and explain
-  visible side effects where they occur. Bring an affected offscreen region
-  into view when useful without taking the user out of the conversation.
+  visible side effects where they occur. Put a link to the result in the reply
+  that produced it. Bring the affected region into view when useful and keep
+  a nonmodal chat open while the user inspects it.
 
 ## Guided tours
 

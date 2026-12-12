@@ -1,5 +1,24 @@
 # Data views and drill-down
 
+## Dashboard layout and customization
+
+- Group metrics that share a scope into a compact grid with aligned labels and
+  values. Put the shared scope once below the grid. Give the primary chart
+  space to read and place secondary detail beside it when there is room.
+  Preserve reading order when the layout stacks on smaller screens. For
+  sideways browsing, show the next item or an explicit navigation control.
+- Use existing panel edges and corners as resize targets. Keep grips out of
+  the resting layout and offer a keyboard equivalent. Move shared dividers so
+  neighbors reflow together. Check the outer edges and the bottom of the
+  viewport so users can still reach a resize edge.
+- Reorder panels, metrics, or chart controls in place with a preview of the
+  destination. Use headings, labels, or unused control surfaces as drag
+  targets. Keep clicking, text selection, and keyboard operation available.
+  Save display order independently of selected filters or values.
+- Compare the populated dashboard at desktop and phone widths. Check the
+  overall hierarchy, alignment, and use of space before judging individual
+  controls. Keep room for an interactive backdrop to be seen and used.
+
 ## Decide what each mark means
 
 - Pick the chart and its default axes from the question people came to answer.
@@ -11,12 +30,17 @@
   before plotting it. For example, a company can have one point per day in a
   time scatter and one bar for the whole period.
 - Use pie charts for categories that contribute to a meaningful whole, such as
-  revenue or transaction count. Averages belong in a comparison chart. If
-  small slices are combined, label the combined slice and preserve its actual
-  share. Offer a drill-down only when its destination can represent that scope.
+  revenue or transaction count. Averages belong in a comparison chart. With
+  a single category already selected, default to a meaningful breakdown within
+  it. If small slices are combined, label the combined slice and preserve its
+  actual share. Offer a drill-down only when its destination can represent that
+  scope.
 - Use a table when scanning exact records is the task. When a chart already
   leads to those records, show exact values on focus or selection and make the
-  underlying rows easy to open.
+  underlying rows easy to open. Sort through the column headers and indicate
+  the active direction. When users can choose page size, keep that choice
+  independent of how many rows the app fetches at once. Internal scrolling
+  should reveal additional rows.
 
 ## Scope and selection
 
@@ -25,13 +49,18 @@
   changing views. When a combination has no useful interpretation, explain
   the available choices and keep the alternative easy to reach.
 - Keep the plot and neighboring panels in place when a point is selected or
-  its details appear. Make range zoom local to the chart and keep the report
-  dates intact. Provide a reset action and a keyboard way to zoom. Check point
-  selection and zoom at desktop and phone widths.
+  its details appear. Bind annotations to the mark and its data scope so they
+  stay with the right series, metric, and dates. Make range zoom local to the
+  chart and keep the report dates intact. Provide a reset action, keyboard
+  zoom, and Escape to clear selection. Check those interactions at desktop
+  and phone widths.
 - For dense plots, provide a searchable way to find a named entity. Highlight
   its marks while leaving the rest available for comparison. Distinguish a
   hover or keyboard preview from an applied selection. Make actions reflect
   the applied scope and keep it easy to clear.
+- On a map, mark locations that have relevant data and anchor their controls
+  to the marks. Keep the selected location when it moves offscreen. Retain
+  the full set of locations in the ordinary filters.
 - Fit numeric ticks and units on one line. Give category labels enough room,
   expose their full names on focus or hover, and make horizontal scrolling
   apparent when a long comparison needs it. On narrow screens, stack details

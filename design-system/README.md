@@ -19,15 +19,18 @@ tokens.
   and setup controls in settings.
 - Use copy for information, navigation, actions, and status. Remove promotional
   subtitles and indicators that add no information. See [Interface copy](../memory/feedback_interface_copy.md).
-- Keep text readable and use a consistent hierarchy for titles, labels, help, and
-  status. Wrap or clip long titles and labels to fit. When clipping, preserve
-  the full text for tooltips and assistive technology and omit ellipsis markers.
+- Keep titles, labels, help, and status distinct. Use a short label when space
+  is tight. Let titles wrap where there is room. Keep compact labels and values
+  on one line and clip cleanly without ellipsis markers or a faded edge.
+  Expose the full text on hover or focus and to assistive technology.
 - Disable text selection on titles, button labels, and other interface text
   people have no reason to copy. Keep messages, user-entered text, and copyable
   values selectable. Give chat messages Copy and Read aloud actions.
 - With a themed backdrop, leave containers and unused space transparent. Use
   translucent or opaque surfaces where text, controls, or interaction states
-  need contrast. Keep those surfaces close to the content they support.
+  need contrast. Keep those surfaces close to the content they support. When
+  a glass panel animates in, render its blur and tint from the first visible
+  frame. Check readability against the lightest and darkest parts of the scene.
 - Give interactive backdrops enough exposed area to use. Anchor object controls
   to the object and keep their visibility in sync with it. Make decorative
   effects optional while keeping core controls available. Respect reduced
@@ -51,6 +54,10 @@ tokens.
   selected state clear, including in high-contrast mode.
 - Use one button layout for text and its icon. Center both on the same axis,
   use a fixed icon box, and leave consistent space between them.
+- Prefer icons for familiar actions such as clearing, resetting, sorting, and
+  closing. Put the control beside what it changes. Give it an accessible name
+  and a tooltip on hover or focus. Use text when an icon would leave the action
+  unclear or the user needs to review a consequence.
 - Align dropdowns to their trigger, and keep the label and chevron centered
   vertically. Offer search and keyboard navigation when the options are long.
 - Keep visual encoding, data scope, and period independently adjustable.
@@ -68,7 +75,7 @@ tokens.
 
 Design charts around the question, the record each mark represents, and the
 scope carried into the underlying records. See [Data views and drill-down](data-views.md)
-for chart choices, selection, axes, and links that restore an earlier result.
+for dashboard layout, chart choices, scope, and links that restore an earlier result.
 
 ## Loading states
 
@@ -94,16 +101,20 @@ for chart choices, selection, axes, and links that restore an earlier result.
 - Draw active indicators without shifting labels or reserving a blank icon slot.
   A brief, directional slide can show movement between adjacent views. Animate
   the indicator independently of layout and skip both motions with reduced
-  motion enabled. If navigation reveals on hover, keep it reachable with a
-  keyboard or touch. Clip the hidden state and test it during drag and scroll.
+  motion enabled. When tabs reveal from the top, slide them out and back along
+  the same edge. Keep the brand and essential controls available. Make the
+  tabs accessible by keyboard and touch, and test the hidden state during
+  drag and scroll.
 
 ## Chat
 
-- Open a new chat with one compact composer and an optional short greeting.
-  Keep examples and setup out of the way unless they help the user send a message.
-  Center a standalone greeting over the composer. Keep the active conversation
-  easy to read with aligned edges, comfortable type, and a consistent reading
-  width. Use a short list of plain-language suggestions when examples help.
+- Open a new chat with one compact composer, a round send button, and an
+  optional short greeting centered above the composer. Put useful suggestions
+  in a short vertical list below it. Use plain text for suggestions and pin the
+  most important action first. Keep the active conversation easy to read with
+  aligned edges, comfortable type, and a consistent reading width.
+- Derive chat titles from the first substantive request, using enough detail
+  to recognize the conversation in history.
 - Keep the caret at the text start. Overlay a subdued placeholder so it takes
   up zero space in the editable line. Give the composer room to grow downward
   while keeping the first line steady. Let a floating pane expand until it
@@ -115,11 +126,13 @@ for chart choices, selection, axes, and links that restore an earlier result.
   failed messages available for retry.
 - Place conversation history directly beside the app's tab rail on wide screens.
   Keep a compact history control on narrow screens. Make it easy to start fresh,
-  pick up an existing conversation, and keep drafts with the conversation they belong to.
+  pick up an existing conversation, and keep drafts with each conversation.
 - For chat alongside ongoing work, use a nonmodal popover. If it can float,
   dock, or expand, preserve the draft and scroll position across modes. Dock
   within the existing layout so nearby cards reflow. Let the open panel replace
-  its launcher and restore the launcher on close.
+  its launcher, then retract toward the launcher on close. Give a docked panel
+  a drag path back to floating. Keep the surrounding dashboard usable during
+  these transitions.
 - Keep attachments and dropped components inline at the surrounding text size
   and baseline. Use a small label and remove action. The composer should grow
   only when its content needs another line. Give draggable controls a clear
@@ -129,13 +142,17 @@ for chart choices, selection, axes, and links that restore an earlier result.
   messages still works.
 - Show the user turn immediately. Let fast replies begin after a brief,
   intentional delay and fill in smoothly. Render Markdown as it streams with
-  provisional closing delimiters for incomplete formatting. Honor reduced motion.
+  provisional closing delimiters for incomplete formatting. Place progress,
+  timing, and verifiable interpretation above the answer. A brief shimmer can
+  indicate active work. Honor reduced motion.
 - Render forms and other tool output in the conversation when requested.
   A dedicated UI action can open the same form locally. Show how the agent
   interpreted consequential input, confirm ambiguous actions, and explain
   visible side effects where they occur. Put a link to the result in the reply
   that produced it. Bring the affected region into view when useful and keep
-  a nonmodal chat open while the user inspects it.
+  a nonmodal chat open while the user inspects it. Show a short records
+  preview, the number of matches, and a link to the full result. For proposed
+  edits, show the exact target and what will change before approval.
 
 ## Guided tours
 

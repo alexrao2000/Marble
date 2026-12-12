@@ -55,9 +55,12 @@
   zoom, and Escape to clear selection. Check those interactions at desktop
   and phone widths.
 - For dense plots, provide a searchable way to find a named entity. Highlight
-  its marks while leaving the rest available for comparison. Distinguish a
-  hover or keyboard preview from an applied selection. Make actions reflect
-  the applied scope and keep it easy to clear.
+  its marks while leaving the rest available for comparison. When comparing
+  marks, keep the selected value beside the hover or keyboard preview in the
+  same details area. Keep actions tied to the selection and let users clear it.
+- Open annotation editors beside the mark, using an offset that keeps the
+  mark and as much of the plot visible as possible. Keep the editor lightweight
+  and use the chart readout for context that is already visible there.
 - On a map, mark locations that have relevant data and anchor their controls
   to the marks. Keep the selected location when it moves offscreen. Retain
   the full set of locations in the ordinary filters.

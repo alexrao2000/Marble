@@ -37,7 +37,8 @@ tokens.
   to the object and keep their visibility in sync with it. Make decorative
   effects optional while keeping core controls available.
 - Animate controls and panels when they move. Use brief transitions for
-  layout changes and respect reduced-motion settings.
+  layout changes and smoothly scroll to a destination when a control takes
+  the user to another part of the page. Respect reduced-motion settings.
 - For a manipulable 3D backdrop, let the object itself respond to the gesture
   and allow the full intended range of movement. Pause ambient motion during
   manipulation and resume it after the object settles. Keep contextual markers

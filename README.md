@@ -7,6 +7,7 @@ Personal working preferences and reusable coding workflows.
 ```
 memory/        working preferences and their index
 observations/  general tool behavior and its index
+evaluations/   reasons for harness changes and follow-up evidence
 skills/        portable workflows
 codex/         global instructions and additional memory
 scripts/       guarded synchronization and change reporting
@@ -35,3 +36,8 @@ Each nonempty first-parent commit on `main` counts as one change, dated by its
 Git committer timestamp in UTC. A commit can touch multiple areas. This
 includes existing history and updates when changes land on `main`. The report
 runs locally from Git metadata and requires no separate logging.
+
+Run `python3 scripts/change-history.py --evaluations` for change origins,
+observed outcomes, and recurrences. The [evaluation guide](evaluations/README.md)
+explains how to compare behavior before and after a change and record later
+failures under the same issue.

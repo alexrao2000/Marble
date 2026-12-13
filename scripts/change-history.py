@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import subprocess
 
+from evaluation_history import evaluation_report, load_history, print_evaluations
+
 
 def read_changes(repo):
     output = subprocess.check_output(
@@ -93,17 +95,26 @@ def print_report(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--days", type=int, default=30, help="calendar days through today in UTC")
+    parser.add_argument("--evaluations", action="store_true", help="report tracked outcomes and recurrences")
     parser.add_argument("--json", action="store_true", help="include the individual changes")
     args = parser.parse_args()
     if args.days < 1:
         parser.error("--days must be positive")
     repo = Path(__file__).resolve().parent.parent
-    changes = list(read_changes(repo))
-    report = summarize(changes, datetime.now(timezone.utc).date(), args.days)
+    if args.evaluations:
+        try:
+            report = evaluation_report(load_history(repo / "evaluations" / "history.jsonl"))
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        display = print_evaluations
+    else:
+        changes = list(read_changes(repo))
+        report = summarize(changes, datetime.now(timezone.utc).date(), args.days)
+        display = print_report
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        print_report(report)
+        display(report)
 
 
 if __name__ == "__main__":

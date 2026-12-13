@@ -24,9 +24,11 @@ what to carry forward. Fix small issues within scope when you find them.
    superseded guidance so the next task starts with a clear rule.
 
 Use [the change-history report](../README.md#self-improvement-history) to review
-what changed and how often. Commit durable harness changes so they appear
-automatically in the report. Use verification evidence to assess whether
-each change helped.
+what changed and how often. For substantive harness fixes, record the trigger
+and the observable success condition in [the evaluation history](../evaluations/README.md).
+Record the replay result and any later recurrence under the same issue.
+When you can only verify the guidance itself, leave the behavioral outcome
+inconclusive until a representative task is checked.
 
 Keep the loop inside the user's scope and time budget. Persist explicit
 preferences promptly. Generalize from a single incident only when the user

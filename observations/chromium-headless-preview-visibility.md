@@ -4,7 +4,7 @@ description: A hidden target in headless Chrome can report focus while suspendin
 metadata:
   type: observation
   subject: Chrome for Testing 156.0.8078.4 on macOS, headless new with DevTools Protocol
-  observed: 2026-12-12
+  observed: 2026-12-13
   status: active
   recheck_after_days: 45
 ---
@@ -23,8 +23,9 @@ Open a local page with a `requestAnimationFrame` counter and a short interval in
 
 ## Apply
 
-Before timing playback or taking an input-driven capture in an owned headless preview, read `document.visibilityState`. Activate the preview target with `Page.bringToFront` if hidden and verify that it reports `visible`. This changes the active tab inside the isolated headless instance.
+Before timing playback or taking an input-driven capture in an owned headless preview, read `document.visibilityState`. Activate the preview target with `Page.bringToFront` if hidden and verify that it reports `visible`. Allow a short bounded wait for the visibility check before treating the first hidden response as a failure. This changes the active tab inside the isolated headless instance.
 
 ## History
 
 - 2026-12-12. Codex compared the hidden, manually activated and automatically activated targets with the same browser build and battle.
+- 2026-12-13. One packaged Godot review returned `hidden` on the immediate check after `Page.bringToFront` and exited. The review harness now checks for up to 1.5 seconds after activation. A new isolated packaged review completed. In twelve deliberately hidden `about:blank` target trials, all were visible on the first query 1–13 ms after activation. The intermittent game case did not recur in those trials.

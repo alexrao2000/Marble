@@ -1,16 +1,18 @@
 ---
 name: always-commit
-description: Always commit work to git; never leave changes only in scratchpad or working memory
+description: Commit completed repository changes and prefer landing them before reporting completion
 metadata: 
   node_type: memory
   type: feedback
   originSessionId: bcb356c1-692c-4d12-a6dc-34826e360f3b
-  modified: 2026-11-25
+  modified: 2026-12-12
 ---
 
 Always commit work to git. Do not leave generated files, scripts, or other deliverables in the scratchpad or other non-committed locations.
 
-The only exceptions are:
+For repositories with a remote, land authorized changes on the default branch when the repository permits it. If the changes need a pull request, open one and merge it when permitted. Verify the remote branch or pull request before reporting delivery. A local commit is an intermediate step. Follow any explicit instruction to keep work local or stop for review.
+
+The only exceptions to committing are:
 - Files containing sensitive secrets (API keys, credentials, passwords)
 - Personal machine or cloud configuration and sensitive audit evidence; keep these local, per [the repository privacy rule](feedback_keep_personal_setup_out_of_repositories.md)
 - Large datasets that are not yet gitignored

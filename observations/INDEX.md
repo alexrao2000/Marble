@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Managed sandbox can reject a valid Developer ID signature](macos-sandbox-developer-id-verification.md) — macOS codesign with Codex workspace sandbox and Godot 4.5.1 · observed 2026-12-12 · verify the identical bundle in both execution modes
+
 - [A stable scrollbar gutter can offset fixed positioning in Chrome](chrome-fixed-viewport-scrollbar-gutter.md) — Chrome 158.0.8127.109 on macOS · observed 2026-12-12 · compare a fixed rectangle with and without a stable root gutter
 
 - [A hidden headless Chrome preview can report focus while frames pause](chromium-headless-preview-visibility.md) — Chrome for Testing 156.0.8078.4 on macOS · observed 2026-12-12 · compare visibility and interval counts before and after activating the target

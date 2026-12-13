@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [A hidden headless Chrome preview can report focus while frames pause](chromium-headless-preview-visibility.md) — Chrome for Testing 156.0.8078.4 on macOS · observed 2026-12-12 · compare visibility and interval counts before and after activating the target
+
 - [Langfuse image runtime recovered after a low-disk pull](langfuse-image-runtime-after-low-disk-pull.md) — Langfuse 4.97.0, Docker Desktop Engine 29.9.2 · observed 2026-12-11 · compare Node and the sign-in route before and after re-pulling the pinned image
 
 - [Chrome toolbar popups can shrink with a viewport-relative body width](chrome-extension-toolbar-popup-viewport-width.md) — Chrome 158.0.8127.109 on macOS · observed 2026-12-11 · compare two CSS width declarations using an actual toolbar popup

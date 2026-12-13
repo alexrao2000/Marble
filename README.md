@@ -9,7 +9,7 @@ memory/        working preferences and their index
 observations/  general tool behavior and its index
 skills/        portable workflows
 codex/         global instructions and additional memory
-scripts/       guarded synchronization
+scripts/       guarded synchronization and change reporting
 weekly-log/    local logs, excluded from version control
 ```
 
@@ -23,3 +23,15 @@ The global instructions link to `codex/AGENTS.md`. On this Mac the checkout is
 Skills describe portable procedures. Keep outside organizations, client registries,
 project records, and unrelated repository details out of this repository and its history.
 Use local, untracked storage for private name registries and project logs.
+
+## Self-improvement history
+
+Run `python3 scripts/change-history.py` to see the all-time change count,
+weekly activity, and which areas and files changed in the last 30 calendar
+days. Use `--days 90` for a different window or `--json` for the underlying
+commit dates, areas, and file changes.
+
+Each nonempty first-parent commit on `main` counts as one change, dated by its
+Git committer timestamp in UTC. A commit can touch multiple areas. This
+includes existing history and updates when changes land on `main`. The report
+runs locally from Git metadata and requires no separate logging.

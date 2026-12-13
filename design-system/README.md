@@ -17,6 +17,11 @@ tokens.
 - Keep compact values such as currency and unit labels on one line. Use
   responsive widths, type sizes, or compact notation with access to the full
   value. Test with realistic long amounts and names.
+- Prefer a recognizable icon or symbol with a tooltip over a text label for
+  compact metadata. Show a currency symbol with the amount or a calendar icon
+  beside the date when that conveys the meaning. Make the meaning available to
+  assistive technology and to people using keyboard or touch. Keep an explicit
+  label or currency code when the scope or unit would otherwise be ambiguous.
 - Keep one primary action per panel. Put frequent choices in the main workflow
   and setup controls in settings.
 - Use copy for information, navigation, actions, and status. Remove promotional
@@ -219,9 +224,8 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
   Status and error messages use sentence case.
 - Align related cards to both edges of the same conversation column. Use the
   same width for a save confirmation and its following change receipt.
-- Group transaction metadata with a familiar icon and its value. Use spacing
-  and wrapping between the groups. Give each group an accessible label and
-  avoid decorative dot separators.
+- Use the metadata icon and tooltip pattern from [Foundations](#foundations).
+  Separate metadata groups with spacing and let them wrap as needed.
 - Use icon buttons for familiar secondary actions such as undo. Provide an
   accessible name and a tooltip. Use a clear text label when confirming a
   consequential action.

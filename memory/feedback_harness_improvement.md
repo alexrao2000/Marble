@@ -23,6 +23,11 @@ what to carry forward. Fix small issues within scope when you find them.
    the harness learns or verifies changes, improve that step. Consolidate
    superseded guidance so the next task starts with a clear rule.
 
+Use [the change-history report](../README.md#self-improvement-history) to review
+what changed and how often. Commit durable harness changes so they appear
+automatically in the report. Use verification evidence to assess whether
+each change helped.
+
 Keep the loop inside the user's scope and time budget. Persist explicit
 preferences promptly. Generalize from a single incident only when the user
 asked for a general rule or the evidence supports one.

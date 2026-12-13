@@ -147,6 +147,7 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 - [Godot sandbox log rotation can crash before script startup](godot-sandbox-log-rotation.md) — Godot 4.5.1 / macOS sandbox · observed 2026-11-29 · explicit writable --log-file avoids the measured default-user-log failure
 
 - [Godot billboard label bounds expand into cubes](godot-label-billboard-bounds.md) — Godot 4.5.1 headless · observed 2026-10-30 · culling AABBs overestimate lettering; generated triangles retain the text quad
+- [Godot billboard sprite bounds expand into cubes](godot-sprite-billboard-bounds.md) — Godot 4.5.1 Sprite3D · observed 2026-12-12 · use the item rectangle for fitted mesh geometry
 
 - [Godot headless pointer injection uses physical window coordinates](godot-headless-pointer-coordinates.md) — Godot 4.5.1 headless · observed 2026-10-30 · a 64×64 Window can back a 1440×900 logical viewport; explicit test Window sizing fixes dispatch
 

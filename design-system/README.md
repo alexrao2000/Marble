@@ -11,7 +11,9 @@ tokens.
   insets for related rows and panels and keep label baselines aligned.
 - Align the outside edges of adjacent groups. Two cards above a wide panel
   should share its overall left and right edges. Check those relationships after
-  docking, resizing, scrolling, and switching views.
+  docking, resizing, scrolling, and switching views. Keep the content grid
+  steady when a tooltip, detail, or transient control appears. Reflow when
+  a user changes the layout, such as by docking or resizing a pane.
 - Keep compact values such as currency and unit labels on one line. Use
   responsive widths, type sizes, or compact notation with access to the full
   value. Test with realistic long amounts and names.
@@ -68,7 +70,14 @@ tokens.
 - Prefer icons for familiar actions such as clearing, resetting, sorting, and
   closing. Put the control beside what it changes. Give it an accessible name
   and a tooltip on hover or focus. Use text when an icon would leave the action
-  unclear or the user needs to review a consequence.
+  unclear or the user needs to review a consequence. Use static status
+  styling for labels with no action. Reserve close and disclosure icons for
+  controls that actually close or reveal something.
+- Place tooltips where they can be read without covering the value, axis
+  labels, or adjacent controls they explain. Keep a tooltip for truncated
+  text conditional on clipping. Let the pointer move from a trigger to its
+  disclosure and cancel a delayed close on re-entry. Provide keyboard and
+  touch access to the same information.
 - Align dropdowns to their trigger, and keep the label and chevron centered
   vertically. Offer search and keyboard navigation when the options are long.
 - Keep visual encoding, data scope, and period independently adjustable.
@@ -121,7 +130,10 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
   motion enabled. When tabs reveal from the top, slide them out and back along
   the same edge. Keep the brand and essential controls available. Make the
   tabs accessible by keyboard and touch, and test the hidden state during
-  drag and scroll.
+  drag and scroll. A hidden strip should stay hidden during elastic
+  overscroll and should reveal on focus or deliberate activation. An active
+  icon can sit beside the label without shifting its baseline or reserving
+  blank space in every inactive tab.
 
 ## Chat
 
@@ -134,7 +146,8 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
   to recognize the conversation in history. Let clipped titles scroll on
   hover or keyboard focus. Fade each edge only while text is hidden beyond
   it, including while the title moves. Keep the full title available in a
-  tooltip and honor reduced motion.
+  tooltip and honor reduced motion. Keep long labels readable during movement
+  and avoid adding an ellipsis to a title that can reveal its full text inline.
 - Keep the caret at the text start. Overlay a subdued placeholder so it takes
   up zero space in the editable line. Give the composer room to grow downward
   while keeping the first line steady. Let a floating pane expand until it
@@ -156,9 +169,11 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
 - For chat alongside ongoing work, use a nonmodal popover. If it can float,
   dock, or expand, preserve the draft and scroll position across modes. Dock
   within the existing layout so nearby cards reflow. Let the open panel replace
-  its launcher, then retract toward the launcher on close. Give a docked panel
-  a drag path back to floating. Keep the surrounding dashboard usable during
-  these transitions.
+  its launcher, then retract toward the launcher's current position on
+  close. Give a docked panel a drag path back to floating. Animate toward
+  the control that remains. When a whole selection is dismissed, skip any
+  intermediate control that will also disappear. Keep the surrounding
+  dashboard usable during these transitions.
 - Keep attachments and dropped components inline at the surrounding text size
   and baseline. Use a small label and remove action. The composer should grow
   only when its content needs another line. Give draggable controls a clear
@@ -188,9 +203,12 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
   A dedicated UI action can open the same form locally. Show how the agent
   interpreted consequential input, confirm ambiguous actions, and explain
   visible side effects where they occur. Put a link to the result in the reply
-  that produced it. Bring the affected region into view when useful and keep
-  a nonmodal chat open while the user inspects it. Where a draft accepts both
-  manual input and conversation, update the same draft through either route.
+  that produced it. Keep a nonmodal chat open while the user inspects the
+  result. When the assistant changes another surface, name the change there
+  and bring it into view if helpful.
+  Where a draft accepts both manual input and conversation, update the same
+  draft through either route. Keep an explicit form shortcut and manual
+  submission usable when the assistant is unavailable.
   For proposed edits, show the exact target and what will change before
   approval. See [Result previews and return navigation](data-views.md#result-previews-and-return-navigation)
   for evidence links.

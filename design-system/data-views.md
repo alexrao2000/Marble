@@ -14,7 +14,9 @@
 - Reorder panels, metrics, or chart controls in place with a preview of the
   destination. Use headings, labels, or unused control surfaces as drag
   targets. Keep clicking, text selection, and keyboard operation available.
-  Save display order independently of selected filters or values.
+  Save display order independently of selected filters or values. Only
+  commit the order on a valid drop. Canceling the drag or dropping into a
+  different surface should leave the original order and selections intact.
 - Compare the populated dashboard at desktop and phone widths. Check the
   overall hierarchy, alignment, and use of space before judging individual
   controls. Keep room for an interactive backdrop to be seen and used.
@@ -40,7 +42,8 @@
   underlying rows easy to open. Sort through the column headers and indicate
   the active direction. When users can choose page size, keep that choice
   independent of how many rows the app fetches at once. Internal scrolling
-  should reveal additional rows.
+  should reveal additional rows. If spare table height is useful for
+  alignment, keep any filler rows decorative and out of the row count.
 
 ## Scope and selection
 
@@ -57,9 +60,13 @@
 - For dense plots, provide a searchable way to find a named entity. Highlight
   its marks while leaving the rest available for comparison. When comparing
   marks, keep the selected value beside the hover or keyboard preview in the
-  same details area. Keep actions tied to the selection and let users clear it.
+  same details area. Keep the readout reachable when the pointer leaves the
+  mark to inspect it. Keep actions tied to the selection and let users clear
+  it with a visible control or Escape.
 - Open annotation editors beside the mark, using an offset that keeps the
-  mark and as much of the plot visible as possible. Keep the editor lightweight
+  mark and as much of the plot visible as possible. Track the mark during
+  page scroll and flip the editor if it would leave the viewport. Give notes
+  a distinct symbol so they read as annotations. Keep the editor lightweight
   and use the chart readout for context that is already visible there.
 - On a map, mark locations that have relevant data and anchor their controls
   to the marks. Keep the selected location when it moves offscreen. Retain
@@ -68,7 +75,9 @@
   expose their full names on focus or hover, and make horizontal scrolling
   apparent when a long comparison needs it. On narrow screens, stack details
   and drill-down actions if a single row would crowd them. Keep floating
-  launchers clear of the actions.
+  launchers clear of the actions. Format amounts with a familiar currency
+  symbol and make the currency explicit when the symbol is shared or values
+  are converted. Label the scope once when several figures share it.
 - Use the same filters for a mark and the records it opens. A company search
   can select the company across the chosen range. A click on one daily point
   should open that company’s records for the matching day. Keep display

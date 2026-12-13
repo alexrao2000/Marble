@@ -74,17 +74,26 @@
   should open that company’s records for the matching day. Keep display
   currency distinct from a filter on the records’ original currency.
 
-## Links and conversational refinements
+## Result previews and return navigation
 
 - Use ordinary links alongside the result they describe. Capture the resolved
   filter values in the destination so older links still open their own scope
   after later replies, reloads, or opening a new tab. With live data, the link
   restores the query against current records. Use a versioned snapshot when
   the original rows themselves need to be recoverable.
+- When a few records help someone decide whether to drill in, offer a small
+  preview beside the result. Make the preview reachable by keyboard and touch.
+  Place one clear **View All** link at the end when opening the full result adds
+  value. Include a match count when it helps convey scope.
+- When a link targets a section of the current page, bring that section into
+  view and make its heading reachable. Preserve the open chat, its draft, and
+  the user’s ability to continue the conversation.
+- When someone leaves a message or chart to inspect its evidence, make it
+  possible to return to that exact source and reading position. Show a return
+  action at the destination only if the source can be restored. Keep the
+  source available while users try different filters. Define which actions
+  end that detour and test what happens if the source is gone.
 - Start a standalone request with its own filters. Use clearly contextual
   follow-ups to refine the last resolved result and change the named dimension
   when the user asks for an alternative. Ask for clarification before applying
   a contradictory scope. Show what the agent applied near the result.
-- When a link targets a section of the current page, bring that section into
-  view and make its heading reachable. Preserve the open chat, its draft, and
-  the user’s ability to continue the conversation.

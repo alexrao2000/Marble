@@ -3,7 +3,7 @@ name: feedback-app-ui-design-and-verification
 description: Design and check actual app workflows with representative data. Put frequent controls where people use them.
 metadata:
   type: feedback
-  modified: 2026-12-11
+  modified: 2026-12-13
 ---
 
 Start with the [Marble design system](../design-system/README.md).
@@ -19,8 +19,12 @@ labels, awkward empty states, and lost reading positions or drafts. Fix problems
 found in the actual flow, then recheck the affected screen. Use screenshots from
 the running app as evidence when visuals are part of the deliverable.
 
-Turn interaction feedback into focused browser checks. Measure the rendered
-layout after it settles, using realistic inputs at desktop and phone widths.
+Turn interaction feedback into focused browser checks on the integrated build.
+Replay the steps that exposed the issue with realistic data and prior state.
+After merging parallel changes, rerun the checks on the version being handed off.
+Check desktop and phone widths and use reduced motion for applicable flows.
+Measure intermediate positions for movement and settled bounds for layout.
+A screenshot can document the result. Check the behavior in the browser too.
 
 - Measure shared edges before and after docking, switching views, and
   resizing. Check that hidden controls stay hidden during a drag and that
@@ -35,10 +39,13 @@ layout after it settles, using realistic inputs at desktop and phone widths.
   long names, overlapping points, one-day ranges, empty results, and a
   narrow viewport. Verify that hover, keyboard focus, and selection lead to
   the intended values and actions.
-- Follow a link from an older reply after a different filter has been applied.
-  Open it in the current tab and in a new tab. Check the destination filters
-  and rows, then verify that the original popover and draft are still usable.
-
+- For streamed replies, sample scroll position at the start, during growth, and
+  after completion. Use a short and a long reply, then repeat while scrolling
+  away. For overflow cues, check fitting content and both ends of a full list.
+- Follow a link from an older reply after applying a different filter. Check the
+  destination filters and rows in the current tab and a new tab. Edit or clear
+  the filters, return to the exact source message, and check its draft. Repeat
+  with the source missing or removed.
 - When changing chat cards, use the [Action cards and receipts](../design-system/README.md#action-cards-and-receipts)
   checklist. Check the approved state, a completed action reopened from
   history, and a failed or interrupted response at desktop and phone widths.

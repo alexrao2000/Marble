@@ -22,6 +22,24 @@ Pasted text stays plain text. Chips remain within the text line and can be remov
 
 [Composer chip module](composer-chips.js)
 
+## Patterns to reuse
+
+- **Scroll cues.** Derive the start and end cues from the scroll range.
+  Recalculate on scrolling and when the container or content changes size.
+  Keep fixed headings and controls outside the faded region.
+- **Streaming transcript.** Keep the reader's scroll intent across streamed
+  updates. Calculate a target in the transcript's own scroll container and
+  clamp it to the available range after layout. Distinguish a user scroll
+  from animation events so a manual scroll can stop automatic movement.
+- **Return to source.** Carry a stable source ID and the resolved destination
+  filters independently. On return, load the source view, wait for the source
+  item to mount, then restore its position. Keep each product's retention
+  policy in the host.
+- **Action receipt.** Give saved receipts a stable change ID and refresh
+  their status from the source of truth. Reuse the card layout and status
+  presentation across the approval, receipt, and undo surfaces. Keep the
+  write policy in the application.
+
 ## Searchable select
 
 `createSearchableSelect(select, { label, placeholder })` enhances a labeled single-choice HTML select. Its value remains available to forms and changes emit native `input` and `change` events. Options can change dynamically. Call `sync()` after setting the select's value directly without an event. Disabled choices stay visible but cannot be selected. The menu anchors to its trigger and flips above when needed. Each chart control can independently enhance its own select.

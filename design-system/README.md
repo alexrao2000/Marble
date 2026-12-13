@@ -149,6 +149,10 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
 - Place conversation history directly beside the app's tab rail on wide screens.
   Keep a compact history control on narrow screens. Make it easy to start fresh,
   pick up an existing conversation, and keep drafts with each conversation.
+  Keep the history heading and actions outside the scrolling list. For a
+  clipped list or transcript, fade only the edges with content beyond them.
+  Keep keyboard focus and scroll controls visible. Where scrollbars can
+  stay quiet at rest, show them during use without shifting the content.
 - For chat alongside ongoing work, use a nonmodal popover. If it can float,
   dock, or expand, preserve the draft and scroll position across modes. Dock
   within the existing layout so nearby cards reflow. Let the open panel replace
@@ -162,19 +166,34 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
   within the selection, preserving intentional line breaks. Limit any cleanup
   of layout whitespace to the affected selection so copying across several
   messages still works.
-- Show the user turn immediately. Let fast replies begin after a brief,
-  intentional delay and fill in smoothly. Render Markdown as it streams with
-  provisional closing delimiters for incomplete formatting. Place progress,
-  timing, and verifiable interpretation above the answer. A brief shimmer can
-  indicate active work. Honor reduced motion.
+- Show a pending state while preparing the reply. Bring the first content of
+  the reply into view when streaming starts. Let a short reply settle within the
+  available scroll range. When a reply grows taller than the transcript,
+  keep its beginning in reach and let the reader advance at their own pace.
+  Yield automatic scrolling as soon as the reader scrolls away. Honor reduced
+  motion and keep the composer steady during the chat's entrance.
+- Lead with the answer in complete sentences. Use a table for dense exact
+  comparisons and a chart when the shape of the data matters. Use connected
+  steps for a process and branch only when an outcome can change the path.
+  Render Markdown consistently during streaming, after completion, and when
+  reopening a saved reply. Handle incomplete Markdown while it streams.
+  The message-level copy action should include the full reply, including
+  tables and links.
+- Show progress, consequential assumptions, and a short summary of what the
+  system checked or calculated when that helps explain the result. Keep any
+  reply timing near that summary. Name operations in user-facing terms.
+  Offer a disclosure only when there is secondary detail to reveal. Keep
+  internal diagnostics private.
 - Render forms and other tool output in the conversation when requested.
   A dedicated UI action can open the same form locally. Show how the agent
   interpreted consequential input, confirm ambiguous actions, and explain
   visible side effects where they occur. Put a link to the result in the reply
   that produced it. Bring the affected region into view when useful and keep
-  a nonmodal chat open while the user inspects it. Show a short records
-  preview, the number of matches, and a link to the full result. For proposed
-  edits, show the exact target and what will change before approval.
+  a nonmodal chat open while the user inspects it. Where a draft accepts both
+  manual input and conversation, update the same draft through either route.
+  For proposed edits, show the exact target and what will change before
+  approval. See [Result previews and return navigation](data-views.md#result-previews-and-return-navigation)
+  for evidence links.
 
 ### Action cards and receipts
 

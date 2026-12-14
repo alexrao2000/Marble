@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [A sidebar project move can leave a chat bound to its old worktree](codex-sidebar-move-keeps-chat-directory.md) — Codex desktop on macOS · observed 2026-12-14 · compare the next turn’s working directory after a project move
+
 - [Godot Web Compatibility may ignore a directional light’s mask](godot-compatibility-directional-light-mask.md) — Godot 4.5.1 Web Compatibility on headless Chromium with ANGLE Metal · observed 2026-12-12 · compare two masked mesh layers with directional and omni fills
 
 - [Managed sandbox can reject a valid Developer ID signature](macos-sandbox-developer-id-verification.md) — macOS codesign with Codex workspace sandbox and Godot 4.5.1 · observed 2026-12-12 · verify the identical bundle in both execution modes

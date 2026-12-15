@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [System curl retrieved a connector file link that Python rejected](macos-curl-connector-file-link-trust.md) — macOS 27.0.1 · observed 2026-12-15 · compare both clients on the same fresh link
+
 - [A sidebar project move can leave a chat bound to its old worktree](codex-sidebar-move-keeps-chat-directory.md) — Codex desktop on macOS · observed 2026-12-14 · compare the next turn’s working directory after a project move
 
 - [Godot Web Compatibility may ignore a directional light’s mask](godot-compatibility-directional-light-mask.md) — Godot 4.5.1 Web Compatibility on headless Chromium with ANGLE Metal · observed 2026-12-12 · compare two masked mesh layers with directional and omni fills

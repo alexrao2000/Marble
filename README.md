@@ -41,3 +41,5 @@ Run `python3 scripts/change-history.py --evaluations` for change origins,
 observed outcomes, and recurrences. The [evaluation guide](evaluations/README.md)
 explains how to compare behavior before and after a change and record later
 failures under the same issue.
+
+For local before-and-after runs and reviewable pull requests, see the [change replay workflow](evaluations/README.md#replay-a-proposal-before-publishing).

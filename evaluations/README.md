@@ -48,3 +48,42 @@ in the committed record.
 Run `python3 -m unittest discover -s evaluations` to check the ledger and
 report logic. Run the behavioral replay named in an individual record when
 reviewing its outcome.
+
+## Replay a proposal before publishing
+
+The coding agent can prepare and try a change locally. Alpha runs the same
+independent driver against two frozen commits, with a fresh checkout for
+each invocation. Marble records the reason, source of feedback, criterion,
+versions, results and invocation times. The comparison goes in an ignored
+local directory with a Markdown summary ready for review.
+
+```sh
+python3 scripts/replay-change.py propose \
+  --change descriptive-slug --origin user-feedback \
+  --why "Describe the observed failure" --criterion "State what should happen" \
+  --baseline main --candidate HEAD --cases cases.json --driver driver.py
+```
+
+Author discovery and holdout cases independently. The driver receives only
+each case's input. Alpha scores its result against the expected output.
+Related cases stay together. Refer to Alpha's project evaluation guide for
+the replay driver contract.
+
+Use `python3 scripts/replay-change.py use CHANGE --operation applied --revision HEAD`
+when the agent actually applies a tracked improvement. Use `loaded` only for
+a confirmed load and `reviewed` for human or agent review. The local
+`report` command shows counts and timestamps. Loading instructions does not
+prove that they changed behavior.
+
+Publish with the explicit `publish` command when the proposed Marble branch
+and evidence are ready for review. It checks the tested commit and current
+upstream baseline, then creates a draft pull request with the aggregate
+results and the public summary you supply. The draft leaves the merge
+decision with the reviewer. Treat a small or inconclusive replay as
+evidence for review even if its visible cases improved.
+
+An explicit `approve-merge --run RUN --pr NUMBER` authorizes a single merge
+after the proposal meets Alpha's holdout gate, improves a held-out case,
+shows no regression, and matches the check-passing PR head and base.
+The coding agent can propose and publish a draft. Neither candidate code
+nor Alpha's assessment controls the approval.

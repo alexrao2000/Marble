@@ -5,6 +5,31 @@ controls, or interaction patterns. Product design and accessibility requirements
 take precedence. A project can map the rules to its own components and visual
 tokens.
 
+## Creative direction
+
+Before designing a new interface or substantially redesigning a product, develop
+a product-specific visual concept. Do this before settling the layout, palette,
+typography, and component styles.
+
+- Explore at least two coherent directions and choose one based on the work the
+  user does, the information the interface exposes, and the audience. Make a
+  deliberate choice rather than inheriting the last project's palette or a
+  generic dashboard theme. Reuse the interaction primitives, not a house style.
+- Give the product a memorable visual motif and, when useful, a signature
+  interaction arising from its actual data or workflow. For example, a
+  geographic product can use an interactive map; a workflow evaluator can use a
+  circuit with selectable bypasses and measured outcomes. Propose the idea
+  proactively instead of waiting for the user to supply it.
+- Carry the chosen direction through the palette, type, layout, and interaction.
+  Separate brand or selection colors from semantic success, warning, and error
+  colors. The visual motif should help people understand or operate the product;
+  leave decorative effects optional and avoid invented data or inert controls.
+- Keep an established visual identity for small changes unless the user asks
+  for a redesign. For a new product, prototype the concept with representative
+  data, then inspect the actual running workflow on desktop and phone. Verify
+  readability, accessibility, and the signature interaction, including keyboard
+  access and reduced motion.
+
 ## Foundations
 
 - Start with a shared spacing scale of 4, 8, 12, 16, 24, and 32 px. Use matching

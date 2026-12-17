@@ -3,10 +3,13 @@ name: feedback-app-ui-design-and-verification
 description: Design and check actual app workflows with representative data. Put frequent controls where people use them.
 metadata:
   type: feedback
-  modified: 2026-12-13
+  modified: 2026-12-16
 ---
 
-Start with the [Marble design system](../design-system/README.md).
+Start with the [Marble design system](../design-system/README.md). For a new UI
+or a substantial redesign, apply [Creative direction](../design-system/README.md#creative-direction)
+before choosing visual tokens or laying out the interface. Propose a distinctive,
+useful product motif without waiting for the user to suggest one.
 
 Build a consistent type hierarchy, spacing, and alignment around the work people
 do most often. Use a few strong visual accents. Keep frequent choices next to the

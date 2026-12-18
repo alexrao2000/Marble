@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [Local Codex browser transcripts retain tool results and screenshots](codex-browser-transcript-artifacts.md) — Codex desktop local sessions · observed 2026-12-17 · pair browser call IDs with transcript outputs and decode a captured image
+
 - [System curl retrieved a connector file link that Python rejected](macos-curl-connector-file-link-trust.md) — macOS 27.0.1 · observed 2026-12-15 · compare both clients on the same fresh link
 
 - [A sidebar project move can leave a chat bound to its old worktree](codex-sidebar-move-keeps-chat-directory.md) — Codex desktop on macOS · observed 2026-12-14 · compare the next turn’s working directory after a project move

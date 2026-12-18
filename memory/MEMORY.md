@@ -1,3 +1,4 @@
+- [Preserve message read status](feedback_preserve_message_read_status.md) — ask before accessing LinkedIn and record original unread status before authorized message review
 - [Review private context before publishing](feedback_review_private_context_before_publishing.md) — confirm repository visibility and inspect code, paths, commits, and PR metadata for unauthorized private information
 - [Improve the harness as you work](feedback_harness_improvement.md) — turn feedback and recurring friction into verified improvements to guidance, tools, and checks
 - [Implementation and test cadence](feedback_implementation_and_test_cadence.md) — implement first, batch tests and runs, and autonomously compare cadences on real project work using delivery time and rework

@@ -41,7 +41,7 @@ Body sections, in this order:
 
 **Saving.** An agent that resolves a surprising external behaviour by measuring it writes an
 entry before moving on, and does not ask permission. The bar is: undocumented, measured rather
-than read, and worth not rediscovering. Add a line to the matching subject list in `index/`.
+than read, and worth not rediscovering. Add a line to the matching subject in `INDEX.md`.
 
 **Relying.** Before acting on an entry older than its `recheck_after_days`, run its re-check.
 If the re-check passes, update `observed` in the frontmatter and note it in History. If the
@@ -62,11 +62,11 @@ what the answer used to be, which is exactly what stops it being asked a third t
 
 ## Index
 
-`INDEX.md` is loaded in every session, so it lists only subjects. Each subject has a list in
-`index/` with one line per active entry: the fact, the system, the observed date, and how to check
-it. Agents read `INDEX.md`, open the subject lists that match, and then open only the entries they
-need.
+`INDEX.md` is loaded in every session. It has one line per active entry, grouped by subject, and a
+separate section for retired ones. Agents read it first and open only what matches.
 
-Put each entry in one list. Add a subject when a new entry fits none of them, and give it a line in
-`INDEX.md` that names the tools people would look for. When an entry is retired, remove its line
-from the subject list and add it to the retired section of `INDEX.md`.
+Each line is the fact itself, linked to its entry. Name the tool and the symptom, because that is
+what prompts an agent to open the entry. Keep versions, dates and re-check steps in the entry.
+
+Do not move the facts into separate subject files. That was tried on 2026-12-19, and agents often
+answered from general knowledge without opening the list. The evaluation history has the counts.

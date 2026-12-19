@@ -9,7 +9,7 @@
 - [No outside names](feedback_no_outside_names.md) — do not mention outside organizations, companies, or repositories; keep other work generic unless explicitly requested
 - [AGENTS.md 60-line cap](feedback_agents_md_60_line_cap.md) — holds for project files too; pay for plain English by deleting restatements and borrowed reasons, not by lifting the cap
 - [Frontload comments](feedback_comments_frontloaded.md) — one block at the top of the file; inline means same-line, and a mid-file block needs a blank line before the code
-- [PR titles and descriptions](feedback_pr_titles_and_descriptions.md) — title shapes with no issue number; Problem, Fix, Changes body; plain words for outside readers in PRs, issues, commits and reports; update both when content changes
+- [PR titles and descriptions](feedback_pr_titles_and_descriptions.md) — open before writing any PR title or body; titles are a short Title Case noun phrase with no issue number or "closes"; Problem, Fix, Changes body; plain words for outside readers in PRs, issues, commits and reports; update both when content changes
 - [PR shape varies per batch](feedback_pr_shape_per_batch.md) — ask bundled-vs-one-per-issue fresh each bug batch, don't assume last batch's answer
 - [Phase triage test](feedback_phase_triage_test.md) — an issue leaves the phase when it breaks nothing the client required, even if it touches that phase's feature
 - [Worktrees](feedback_worktrees.md) — check for another session before any git work; if there is one, take a worktree before the first commit; stage explicit paths, never git add -A

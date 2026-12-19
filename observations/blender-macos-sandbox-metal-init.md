@@ -3,6 +3,8 @@ name: blender-macos-sandbox-metal-init
 description: Blender background startup can segfault in Metal detection under the Codex workspace sandbox on macOS
 metadata:
   type: observation
+  group: godot
+  index: Blender background Metal initialization can crash in the workspace sandbox
   subject: Blender 4.5.12 LTS arm64 on macOS 27.0.1 with Codex workspace-write sandbox
   observed: 2026-12-01
   status: active

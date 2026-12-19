@@ -3,6 +3,8 @@ name: godot-built-in-controller-bindings
 description: Godot 4.5.1's built-in UI D-pad actions bind device 0, and default Accept and Cancel list no controller buttons.
 metadata:
   type: observation
+  group: godot
+  index: Godot built-in D-pad directions listen to controller 0
   subject: Godot 4.5.1 stable macOS headless InputMap
   observed: 2026-12-11
   status: active

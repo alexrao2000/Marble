@@ -3,6 +3,8 @@ name: github-issue-search-pr-qualifier
 description: The GitHub connector issue-search response included ordinary issues despite an is:pr qualifier; direct PR listing confirmed no open PRs.
 metadata:
   type: observation
+  group: agent-tools
+  index: GitHub issue search can return ordinary issues for an is:pr query
   subject: Codex GitHub connector search_issues, version not exposed
   observed: 2026-11-01
   status: active

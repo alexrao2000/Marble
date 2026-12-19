@@ -3,6 +3,8 @@ name: godot-tween-queued-owner-custom-step
 description: Godot 4.5.1 custom_step can return true after the final callback queues its bound owner for deletion.
 metadata:
   type: observation
+  group: godot
+  index: Godot tween steps can return true after owner deletion is queued
   subject: Godot 4.5.1 Tween on macOS headless
   observed: 2026-11-21
   status: active

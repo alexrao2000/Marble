@@ -3,6 +3,8 @@ name: slack-md-upload-classification
 description: Slack ignores the .md extension on an uploaded file and classifies the bytes; non-ASCII makes it "Binary" and a few Pascal reserved words in the prose make it "Pascal", and neither renders as a document
 metadata:
   type: observation
+  group: services
+  index: Slack classifies uploaded .md by content, not extension
   subject: Slack file upload classifier (desktop and web client, no version exposed)
   observed: 2026-09-14
   status: active

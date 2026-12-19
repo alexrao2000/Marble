@@ -3,6 +3,8 @@ name: smtp-null-envelope-gmail-exchange
 description: Gmail rejected an unsigned probe with an empty SMTP return address. Exchange Online and consumer Outlook.com queued comparable probes.
 metadata:
   type: observation
+  group: services
+  index: Mail providers handled unsigned SMTP probes differently
   subject: Gmail, Exchange Online, and consumer Outlook.com inbound SMTP
   observed: 2026-11-07
   status: active

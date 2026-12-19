@@ -3,6 +3,8 @@ name: godot-stopped-audio-pause-state
 description: Godot 4.5.1 does not retain stream_paused on an AudioStreamPlayer with no playback; paused active playback reports playing false.
 metadata:
   type: observation
+  group: godot
+  index: Godot stopped audio does not retain pause state
   subject: Godot 4.5.1 AudioStreamPlayer on macOS, headless stream playback
   observed: 2026-11-21
   status: active

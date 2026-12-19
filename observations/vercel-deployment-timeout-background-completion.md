@@ -3,6 +3,8 @@ name: vercel-deployment-timeout-background-completion
 description: A deployment request timed out while the same pinned Git release later became Ready on production.
 metadata:
   type: observation
+  group: hosting
+  index: Vercel deployment timeouts can complete in the background
   subject: Vercel deployment API and CLI 50.32.5
   observed: 2026-11-05
   status: active

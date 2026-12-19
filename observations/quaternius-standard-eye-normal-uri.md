@@ -3,6 +3,8 @@ name: quaternius-standard-eye-normal-uri
 description: The Standard base-character glTFs name missing eye/hair normal textures; correct Godot textures are included without the extra _png suffix.
 metadata:
   type: observation
+  group: godot
+  index: Quaternius Standard base-character normal URIs are mismatched
   subject: Quaternius Universal Base Characters Standard archive fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40
   observed: 2026-11-05
   status: active

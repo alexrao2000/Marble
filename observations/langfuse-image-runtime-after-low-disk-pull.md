@@ -3,6 +3,8 @@ name: langfuse-image-runtime-after-low-disk-pull
 description: Re-pulling a Langfuse image restored its Node runtime after a low-disk Docker image unpack failure
 metadata:
   type: observation
+  group: agent-tools
+  index: Langfuse image runtime recovered after a low-disk pull
   subject: Langfuse 4.97.0, Docker Desktop Engine 29.9.2, macOS arm64
   observed: 2026-12-11
   status: active

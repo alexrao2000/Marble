@@ -39,6 +39,7 @@ if (( behind > 0 )); then
   git merge --ff-only "$remote_ref"
   echo "sync: fast-forwarded main by $behind commit(s)"
 elif (( ahead > 0 )); then
+  python3 "$repo/scripts/build-index.py" --check
   git_personal push "$remote" HEAD:main
   git update-ref "$remote_ref" HEAD
   echo "sync: pushed main by $ahead commit(s)"

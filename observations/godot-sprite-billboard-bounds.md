@@ -3,6 +3,8 @@ name: godot-sprite-billboard-bounds
 description: Sprite3D billboarding returns a camera-independent culling cube. Use the item rectangle and pixel scale when matching the drawn sprite.
 metadata:
   type: observation
+  group: godot
+  index: Godot billboard sprite bounds expand into cubes
   subject: Godot 4.5.1 Sprite3D on macOS and Web Compatibility
   observed: 2026-12-12
   status: active

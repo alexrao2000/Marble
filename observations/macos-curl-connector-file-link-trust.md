@@ -3,6 +3,8 @@ name: macos-curl-connector-file-link-trust
 description: On the measured Mac, system curl retrieved a temporary connector file link that Python urllib rejected at certificate verification.
 metadata:
   type: observation
+  group: systems
+  index: System curl retrieved a connector file link that Python rejected
   subject: macOS 27.0.1, system curl 8.7.1 and Python 3.13.7
   observed: 2026-12-15
   status: active

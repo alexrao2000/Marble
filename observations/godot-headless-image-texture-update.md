@@ -3,6 +3,8 @@ name: godot-headless-image-texture-update
 description: Godot 4.5.1 headless ImageTexture readback can retain the initial pixels after update or set_image.
 metadata:
   type: observation
+  group: godot
+  index: Godot headless ImageTexture readback can retain the initial pixels
   subject: Godot 4.5.1 stable official headless renderer on macOS
   observed: 2026-12-03
   status: active

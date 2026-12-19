@@ -3,6 +3,8 @@ name: curie-runner-model-outage-retry
 description: Curie's skill-tier runner kept retrying an unreachable model endpoint for minutes, then stayed in classified-failure
 metadata:
   type: observation
+  group: agent-tools
+  index: Curie runner retries an unreachable model, then stays failed
   subject: Curie 0.17.8 skill-tier runner with an Anthropic-compatible base URL override
   observed: 2026-12-09
   status: active

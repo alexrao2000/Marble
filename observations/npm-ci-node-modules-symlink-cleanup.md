@@ -3,6 +3,8 @@ name: npm-ci-node-modules-symlink-cleanup
 description: npm ci cleared the target of a node_modules directory symlink before removing the link.
 metadata:
   type: observation
+  group: systems
+  index: npm ci can clear a shared node_modules symlink target
   subject: npm 11.19.1 / Node 24.22.2 on macOS
   observed: 2026-11-04
   status: active

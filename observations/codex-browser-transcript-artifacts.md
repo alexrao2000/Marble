@@ -3,6 +3,8 @@ name: codex-browser-transcript-artifacts
 description: Local Codex session transcripts can retain browser tool calls, model-facing text results, and embedded screenshot bytes.
 metadata:
   type: observation
+  group: agent-tools
+  index: Local Codex browser transcripts retain tool results and screenshots
   subject: Codex desktop local session transcripts on macOS (CLI 0.174.0-alpha.17)
   observed: 2026-12-17
   status: active

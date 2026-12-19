@@ -3,6 +3,8 @@ name: godot-freed-lambda-capture
 description: Invoking a GDScript lambda after a captured Node is freed can log an engine error before a validity check in the lambda body runs.
 metadata:
   type: observation
+  group: godot
+  index: Godot logs when a lambda captures a freed node
   subject: Godot 4.5.1 GDScript lambdas on macOS
   observed: 2026-12-04
   status: active

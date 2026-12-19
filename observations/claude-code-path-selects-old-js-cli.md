@@ -3,6 +3,8 @@ name: claude-code-path-selects-old-js-cli
 description: An older npm wrapper earlier on PATH failed on Node 26 while the native Claude Code executable handled a structured reply
 metadata:
   type: observation
+  group: agent-tools
+  index: Claude Code PATH can select an older JavaScript CLI
   subject: Claude Code npm 2.0.1 on Node.js 26.7.0 and native Claude Code 2.1.197 on macOS arm64
   observed: 2026-12-11
   status: active

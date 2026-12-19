@@ -3,6 +3,8 @@ name: chromium-sandbox-overlay-input
 description: Automated approval clicks above an opaque iframe intermittently missed the parent; permanently separate controls passed the exercised workflow
 metadata:
   type: observation
+  group: browsers
+  index: Chromium approvals above opaque iframes can miss input
   subject: Chromium 156.0.8078.4 / Playwright 1.64.1 / macOS
   observed: 2026-10-31
   status: active

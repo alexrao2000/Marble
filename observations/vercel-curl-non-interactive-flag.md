@@ -3,6 +3,8 @@ name: vercel-curl-non-interactive-flag
 description: Vercel curl forwards the advertised --non-interactive flag to system curl.
 metadata:
   type: observation
+  group: hosting
+  index: Vercel curl forwards its non-interactive flag to system curl
   subject: Vercel CLI 65.0.0 native on macOS
   observed: 2026-11-09
   status: active

@@ -3,6 +3,8 @@ name: github-contribution-calendar-default-window
 description: GitHub defaults to a rolling past-year contribution grid with leading week padding; explicit years use Jan–Dec.
 metadata:
   type: observation
+  group: services
+  index: GitHub contribution calendars separate rolling and calendar years
   subject: GitHub.com public contribution calendar
   observed: 2026-11-05
   status: active

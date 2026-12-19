@@ -3,6 +3,8 @@ name: cua-browser-user-repl-reset
 description: A stale CUA REPL can report browser.user is unavailable for a live in-app tab; resetting the REPL restored access in two measured cases.
 metadata:
   type: observation
+  group: agent-tools
+  index: CUA live tab access can recover after a REPL reset
   subject: Codex desktop CUA REPL and in-app browser on macOS
   observed: 2026-10-30
   status: active

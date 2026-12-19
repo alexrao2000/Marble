@@ -3,6 +3,8 @@ name: godot-embedded-dialog-initial-wrap
 description: A newly shown Godot 4.5.1 AcceptDialog can retain a form height measured before a wrapped label received its final width.
 metadata:
   type: observation
+  group: godot
+  index: Godot embedded dialogs can retain an oversized form
   subject: Godot 4.5.1 embedded AcceptDialog on macOS headless
   observed: 2026-11-25
   status: active

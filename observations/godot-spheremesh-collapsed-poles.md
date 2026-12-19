@@ -3,6 +3,8 @@ name: godot-spheremesh-collapsed-poles
 description: Godot SphereMesh includes collapsed pole triangles that need filtering before strict topology and normal checks.
 metadata:
   type: observation
+  group: godot
+  index: Godot sphere primitives include collapsed pole triangles
   subject: Godot 4.5.1 stable SphereMesh
   observed: 2026-10-29
   status: active

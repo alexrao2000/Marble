@@ -3,6 +3,8 @@ name: codex-browser-favicon-refresh
 description: An open Codex in-app browser tab requested a newly declared PNG favicon after showing a globe with a previously missing icon
 metadata:
   type: observation
+  group: agent-tools
+  index: An open Codex browser tab requested a PNG at a fresh favicon URL
   subject: Codex desktop in-app browser
   observed: 2026-12-03
   status: active

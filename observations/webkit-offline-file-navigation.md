@@ -3,6 +3,8 @@ name: webkit-offline-file-navigation
 description: Playwright WebKit's offline context blocks direct file navigation, including a minimal static HTML file
 metadata:
   type: observation
+  group: browsers
+  index: WebKit offline emulation can block local HTML files
   subject: Playwright 1.62.1, bundled WebKit 26.5 revision 2336, macOS 27.0.1
   observed: 2026-12-01
   status: active

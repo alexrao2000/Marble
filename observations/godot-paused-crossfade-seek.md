@@ -3,6 +3,8 @@ name: godot-paused-crossfade-seek
 description: Godot 4.5.1 paused AnimationPlayer seeks update clip time without progressing an active crossfade; explicit advance progresses the blend.
 metadata:
   type: observation
+  group: godot
+  index: Godot paused crossfades need clock advancement
   subject: Godot 4.5.1 stable f62fdbde1 AnimationPlayer
   observed: 2026-11-05
   status: active

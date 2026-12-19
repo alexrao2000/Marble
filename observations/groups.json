@@ -1,0 +1,38 @@
+[
+  {
+    "id": "systems",
+    "title": "Operating systems and runtimes",
+    "covers": "macOS commands, signing and sandboxing; Windows runners; Python, Uvicorn and npm",
+    "layout": "flat"
+  },
+  {
+    "id": "browsers",
+    "title": "Browsers and web pages",
+    "covers": "Chrome, Chromium, WebKit, Playwright, extensions, CSP and browser-side libraries",
+    "layout": "flat"
+  },
+  {
+    "id": "hosting",
+    "title": "Hosting and databases",
+    "covers": "Vercel deployments, CLI and protection; Supabase",
+    "layout": "flat"
+  },
+  {
+    "id": "services",
+    "title": "Online services and APIs",
+    "covers": "Slack, GitHub pages, YouTube, email delivery, social and People APIs",
+    "layout": "flat"
+  },
+  {
+    "id": "agent-tools",
+    "title": "Agent tools and model runtimes",
+    "covers": "Codex, Claude Code, browser and computer use, connectors, Curie, Langfuse and Granola",
+    "layout": "flat"
+  },
+  {
+    "id": "godot",
+    "title": "Godot and 3D assets",
+    "covers": "Godot engine, exports and headless tests; Blender; 3D asset packs",
+    "layout": "flat"
+  }
+]

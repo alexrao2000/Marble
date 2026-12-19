@@ -3,6 +3,8 @@ name: windows-runner-acl-query-timeout
 description: A hosted Windows runner exceeded a 10-second built-in PowerShell ACL query deadline while peer runners passed it.
 metadata:
   type: observation
+  group: systems
+  index: Hosted Windows ACL queries can exceed a ten-second deadline
   subject: GitHub windows-latest runner, Python 3.13.17, Windows PowerShell 5
   observed: 2026-11-03
   status: active

@@ -3,6 +3,8 @@ name: uvicorn-reloader-overlapping-interrupts
 description: Uvicorn's reloader can remain alive after its worker exits under overlapping launcher interrupts
 metadata:
   type: observation
+  group: systems
+  index: Uvicorn reloaders can outlive their workers after overlapping interrupts
   subject: Uvicorn 0.36.0, concurrently 9.1.2, Python 3.13.7, Node 22.23.4/npm 10.9.9, macOS 27.0.1
   observed: 2026-11-05
   status: active

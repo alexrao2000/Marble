@@ -3,6 +3,8 @@ name: godot-headless-audio-shutdown
 description: Godot headless tests can retain imported WAV playback at immediate exit; stopping voices and draining the mixer removes the warning.
 metadata:
   type: observation
+  group: godot
+  index: Godot headless audio needs a mixer drain before immediate test exit
   subject: Godot 4.5.1 stable headless on macOS
   observed: 2026-10-29
   status: active

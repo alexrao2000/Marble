@@ -3,6 +3,8 @@ name: codex-exec-background-server-lifetime
 description: A web server launched with nohup inside a Codex command stopped when the command ended, while a server in a new POSIX session stayed reachable
 metadata:
   type: observation
+  group: agent-tools
+  index: Codex commands can lose a background web server on exit
   subject: Codex desktop command tool, Next.js 16.4.3, Node 24.22.2, Python 3.13.7, macOS 27.0.1
   observed: 2026-11-24
   status: active

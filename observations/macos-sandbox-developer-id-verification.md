@@ -3,6 +3,8 @@ name: macos-sandbox-developer-id-verification
 description: The managed workspace sandbox rejected the same pinned Developer ID app signature that macOS verified outside the sandbox.
 metadata:
   type: observation
+  group: systems
+  index: Managed sandbox can reject a valid Developer ID signature
   subject: macOS codesign with Codex workspace sandbox and Godot 4.5.1
   observed: 2026-12-12
   status: active

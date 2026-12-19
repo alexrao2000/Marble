@@ -3,6 +3,8 @@ name: granola-background-action-stale-state
 description: Granola background actions can commit while the immediate accessibility snapshot still shows the previous view.
 metadata:
   type: observation
+  group: agent-tools
+  index: Granola background actions can leave stale immediate snapshots
   subject: Granola macOS app through Codex Computer Use
   observed: 2026-11-05
   status: active

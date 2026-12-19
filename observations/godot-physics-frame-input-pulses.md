@@ -3,6 +3,8 @@ name: godot-physics-frame-input-pulses
 description: Releasing and pressing an action at every physics_frame boundary can erase its just-pressed edge before a character sees it.
 metadata:
   type: observation
+  group: godot
+  index: Godot physics-frame input pulses can erase attack edges
   subject: Godot 4.5.1 headless input injection with fixed-fps 60 on macOS
   observed: 2026-11-04
   status: active

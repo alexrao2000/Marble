@@ -3,6 +3,8 @@ name: godot-export-instanced-attachments
 description: Godot 4.5.1 exported glTF wrappers lose nested added attachments without an editable instance declaration.
 metadata:
   type: observation
+  group: godot
+  index: Godot exported wrappers need editable declarations for nested attachments
   subject: Godot 4.5.1 stable f62fdbde1 scene export
   observed: 2026-11-05
   status: active

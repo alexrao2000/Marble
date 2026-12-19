@@ -3,6 +3,8 @@ name: cua-viewport-selected-tab
 description: An in-app browser viewport override changed the most recently opened tab while another bound tab kept its native width.
 metadata:
   type: observation
+  group: agent-tools
+  index: CUA viewport overrides may affect a different bound tab
   subject: Codex desktop in-app browser viewport capability on macOS
   observed: 2026-11-03
   status: active

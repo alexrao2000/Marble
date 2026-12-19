@@ -3,6 +3,8 @@ name: playwright-webkit-304-route-fulfill
 description: Playwright WebKit rejects a synthetic HTTP 304 from route.fulfill and accepts it from a local server
 metadata:
   type: observation
+  group: browsers
+  index: Playwright WebKit rejects a synthetic 304 response
   subject: Playwright 1.62.1, bundled WebKit revision 2336, macOS
   observed: 2026-12-02
   status: active

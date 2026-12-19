@@ -3,6 +3,8 @@ name: godot-refcounted-instance-id-sign
 description: Godot 4.5.1 exposes valid reference-counted object IDs as negative signed GDScript integers.
 metadata:
   type: observation
+  group: godot
+  index: Godot reference-counted IDs can be negative
   subject: Godot 4.5.1 GDScript Object.get_instance_id on macOS
   observed: 2026-11-24
   status: active

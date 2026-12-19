@@ -3,6 +3,8 @@ name: godot-viewport-before-control-resize
 description: An early Godot 4.5.1 Viewport.size_changed listener can see the new viewport size while an anchored Control still has its old dimensions.
 metadata:
   type: observation
+  group: godot
+  index: Godot viewport listeners can see an old Control size
   subject: Godot 4.5.1 SubViewport and Control resize signals on macOS
   observed: 2026-11-24
   status: active

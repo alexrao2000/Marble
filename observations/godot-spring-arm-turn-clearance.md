@@ -3,6 +3,8 @@ name: godot-spring-arm-turn-clearance
 description: SpringArm3D get_hit_length retains the previous direction's obstruction distance until a physics update.
 metadata:
   type: observation
+  group: godot
+  index: Godot spring-arm clearance follows physics updates
   subject: Godot 4.5.1 headless on macOS
   observed: 2026-12-01
   status: active

@@ -3,6 +3,8 @@ name: chrome-fixed-viewport-scrollbar-gutter
 description: A stable root scrollbar gutter can reduce the positioning width of a fixed element without reducing clientWidth in headless Chrome.
 metadata:
   type: observation
+  group: browsers
+  index: A stable scrollbar gutter can offset fixed positioning in Chrome
   subject: Chrome 158.0.8127.109 on macOS
   observed: 2026-12-12
   status: active

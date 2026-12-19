@@ -3,6 +3,8 @@ name: godot-json-container-numeric-equality
 description: Godot 4.5.1 can compare a JSON number equal to an integer as a scalar while rejecting identical-looking arrays and dictionaries.
 metadata:
   type: observation
+  group: godot
+  index: Godot JSON and literal numbers can compare unequal inside containers
   subject: Godot 4.5.1 GDScript JSON parsing and container equality on macOS
   observed: 2026-11-24
   status: active

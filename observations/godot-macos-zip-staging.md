@@ -3,6 +3,8 @@ name: godot-macos-zip-staging
 description: Concurrent macOS ZIP exports with the same basename can share the staging bundle despite distinct output directories
 metadata:
   type: observation
+  group: godot
+  index: Godot macOS ZIP exports can share the same staging bundle
   subject: Godot 4.5.1 macOS exporter
   observed: 2026-12-04
   status: active

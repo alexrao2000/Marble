@@ -3,6 +3,8 @@ name: chromium-csp-webrtc-construction
 description: Chromium 156 permits RTCPeerConnection construction in an opaque sandbox with Blob-only CSP and ignores the webrtc CSP directive
 metadata:
   type: observation
+  group: browsers
+  index: Chromium Blob-only CSP does not disable WebRTC construction
   subject: Chromium 156 / iframe sandbox / Content Security Policy
   observed: 2026-10-31
   status: active

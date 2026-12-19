@@ -3,6 +3,8 @@ name: python-sandbox-root-read
 description: Bundled CPython 3.12 needs literal root-directory read permission in a filesystem-allowlisted macOS sandbox
 metadata:
   type: observation
+  group: systems
+  index: Bundled Python sandbox startup needs a literal root read
   subject: Bundled CPython 3.12.14 / macOS 27.0.1 sandbox-exec
   observed: 2026-10-31
   status: active

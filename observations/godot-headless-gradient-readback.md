@@ -3,6 +3,8 @@ name: godot-headless-gradient-readback
 description: Godot 4.5.1 headless GradientTexture2D readback can be null after early RID/material binding, or stale after changes.
 metadata:
   type: observation
+  group: godot
+  index: Godot headless gradient readback depends on early binding
   subject: Godot 4.5.1 stable official, headless dummy renderer on macOS
   observed: 2026-10-30
   status: active

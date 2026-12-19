@@ -3,6 +3,8 @@ name: macos-shlock-stale-pid
 description: The bundled shlock rejected a freshly written lock even after reporting its owner process dead.
 metadata:
   type: observation
+  group: systems
+  index: The bundled macOS shlock rejected a stale PID lock
   subject: macOS bundled shlock and lockf utilities
   observed: 2026-12-18
   status: active

@@ -3,6 +3,8 @@ name: godot-button-hover-signal-order
 description: Godot 4.5.1 BaseButton.is_hovered() can return the prior hover state inside a synchronous mouse_entered or mouse_exited callback.
 metadata:
   type: observation
+  group: godot
+  index: Godot hover callbacks can see the previous button state
   subject: Godot 4.5.1 Control mouse signals and BaseButton hover state
   observed: 2026-12-02
   status: active

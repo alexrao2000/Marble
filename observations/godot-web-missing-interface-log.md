@@ -3,6 +3,8 @@ name: godot-web-missing-interface-log
 description: Godot 4.5.1 Web emits an engine error when JavaScriptBridge.get_interface probes an unset window property.
 metadata:
   type: observation
+  group: godot
+  index: Godot Web logs missing interface lookups
   subject: Godot 4.5.1 Web JavaScriptBridge and browser logs
   observed: 2026-12-02
   status: active

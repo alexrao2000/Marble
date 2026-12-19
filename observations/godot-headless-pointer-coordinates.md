@@ -3,6 +3,8 @@ name: godot-headless-pointer-coordinates
 description: Godot headless pointer injection uses the physical window, which can be 64 by 64 despite a larger logical viewport.
 metadata:
   type: observation
+  group: godot
+  index: Godot headless pointer injection uses physical window coordinates
   subject: Godot 4.5.1 headless on macOS, canvas_items stretching
   observed: 2026-10-30
   status: active

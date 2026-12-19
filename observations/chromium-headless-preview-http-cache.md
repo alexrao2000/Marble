@@ -3,6 +3,8 @@ name: chromium-headless-preview-http-cache
 description: A fresh headless Chromium profile can retain a full local Godot Web export in its HTTP cache after the browser exits, even when its loopback server supplied no cache header.
 metadata:
   type: observation
+  group: browsers
+  index: Headless Chromium previews can retain the whole HTTP response on disk
   subject: Google Chrome for Testing 156.0.8078.4 headless on macOS
   observed: 2026-12-11
   status: active

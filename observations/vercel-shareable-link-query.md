@@ -3,6 +3,8 @@ name: vercel-shareable-link-query
 description: A Vercel deployment share link sets its access cookie through the _vercel_share query parameter
 metadata:
   type: observation
+  group: hosting
+  index: Vercel Shareable Links use the _vercel_share query parameter
   subject: Vercel Deployment Protection shareable links
   observed: 2026-12-02
   status: active

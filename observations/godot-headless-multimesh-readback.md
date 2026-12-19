@@ -3,6 +3,8 @@ name: godot-headless-multimesh-readback
 description: Godot 4.5.1 headless MultiMesh individual transform/color getters return defaults; bulk buffers retain submitted values.
 metadata:
   type: observation
+  group: godot
+  index: Godot headless MultiMesh readback returns defaults
   subject: Godot 4.5.1 stable, headless dummy renderer, macOS
   observed: 2026-10-29
   status: active

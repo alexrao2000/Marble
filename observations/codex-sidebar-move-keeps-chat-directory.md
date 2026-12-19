@@ -3,6 +3,8 @@ name: codex-sidebar-move-keeps-chat-directory
 description: Moving a local Codex chat to another sidebar project can leave its existing worktree as the chat’s working directory.
 metadata:
   type: observation
+  group: agent-tools
+  index: A sidebar project move can leave a chat bound to its old worktree
   subject: Codex desktop on macOS, local Git worktree and sidebar project move
   observed: 2026-12-14
   status: active

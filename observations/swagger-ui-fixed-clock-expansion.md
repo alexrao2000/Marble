@@ -3,6 +3,8 @@ name: swagger-ui-fixed-clock-expansion
 description: Swagger UI expansion can stay loading under a frozen Date.now in browser tests
 metadata:
   type: observation
+  group: browsers
+  index: Swagger UI expansion can stall under a fixed test clock
   subject: Swagger UI 5 and Playwright 1.62.1 on macOS
   observed: 2026-11-24
   status: active

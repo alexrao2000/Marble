@@ -3,6 +3,8 @@ name: godot-stopped-animation-cursor
 description: A stopped Godot AnimationPlayer can retain its assigned clip while its current time is invalid.
 metadata:
   type: observation
+  group: godot
+  index: Godot stopped animation may have an invalid cursor
   subject: Godot 4.5.1 stable on macOS
   observed: 2026-11-30
   status: active

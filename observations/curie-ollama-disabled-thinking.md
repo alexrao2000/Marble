@@ -3,6 +3,8 @@ name: curie-ollama-disabled-thinking
 description: Curie 0.17.8 with local Qwen3 4B did not reliably suppress reasoning through the SDK's disabled mode
 metadata:
   type: observation
+  group: agent-tools
+  index: Curie with local Qwen3 could still emit reasoning with thinking disabled
   subject: Curie 0.17.8 / Claude Agent SDK / Ollama 0.24.0 on macOS
   observed: 2026-12-08
   status: active

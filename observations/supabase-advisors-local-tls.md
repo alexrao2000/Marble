@@ -3,6 +3,8 @@ name: supabase-advisors-local-tls
 description: Supabase CLI 2.90.0 database advisors attempted TLS even with sslmode=disable.
 metadata:
   type: observation
+  group: hosting
+  index: Supabase database advisors attempt TLS despite sslmode=disable
   subject: Supabase CLI 2.90.0 on macOS with PostgreSQL 17.11
   observed: 2026-11-18
   status: active

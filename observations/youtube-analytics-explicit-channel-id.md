@@ -3,6 +3,8 @@ name: youtube-analytics-explicit-channel-id
 description: A YouTube OAuth token can retrieve an explicit channel report when the current channel resolves elsewhere
 metadata:
   type: observation
+  group: services
+  index: YouTube Analytics can report on an explicit channel when MINE resolves elsewhere
   subject: YouTube Analytics API v2 and YouTube Data API v3
   observed: 2026-11-15
   status: active

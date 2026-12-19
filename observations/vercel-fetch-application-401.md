@@ -3,6 +3,8 @@ name: vercel-fetch-application-401
 description: The connected Vercel fetch tool can label an application-generated 401 as deployment authentication failure.
 metadata:
   type: observation
+  group: hosting
+  index: Vercel fetch can misclassify an application 401
   subject: Vercel connected web_fetch_vercel_url tool and CLI 50.32.5 on macOS
   observed: 2026-11-18
   status: active

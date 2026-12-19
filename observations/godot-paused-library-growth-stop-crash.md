@@ -3,6 +3,8 @@ name: godot-paused-library-growth-stop-crash
 description: Godot 4.5.1 can crash in AnimationPlayer.stop after a paused player's library grows from eleven to thirteen animations; stopping before mutation avoids the measured failure.
 metadata:
   type: observation
+  group: godot
+  index: Godot paused library growth can crash a later stop
   subject: Godot 4.5.1 stable f62fdbde1 AnimationPlayer on macOS headless
   observed: 2026-11-21
   status: active

@@ -3,6 +3,8 @@ name: supabase-cli-project-visibility
 description: The local Supabase CLI can list projects absent from the connected Supabase tool's results
 metadata:
   type: observation
+  group: hosting
+  index: Supabase CLI can see projects absent from connected tools
   subject: Supabase connected tools and CLI 2.90.0
   observed: 2026-11-17
   status: active

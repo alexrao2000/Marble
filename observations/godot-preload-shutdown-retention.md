@@ -3,6 +3,8 @@ name: godot-preload-shutdown-retention
 description: In Poem on Godot 4.5.1, directly preloading the shared painted backdrop at the council call site retains unrelated static visual resources at shutdown; runtime load does not.
 metadata:
   type: observation
+  group: godot
+  index: Godot preload call site can retain visual resources at shutdown
   subject: Godot 4.5.1 headless on macOS, Poem script dependency graph
   observed: 2026-10-30
   status: active

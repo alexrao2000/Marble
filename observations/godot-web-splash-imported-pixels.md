@@ -3,6 +3,8 @@ name: godot-web-splash-imported-pixels
 description: Godot Web exports can write the imported boot splash pixels into their external PNG, including lossy texture import changes.
 metadata:
   type: observation
+  group: godot
+  index: Godot Web splash can copy imported texture pixels
   subject: Godot 4.5.1 stable official Web exporter
   observed: 2026-11-23
   status: active

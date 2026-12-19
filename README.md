@@ -25,6 +25,13 @@ Skills describe portable procedures. Keep outside organizations, client registri
 project records, and unrelated repository details out of this repository and its history.
 Use local, untracked storage for private name registries and project logs.
 
+## Memory use
+
+Run `python3 scripts/memory-use.py report` to see which entries sessions opened, how long the lookups
+took, and how large the indexes are. A Claude Code `SessionEnd` hook runs `memory-use.py log`, and the
+report adds any sessions the hook missed. The log stays in `.private/` and holds no prompts or replies.
+It cannot show an entry that an agent should have opened but did not. Codex sessions are not logged.
+
 ## Self-improvement history
 
 Run `python3 scripts/change-history.py` to see the all-time change count,

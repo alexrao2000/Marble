@@ -3,6 +3,8 @@ name: godot-compatibility-directional-light-mask
 description: Godot 4.5.1 Web Compatibility can light masked scenery with a directional light while an omni light isolates the model.
 metadata:
   type: observation
+  group: godot
+  index: Godot Web Compatibility may ignore a directional light’s mask
   subject: Godot 4.5.1 Web Compatibility on headless Chromium with ANGLE Metal
   observed: 2026-12-12
   status: active

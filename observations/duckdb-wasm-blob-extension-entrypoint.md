@@ -3,6 +3,8 @@ name: duckdb-wasm-blob-extension-entrypoint
 description: DuckDB-Wasm Blob extension URLs need a fragment containing the extension filename to select the correct entrypoint
 metadata:
   type: observation
+  group: browsers
+  index: DuckDB-Wasm Blob extension URLs need filename fragments
   subject: DuckDB-Wasm 1.32.0 / DuckDB 1.4.3 / Chromium 156
   observed: 2026-10-31
   status: active

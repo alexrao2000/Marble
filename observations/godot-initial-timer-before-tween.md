@@ -3,6 +3,8 @@ name: godot-initial-timer-before-tween
 description: A short SceneTreeTimer during headless startup can expire before a newly created tween receives an automatic update.
 metadata:
   type: observation
+  group: godot
+  index: Godot initial timers can precede tween updates
   subject: Godot 4.5.1 headless on macOS
   observed: 2026-10-29
   status: active

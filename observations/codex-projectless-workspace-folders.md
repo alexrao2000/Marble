@@ -3,6 +3,8 @@ name: codex-projectless-workspace-folders
 description: Codex Desktop puts local chats outside projects in date folders under the configured chat root.
 metadata:
   type: observation
+  group: agent-tools
+  index: Codex creates dated folders for chats outside projects
   subject: Codex Desktop 26.1120.50957 on macOS
   observed: 2026-11-29
   status: active

@@ -3,6 +3,8 @@ name: vercel-curl-creates-project-automation-key
 description: An authenticated GET through Vercel CLI 50.32.5 can create a persistent automation bypass key and select it as a deployment environment variable
 metadata:
   type: observation
+  group: hosting
+  index: Vercel curl can create a persistent project automation key
   subject: Vercel CLI 50.32.5 on macOS
   observed: 2026-11-24
   status: active

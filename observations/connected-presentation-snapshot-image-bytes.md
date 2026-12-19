@@ -3,6 +3,8 @@ name: connected-presentation-snapshot-image-bytes
 description: "A reconnected presentation snapshot retained image references but omitted their bytes in a local export"
 metadata:
   type: observation
+  group: agent-tools
+  index: Connected presentation snapshots can omit image bytes
   subject: "Codex Artifact Session presentations, bundled runtime 26.1119.11507"
   observed: 2026-11-23
   status: active

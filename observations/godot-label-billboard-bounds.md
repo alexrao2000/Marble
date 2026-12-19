@@ -3,6 +3,8 @@ name: godot-label-billboard-bounds
 description: Godot 4.5.1 Label3D billboard AABBs expand into cubes; generated text triangles retain the actual flat quad.
 metadata:
   type: observation
+  group: godot
+  index: Godot billboard label bounds expand into cubes
   subject: Godot 4.5.1 stable, headless, macOS
   observed: 2026-10-30
   status: active

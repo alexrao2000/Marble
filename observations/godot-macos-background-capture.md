@@ -3,6 +3,8 @@ name: godot-macos-background-capture
 description: Godot native capture can wait indefinitely for frame_post_draw when its macOS window is covered; an explicit force_draw completes the capture
 metadata:
   type: observation
+  group: godot
+  index: Godot background native capture can wait for redraw
   subject: Godot 4.5.1 Compatibility renderer on macOS 27.0.1 with Apple M4
   observed: 2026-10-29
   status: active

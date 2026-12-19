@@ -3,6 +3,8 @@ name: pco-selected-options-response-shape
 description: PCO form selections use field-prefixed keys and option labels rather than bare field IDs
 metadata:
   type: observation
+  group: services
+  index: PCO form selections use field-prefixed keys and option labels
   subject: Planning Center People API 2025-07-17
   observed: 2026-11-05
   status: active

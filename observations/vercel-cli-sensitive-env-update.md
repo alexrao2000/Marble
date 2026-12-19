@@ -3,6 +3,8 @@ name: vercel-cli-sensitive-env-update
 description: Vercel CLI 50.32.5 rejected a sensitive variable replacement that the authenticated edit API accepted
 metadata:
   type: observation
+  group: hosting
+  index: Vercel CLI can reject sensitive variable updates
   subject: Vercel CLI 50.32.5 on macOS and project environment variable API v9
   observed: 2026-11-24
   status: active

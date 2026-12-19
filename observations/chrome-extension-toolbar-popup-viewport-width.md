@@ -3,6 +3,8 @@ name: chrome-extension-toolbar-popup-viewport-width
 description: A Chrome toolbar popup using a viewport-relative body width opened far narrower than its intended width.
 metadata:
   type: observation
+  group: browsers
+  index: Chrome toolbar popups can shrink with a viewport-relative body width
   subject: Chrome 158.0.8127.109 on macOS
   observed: 2026-12-11
   status: active

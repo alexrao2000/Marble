@@ -3,6 +3,8 @@ name: chromium-headless-preview-visibility
 description: A hidden target in headless Chrome can report focus while suspending animation frames, and activating that target restores rendering.
 metadata:
   type: observation
+  group: browsers
+  index: A hidden headless Chrome preview can report focus while frames pause
   subject: Chrome for Testing 156.0.8078.4 on macOS, headless new with DevTools Protocol
   observed: 2026-12-13
   status: active

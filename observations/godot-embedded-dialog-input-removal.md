@@ -3,6 +3,8 @@ name: godot-embedded-dialog-input-removal
 description: Detaching an embedded Godot 4.5.1 Window in its own Button.pressed callback can emit a viewport error during the same pointer event.
 metadata:
   type: observation
+  group: godot
+  index: Godot embedded-window removal can emit an input error
   subject: Godot 4.5.1 embedded Window pointer input
   observed: 2026-12-02
   status: active

@@ -3,6 +3,8 @@ name: graph-api-direct-page-token-lookup
 description: A direct Page token lookup can succeed when the same User token returns no managed Pages
 metadata:
   type: observation
+  group: services
+  index: A direct Page token lookup can succeed when the managed-Page list is empty
   subject: Social platform Graph API v26.0
   observed: 2026-11-04
   status: active

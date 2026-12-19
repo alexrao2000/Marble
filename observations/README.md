@@ -18,6 +18,8 @@ name: <kebab-case slug>
 description: <one line, the fact itself, used to decide relevance>
 metadata:
   type: observation
+  group: <a subject id from groups.json>
+  index: <the one-line fact shown in INDEX.md>
   subject: <the external system, and its version where it has one>
   observed: <YYYY-MM-DD the measurement was made>
   status: active | superseded | retired
@@ -41,7 +43,7 @@ Body sections, in this order:
 
 **Saving.** An agent that resolves a surprising external behaviour by measuring it writes an
 entry before moving on, and does not ask permission. The bar is: undocumented, measured rather
-than read, and worth not rediscovering. Add a line to the matching subject in `INDEX.md`.
+than read, and worth not rediscovering. Run `python3 scripts/build-index.py` to add it to the index.
 
 **Relying.** Before acting on an entry older than its `recheck_after_days`, run its re-check.
 If the re-check passes, update `observed` in the frontmatter and note it in History. If the
@@ -62,11 +64,16 @@ what the answer used to be, which is exactly what stops it being asked a third t
 
 ## Index
 
+`scripts/build-index.py` writes `INDEX.md` from the entries, so never edit it by hand. Run the script
+after adding, changing or retiring an entry. `sync.sh` refuses to push an index that is out of date.
+
 `INDEX.md` is loaded in every session. It has one line per active entry, grouped by subject, and a
 separate section for retired ones. Agents read it first and open only what matches.
 
 Each line is the fact itself, linked to its entry. Name the tool and the symptom, because that is
 what prompts an agent to open the entry. Keep versions, dates and re-check steps in the entry.
 
-Do not move the facts into separate subject files. That was tried on 2026-12-19, and agents often
-answered from general knowledge without opening the list. The evaluation history has the counts.
+Keep subjects flat for now. `--layout godot=nested` moves one subject's facts to their own file, and
+`=flat` moves them back. Replay questions against both before keeping a nested layout: in the
+2026-12-19 tests it cost extra lookups and older models missed entries. The evaluation history has
+the counts.

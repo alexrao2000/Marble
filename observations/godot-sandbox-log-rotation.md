@@ -3,6 +3,8 @@ name: godot-sandbox-log-rotation
 description: Godot 4.5.1 may crash in its rotating logger when a sandboxed headless invocation cannot open the default user log; an explicit writable log path avoids the measured failure.
 metadata:
   type: observation
+  group: godot
+  index: Godot sandbox log rotation can crash before script startup
   subject: Godot 4.5.1 headless on macOS under the Codex workspace-write sandbox
   observed: 2026-11-29
   status: active

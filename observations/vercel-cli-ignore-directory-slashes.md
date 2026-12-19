@@ -3,6 +3,8 @@ name: vercel-cli-ignore-directory-slashes
 description: Vercel CLI 65.0.0 skipped directories re-included with a trailing slash in .vercelignore
 metadata:
   type: observation
+  group: hosting
+  index: Vercel CLI can skip allowlisted directories with trailing slashes
   subject: Vercel CLI 65.0.0 on macOS and its source upload file tree
   observed: 2026-11-24
   status: active

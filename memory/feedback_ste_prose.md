@@ -20,4 +20,4 @@ Write prose in ASD-STE100 Simplified Technical English. The rules do not apply t
 5. "-ing" main verb, nominalization ("perform an analysis"), or phrasal verb ("spin up") - use a plain verb.
 6. Same thing named two ways - pick one name.
 
-This is the sentence-level rule. [[feedback-action-first-structure]] is the message-level rule, and both sit under [[feedback-terse-over-verbose]]. Rule 4 and rule 6 also serve [[feedback-write-prs-for-outside-readers]]. Rule 6 overlaps [[feedback-no-contrastive-hedging]].
+This is the sentence-level rule. [[feedback-action-first-structure]] is the message-level rule, and both sit under [[feedback-terse-over-verbose]]. Rule 4 and rule 6 also serve [[feedback_pr_titles_and_descriptions]]. Rule 6 overlaps [[feedback-no-contrastive-hedging]].

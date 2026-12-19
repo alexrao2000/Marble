@@ -9,14 +9,10 @@
 - [No outside names](feedback_no_outside_names.md) — do not mention outside organizations, companies, or repositories; keep other work generic unless explicitly requested
 - [AGENTS.md 60-line cap](feedback_agents_md_60_line_cap.md) — holds for project files too; pay for plain English by deleting restatements and borrowed reasons, not by lifting the cap
 - [Frontload comments](feedback_comments_frontloaded.md) — one block at the top of the file; inline means same-line, and a mid-file block needs a blank line before the code
-- [PR body template](feedback_pr_body_template.md) — fixed structure: Problem, Fix, Changes (lead-in + snippet + plain sentence each), test-count line
-- [PR titles cite task](feedback_pr_titles_cite_task.md) — title names the requirement+criterion or task; the issue number never goes in the title
-- [PR titles short and plain](feedback_pr_titles_short_and_plain.md) — tag plus a 5-8 word Title Case noun phrase; statement/observation numbers and status clauses never belong in a title
-- [Keep PR metadata current](feedback_keep_pr_metadata_current.md) — update the title and body yourself when content changes, even a title Alex wrote; flagging staleness is not fixing it
+- [PR titles and descriptions](feedback_pr_titles_and_descriptions.md) — title shapes with no issue number; Problem, Fix, Changes body; plain words for outside readers in PRs, issues, commits and reports; update both when content changes
 - [PR shape varies per batch](feedback_pr_shape_per_batch.md) — ask bundled-vs-one-per-issue fresh each bug batch, don't assume last batch's answer
-- [Write PRs for outside readers](feedback_write_prs_for_outside_readers.md) — plain words, define IDs, short sentences; the spec tree's register fails in a PR or issue
 - [Phase triage test](feedback_phase_triage_test.md) — an issue leaves the phase when it breaks nothing the client required, even if it touches that phase's feature
-- [Worktree for concurrent sessions](feedback_worktree_for_concurrent_sessions.md) — check for another agent before touching the checkout; worktree when one is found, not per task
+- [Worktrees](feedback_worktrees.md) — check for another session before any git work; if there is one, take a worktree before the first commit; stage explicit paths, never git add -A
 - [Fix, don't defer](feedback_fix_dont_defer.md) — fix small tractable issues found mid-task now, don't spawn_task or bury them in a summary bullet
 - [Never ask settled questions](feedback_dont_ask_settled_questions.md) — if the answer is upstream in the conversation, the spec, or my own next sentence, decide and state the assumption
 - [Never state PR status from memory](feedback_push_implies_pr.md) — query before pushing to a PR and before telling Alex anything is outstanding; compare content not commits
@@ -24,7 +20,6 @@
 - [Delete branches after merge](feedback_delete_branches_after_merge.md) — delete the branch when its PR merges, local and remote; leave only main, open-PR branches, and what was asked for
 - [Fold, don't file](feedback_fold_dont_file.md) — during release wrap-up, fix small findings into the current PR instead of opening Phase 1A issues
 - [Do the asked change](feedback_do_the_asked_change.md) — make the edit and stop; reminders are fine, but an item Alex deferred is closed until he reopens it
-- [Worktree before the first commit](feedback_worktree_before_first_commit.md) — a concurrent session can switch the shared checkout mid-task; stage explicit paths, never git add -A
 - [Commit and deliver repository work](feedback_always_commit.md) — prefer merging completed changes and verify the remote merge or pull request before reporting delivery
 - [Marble repo](reference_memory_and_skills_repo.md) — exported setup repo and local checkout; memory/ and skills/ trees
 - [Check method before restructuring](feedback_check_method_before_restructuring.md) — read the SDD and reqs/ before moving or renaming anything they may prescribe; push back with the line rather than comply

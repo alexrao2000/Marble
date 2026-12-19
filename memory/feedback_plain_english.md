@@ -18,4 +18,4 @@ This is the only style rule. It replaced eleven separate ones on 2026-08-27: ASD
 
 **Where it slips, observed 2026-08-28.** Long design and comparison answers are where this breaks down, not short replies. Warning signs in my own drafts: abstract nouns doing the work ("cadence", "provenance", "the shape of"), tables where two sentences would do, "by construction", "structural", and every third sentence hanging off an em dash. Alex's correction was "Use English, if you know how to speak it." Design write-ups need the rule more than anything else, because the subject is abstract and the words drift with it.
 
-This governs prose only. Deliverable formats stay as they are — see [[feedback-pr-body-template]], [[feedback-pr-titles-short-and-plain]], [[feedback-write-prs-for-outside-readers]] and [[feedback-comments-frontloaded]].
+This governs prose only. Deliverable formats stay as they are — see [[feedback_pr_titles_and_descriptions]] and [[feedback-comments-frontloaded]].

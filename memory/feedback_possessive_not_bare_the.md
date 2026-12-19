@@ -19,4 +19,4 @@ When I refer back to a claim, guess, assumption, question, or suggestion that so
 
 This applies to any noun standing in for a person's statement: premise, assumption, claim, theory, concern, request, question, suggestion. The abstract noun plus "the" also distances the sentence from the person, which compounds the ambiguity.
 
-Sits under [[feedback-terse-over-verbose]]. Related to [[feedback-ste-prose]] rule 4, which removes passive voice when the actor is known - this is the same fault in a noun phrase rather than a verb. Also related to [[feedback-write-prs-for-outside-readers]], which requires complete sentences with an explicit subject.
+Sits under [[feedback-terse-over-verbose]]. Related to [[feedback-ste-prose]] rule 4, which removes passive voice when the actor is known - this is the same fault in a noun phrase rather than a verb. Also related to [[feedback_pr_titles_and_descriptions]], which requires complete sentences with an explicit subject.

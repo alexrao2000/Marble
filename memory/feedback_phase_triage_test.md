@@ -20,5 +20,5 @@ a phase that never promised them.
 **How to apply:** Read the client source's phase sections (for sample-project,
 `sample-project/requirement-docs/model_routing_design_doc.md` — section 7 Phase 1a, section 8 Phase 1b,
 sections 9 and 13 later sprints) and cite the section that owns the work. Phase labels must be
-names the client document actually uses. See [[feedback_write_prs_for_outside_readers]] for the
+names the client document actually uses. See [[feedback_pr_titles_and_descriptions]] for the
 register these comments are written in.

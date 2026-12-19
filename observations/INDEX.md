@@ -5,6 +5,8 @@ entry's re-check before relying on it if it is older than its `recheck_after_day
 
 ## Active
 
+- [The bundled macOS shlock rejected a stale PID lock](macos-shlock-stale-pid.md) — macOS shlock and lockf · observed 2026-12-18 · compare dead-owner checks with lockf acquisition
+
 - [Local Codex browser transcripts retain tool results and screenshots](codex-browser-transcript-artifacts.md) — Codex desktop local sessions · observed 2026-12-17 · pair browser call IDs with transcript outputs and decode a captured image
 
 - [System curl retrieved a connector file link that Python rejected](macos-curl-connector-file-link-trust.md) — macOS 27.0.1 · observed 2026-12-15 · compare both clients on the same fresh link

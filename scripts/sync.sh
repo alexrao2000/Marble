@@ -4,6 +4,14 @@ set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo"
 
+if [[ "${1:-}" != "--harness" ]]; then
+  if [[ -f "${MARBLE_CONFIG:-$HOME/.config/marble/config.json}" ]]; then
+    exec python3 "$repo/scripts/marble.py" sync
+  fi
+  echo "sync: no personal state configured; use marble.py init or sync.sh --harness for harness development" >&2
+  exit 0
+fi
+
 if [[ "$(git branch --show-current)" != "main" ]]; then
   echo "sync: refusing outside main" >&2
   exit 1
@@ -20,11 +28,10 @@ if ! git diff --quiet || ! git diff --cached --quiet || [[ -n "$(git ls-files --
   exit 1
 fi
 
-remote="https://github.com/alexrao2000/Marble.git"
+remote="$(git remote get-url origin)"
 remote_ref="refs/remotes/origin/main"
-helper="$repo/scripts/github-personal-credential.sh"
 git_personal() {
-  env -u GH_TOKEN git -c credential.helper= -c "credential.helper=$helper" "$@"
+  git "$@"
 }
 
 git_personal fetch "$remote" "+refs/heads/main:$remote_ref"
@@ -39,7 +46,7 @@ if (( behind > 0 )); then
   git merge --ff-only "$remote_ref"
   echo "sync: fast-forwarded main by $behind commit(s)"
 elif (( ahead > 0 )); then
-  python3 "$repo/scripts/build-index.py" --check
+  python3 "$repo/scripts/build-index.py" --root "$repo" --check
   git_personal push "$remote" HEAD:main
   git update-ref "$remote_ref" HEAD
   echo "sync: pushed main by $ahead commit(s)"

@@ -43,7 +43,7 @@ Body sections, in this order:
 
 **Saving.** An agent that resolves a surprising external behaviour by measuring it writes an
 entry before moving on, and does not ask permission. The bar is: undocumented, measured rather
-than read, and worth not rediscovering. Run `python3 scripts/build-index.py` to add it to the index.
+than read, and worth not rediscovering. Run `marble.py index` from the harness to update the configured personal index.
 
 **Relying.** Before acting on an entry older than its `recheck_after_days`, run its re-check.
 If the re-check passes, update `observed` in the frontmatter and note it in History. If the
@@ -64,8 +64,9 @@ what the answer used to be, which is exactly what stops it being asked a third t
 
 ## Index
 
-`scripts/build-index.py` writes `INDEX.md` from the entries, so never edit it by hand. Run the script
-after adding, changing or retiring an entry. `sync.sh` refuses to push an index that is out of date.
+`scripts/build-index.py` writes `INDEX.md` from the entries, so never edit it by hand. Run `marble.py index`
+after adding, changing or retiring an entry in personal state. Personal saves regenerate the saved
+indexes for the selected snapshot. Use `scripts/build-index.py --root . --check` when developing the public package.
 
 `INDEX.md` is loaded in every session. It has one line per active entry, grouped by subject, and a
 separate section for retired ones. Agents read it first and open only what matches.

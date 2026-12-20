@@ -1,52 +1,90 @@
 # Marble
 
-Personal working preferences and reusable coding workflows.
+An installable harness for editable agent memory, reusable skills, evaluation, and continuous improvement. Marble runs locally using Python and Git.
 
-## Layout
+## Install or restore
 
+Clone Marble into a directory of your choice. Run these commands from the harness checkout. Choose a personal-state directory outside it.
+
+```sh
+python3 scripts/marble.py audit
+python3 scripts/marble.py init --state ~/marble-personal
+python3 scripts/marble.py save -m 'Initialize personal state' .marble-state.json .gitignore memory observations
+python3 scripts/marble.py install-agents --agent both
 ```
-memory/        working preferences and their index
-observations/  general tool behavior and its index
-evaluations/   reasons for harness changes and follow-up evidence
-skills/        portable workflows
-codex/         global instructions and additional memory
-scripts/       guarded synchronization and change reporting
-weekly-log/    local logs, excluded from version control
+
+Add whichever of `preferences observations skills configuration` you want to `init --inherit`, or start with empty personal indexes. The [initialization skill](skills/marble-init/SKILL.md) guides the process. Use `install-agents --skills` to link imported skills. It preserves unrelated configuration. `--migrate-legacy` replaces the old Marble loader and leaves a local backup.
+
+The personal working copy is a separate Git repository containing data. The public harness provides commands and distributable packages. The local configuration at `~/.config/marble/config.json` records the state path and approved synchronization destination. Set `MARBLE_CONFIG` to select another configuration file. Install the harness independently from the private state on each device.
+
+### Optional private synchronization
+
+Create or choose a private remote with the user's explicit approval. GitHub is optional. For GitHub, Marble checks repository visibility before configuring or synchronizing it. For other remotes, the user confirms its privacy. Local-only state works without an account.
+
+```sh
+python3 scripts/marble.py remote <private-git-url> --confirm-private
+python3 scripts/marble.py sync
+# On another device:
+python3 scripts/marble.py restore --state ~/marble-personal --remote <private-git-url> --confirm-private
+python3 scripts/marble.py install-agents --agent both --skills
 ```
 
-Read the memory and observation indexes before using a linked entry. Feedback memories
-are standing instructions. Recheck observations according to their expiry rules.
+Use `restore --state PATH` for an existing local repository. If it has a personal remote, pass `--confirm-private` again. Git identity and authentication stay local to each machine.
 
-The global instructions link to `codex/AGENTS.md`. On this Mac the checkout is
-`/Users/alexr/Marble`. Adjust those paths when setting up another machine.
-`scripts/sync.sh` synchronizes a clean `main` and refuses divergent histories.
+## Working, saving, publishing
 
-Skills describe portable procedures. Keep outside organizations, client registries,
-project records, and unrelated repository details out of this repository and its history.
-Use local, untracked storage for private name registries and project logs.
+| Operation | Effect |
+|---|---|
+| Edit | Modify the active personal working copy directly. |
+| `index` | Rebuild shared memory and observation indexes. |
+| `save -m MESSAGE PATH...` | Commit selected files and matching saved indexes to personal history. Other changes and staging remain pending. |
+| `sync` | Synchronize committed personal history with the configured private remote. Pending files stay local. |
+| `import PACKAGE` | Copy package files into personal state and track their upstream origin. |
+| `promote PACKAGE PATH... --confirm-reviewed` | Prepare specifically reviewed package files in the public harness for separate review and publication. |
 
-## Memory use
+Use ordinary Git status, diff, and restore in the personal directory to review or discard selected edits. `save` generates saved indexes from the selected files plus the previous saved version. Working indexes still reflect unsaved entries. `sync` transfers only saved commits to the configured personal destination and refuses divergent histories. `scripts/sync.sh` delegates to personal synchronization. Maintainers explicitly use `scripts/sync.sh --harness` for public harness development.
 
-Run `python3 scripts/memory-use.py report` to see which entries sessions opened, how long the lookups
-took, and how large the indexes are. A Claude Code `SessionEnd` hook runs `memory-use.py log`, and the
-report adds any sessions the hook missed. The log stays in `.private/` and holds no prompts or replies.
-It cannot show an entry that an agent should have opened but did not. Codex sessions are not logged.
+Personal changes may stay pending while evidence accumulates. Direct user preferences, reproduced observations, and behavioral changes with useful regression results have different validation needs. Review the [evaluation guide](evaluations/README.md). Personal persistence and public promotion are independent decisions. An optional `config/persistence.json` can enable `automatic_saves` and select `accepted_validations` from `explicit-user-preference`, `reproduced-observation`, `behavior-regression`, and `index-retrieval`. Then `save --automatic --evidence PATH -m MESSAGE FILE...` requires each file to have a positive result, exact SHA-256 and evidence reference in the evidence JSON `entries` mapping (`validation`, `result: "passed"`, `sha256`, `evidence`). Marble does not generate or certify the underlying evidence; the evaluator or user supplies it. No agent hook enables automatic saving by default.
 
-## Self-improvement history
+### Memory packages
 
-Run `python3 scripts/change-history.py` to see the all-time change count,
-weekly activity, and which areas and files changed in the last 30 calendar
-days. Use `--days 90` for a different window or `--json` for the underlying
-commit dates, areas, and file changes.
+- **Preferences:** indexed active entries in `memory/` and `codex/memory/`. Entries are editable. Superseded unindexed files remain in the original package history.
+- **Observations:** technical entries, subject grouping, and re-check instructions.
+- **Skills:** portable workflows, copied so adaptations do not change the upstream version.
+- **Configuration:** optional portable personal instructions.
 
-Each nonempty first-parent commit on `main` counts as one change, dated by its
-Git committer timestamp in UTC. A commit can touch multiple areas. This
-includes existing history and updates when changes land on `main`. The report
-runs locally from Git metadata and requires no separate logging.
+`packages.json` keeps the upstream revision and content hash for each imported file. Updates preserve local edits while upstream is unchanged. When both change, the import reports a conflict and preserves the local file. Review the upstream version, resolve manually or explicitly keep the local edit with `import PACKAGE --keep-local`. Upstream removals are reported for local review. Native project memory is outside these packages.
 
-Run `python3 scripts/change-history.py --evaluations` for change origins,
-observed outcomes, and recurrences. The [evaluation guide](evaluations/README.md)
-explains how to compare behavior before and after a change and record later
-failures under the same issue.
+## Native agent memory
 
-For local before-and-after runs and reviewable pull requests, see the [change replay workflow](evaluations/README.md#replay-a-proposal-before-publishing).
+Marble shares one personal working copy across agents and preserves native project scopes. Claude loads the shared indexes through `CLAUDE.md` imports and continues native auto-memory management for project entries. Codex reads the same shared memory, its optional agent-specific index, and the project's native `MEMORY.md` when present. Agent settings and hook configuration remain on each machine.
+
+Claude's [auto-memory settings](https://code.claude.com/docs/en/memory#storage-location) support an `autoMemoryDirectory` per project. Marble keeps the native project directory unless the user explicitly registers a portable project. Register an existing directory in place or redirect an empty one into personal state:
+
+```sh
+python3 scripts/marble.py project --cwd <project> --native-dir <native-memory-directory>
+python3 scripts/marble.py project --cwd <project> --redirect --id <stable-project-id>
+python3 scripts/marble.py context --agent codex --cwd <project>
+```
+
+A redirect writes a project-local Claude setting; Codex uses the same directory. If native memory has content, Marble requires an explicit move before redirecting, or it can manage the original in place. Use the same stable project ID on other devices and register the new checkout path. Keep `.claude/settings.local.json` out of project commits.
+
+Shared indexes use memory metadata. Claude maintains its native project index directly. The native load limit is 200 lines or 25 KB. `index` reports both measures; the flat observation index stays in use until retrieval tests justify changing it. Run `index --consider-layout` to estimate candidate savings without editing the chosen layout. Test a candidate layout in an isolated copy with `python3 scripts/build-index.py --root PATH --layout SUBJECT=nested` and compare retrieval accuracy, latency, and context use before adopting it.
+
+## Usage, evaluation and dashboard
+
+Claude and Codex adapters register local lifecycle hooks. Codex requires reviewing and trusting its hook using `/hooks`. `python3 scripts/memory-use.py report --agent all` summarizes sessions; `catch-up` imports available transcripts when hooks missed them. The adapters recognize local transcript formats on a best-effort basis. They record models, index sizes and versions, retrieved entries, timings, approximate returned characters and context tokens where available. Logs are local and contain derived metadata only. Raw prompts and replies are never written to Marble's telemetry log. Timing methods differ between agents. Expected-entry evaluations are needed to measure recall.
+
+```sh
+python3 scripts/dashboard.py --catch-up
+```
+
+Open `http://127.0.0.1:8765` for activity by agent, lookup frequency, index budgets, model sessions, and the evaluation ledger. Select a day, filter agents and periods, and expand changes to review the evidence. No hosting or external telemetry service is required.
+
+The [telemetry module](scripts/marble_telemetry.py) provides a small internal SDK surface for additional adapters. It appends a bounded session record, rejects unknown fields and reads the latest record for each agent/session. Adapters reduce native tool events to metadata before invoking it. Keep raw prompts, tool output, credentials and project data out of this interface. Stabilize an external SDK schema when more consumers require it.
+
+## Harness development
+
+Public implementation lives under `scripts/`, the dashboard, skills, and the design system. Keep secrets, unrelated project names, private project records, and machine-specific configuration out of public files and history. Run `python3 -m unittest discover -s evaluations -v` and `python3 scripts/build-index.py --root . --check` before publishing harness changes.
+
+Run `python3 scripts/change-history.py` for public implementation changes and `--evaluations` for origins, outcomes and recurrences. See the [evaluation guide](evaluations/README.md) for before-and-after tests, the replay workflow and evidence requirements. Personal evaluation summaries may be saved in `evidence/history.jsonl` in private state. Keep raw traces local. The dashboard displays both ledgers when available.

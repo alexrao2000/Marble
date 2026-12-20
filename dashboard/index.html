@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Marble · Memory &amp; Improvement</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/controls.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/"
+        ><img src="/favicon.svg" alt="" /><span>Marble</span></a
+      >
+      <div class="top-right">
+        <span class="local"><span></span> Local data</span
+        ><button id="refresh" class="ds-focus">Refresh</button>
+      </div>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <h1>Memory &amp; Improvement</h1>
+          <p id="updated" class="muted" role="status">Loading metrics…</p>
+        </div>
+        <div class="filters">
+          <label
+            >Period<select class="ds-field" id="period">
+              <option value="30">Last 30 days</option>
+              <option value="7">Last 7 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="all">All time</option>
+            </select></label
+          ><label
+            >Agent<select class="ds-field" id="agent">
+              <option value="all">All agents</option>
+              <option value="claude">Claude Code</option>
+              <option value="codex">Codex</option>
+            </select></label
+          >
+        </div>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <section
+        aria-label="Memory activity"
+        class="metric-grid"
+        id="metrics"
+      ></section>
+      <p id="scope" class="scope muted"></p>
+      <div class="grid">
+        <section class="panel activity">
+          <div class="panel-head">
+            <div>
+              <h2>Memory Activity</h2>
+              <p>Sessions over time · UTC</p>
+            </div>
+            <div class="legend">
+              <i class="key retrieved"></i>With lookup
+              <i class="key other"></i>Other sessions
+            </div>
+          </div>
+          <div
+            id="chart"
+            class="chart"
+            aria-label="Daily session activity"
+            role="group"
+          ></div>
+          <div id="day-detail" class="detail" aria-live="polite">
+            Select any day to inspect its activity.
+          </div>
+        </section>
+        <section class="panel budget">
+          <div class="panel-head">
+            <div>
+              <h2>Index Budget</h2>
+              <p>Active working copy · all agents</p>
+            </div>
+          </div>
+          <div id="indexes"></div>
+          <p class="caption">
+            Claude's native index loads up to 200 lines or 25 KB. A threshold
+            should trigger an evaluation of a new layout.
+          </p>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Memory Retrieval</h2>
+              <p>Most opened across ordinary sessions</p>
+            </div>
+          </div>
+          <div id="entries"></div>
+          <p class="caption">
+            A recorded lookup shows usage. Expected-entry evaluations are needed
+            to measure recall.
+          </p>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Model Activity</h2>
+              <p>Ordinary sessions by agent and model</p>
+            </div>
+          </div>
+          <div id="models"></div>
+        </section>
+      </div>
+      <section class="panel evaluations">
+        <div class="panel-head">
+          <div>
+            <h2>Improvement Evidence</h2>
+            <p>Evaluation ledger · all agents</p>
+          </div>
+          <label class="outcome-label"
+            >Outcome<select class="ds-field" id="outcome">
+              <option value="all">Any outcome</option>
+              <option>helped</option>
+              <option>did-not-help</option>
+              <option>inconclusive</option>
+              <option>recurred</option>
+              <option>pending</option>
+            </select></label
+          >
+        </div>
+        <div id="outcomes" class="outcomes"></div>
+        <div id="changes" class="changes"></div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record how Claude Code sessions use Marble's memories and observations.
+"""Record how Claude Code and Codex sessions use Marble's memories and observations.
 
   memory-use.py log      SessionEnd hook: read the hook's JSON on stdin and log that session
   memory-use.py catch-up log sessions the hook missed, from transcripts still on disk
@@ -12,7 +12,7 @@ again, and the report uses its last record.
 A lookup is a Read, Grep or Glob under memory/ or observations/, or a shell command that names Marble
 and one of its entries. Sessions that edit Marble are marked `maintenance`, because their lookups are
 not recall. `lookup_seconds` is the whole model turn when a turn only looks things up, and otherwise
-just the time the lookup calls ran. The log shows what was opened. It cannot show what was missed.
+just the time the lookup calls ran. Codex measures matched tool-call durations. Both adapters report observed reads, not missed retrievals.
 """
 import argparse
 from collections import Counter
@@ -23,11 +23,15 @@ import re
 from statistics import median
 import subprocess
 import sys
+from marble_state import state_root
+from marble_telemetry import append, load
 
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / ".private" / "memory-use.jsonl"
 TRANSCRIPTS = Path.home() / ".claude" / "projects"
-INDEXES = ("memory/MEMORY.md", "observations/INDEX.md")
+INDEXES = ("memory/MEMORY.md", "codex/MEMORY.md", "observations/INDEX.md")
+FOLDERS = ("memory", "codex/memory", "observations", "projects")
+CODEX_TRANSCRIPTS = (Path.home() / ".codex/sessions", Path.home() / ".codex/archived_sessions")
 NOT_ENTRIES = ("MEMORY.md", "INDEX.md", "README.md")
 IDLE_SECONDS = 600
 
@@ -39,23 +43,35 @@ def clock(event):
 def lookups(call, root, names):
     """Return the Marble paths a tool call looked up, or None when it was something else."""
     used, marble = call.get("input") or {}, str(root)
+    roots = tuple(dict.fromkeys((marble, str(ROOT))))
     if call["name"] == "Read":
         path = str(used.get("file_path", ""))
-        return [path[len(marble) + 1:]] if path.startswith((f"{marble}/memory/", f"{marble}/observations/")) else None
+        for base in roots:
+            if any(path.startswith(f"{base}/{folder}/") for folder in FOLDERS):
+                return [path[len(base) + 1:]]
+        native = re.search(r"/\.claude/projects/[^/]+/memory/(.+)$", path)
+        return ["project-memory/" + native.group(1)] if native else None
     if call["name"] in ("Grep", "Glob"):
         path = str(used.get("path", ""))
-        return [] if re.match(re.escape(marble) + r"(/memory|/observations)?(/|$)", path) else None
-    if call["name"] == "Bash" and marble in str(used.get("command", "")):
-        found = sorted({names[name] for name in re.findall(r"[\w-]+\.md", used["command"]) if name in names})
-        return found or None
+        return [] if any(path == base or any(path.startswith(f"{base}/{folder}") for folder in FOLDERS) for base in roots) or "/.claude/projects/" in path and "/memory" in path else None
+    if call["name"] == "Bash":
+        command = str(used.get("command", ""))
+        if not re.search(r"\b(cat|sed|head|tail|rg|grep|less|read_file)\b", command):
+            return None
+        if any(base in command or base == str(used.get("cwd", "")) for base in roots):
+            found = {names[name] for name in re.findall(r"[\w-]+\.md", command) if name in names}
+            found.update(index for index in INDEXES if index in command)
+            return sorted(found) or None
+        native = re.findall(r"/\.claude/projects/[^/\s]+/memory/([\w.-]+\.md)", command)
+        return ["project-memory/" + path for path in native] or None
     return None
 
 
 def edits(call, root):
     used, marble = call.get("input") or {}, str(root)
     if call["name"] in ("Edit", "Write"):
-        return str(used.get("file_path", "")).startswith((f"{marble}/memory/", f"{marble}/observations/"))
-    return call["name"] == "Bash" and marble in str(used.get("command", "")) and "git commit" in used["command"]
+        return any(str(used.get("file_path", "")).startswith(f"{base}/{folder}/") for base in (marble, str(ROOT)) for folder in FOLDERS) or "/.claude/projects/" in str(used.get("file_path", "")) and "/memory/" in str(used.get("file_path", ""))
+    return call["name"] == "Bash" and any(base in str(used.get("command", "")) for base in (marble, str(ROOT))) and bool(re.search(r"git commit|marble.py.{0,30}save|apply_patch|write_text|write_bytes", used["command"]))
 
 
 def marble_at(root, when):
@@ -64,8 +80,13 @@ def marble_at(root, when):
         return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout.strip()
     try:
         commit = git("rev-list", "-1", f"--before={when}", "main")
-        sizes = {name: int(git("cat-file", "-s", f"{commit}:{name}")) for name in INDEXES}
-        return commit[:7], sizes, git("ls-tree", "--name-only", commit, "memory/", "observations/").splitlines()
+        sizes = {}
+        for name in INDEXES:
+            try:
+                sizes[name] = int(git("cat-file", "-s", f"{commit}:{name}"))
+            except subprocess.CalledProcessError:
+                pass
+        return commit[:7], sizes, git("ls-tree", "--name-only", commit, "memory/", "codex/memory/", "observations/").splitlines()
     except (OSError, subprocess.CalledProcessError, ValueError):
         return None, {}, []
 
@@ -105,7 +126,9 @@ def summarize(transcript, root=ROOT):
     if not turns:
         return None
     commit, indexes, past = marble_at(root, events[0]["timestamp"])
-    present = [f"{folder}/{path.name}" for folder in ("memory", "observations") for path in (root / folder).glob("*.md")]
+    if commit is None and root != ROOT:
+        commit, indexes, past = marble_at(ROOT, events[0]["timestamp"])
+    present = [f"{folder}/{path.name}" for folder in FOLDERS for path in (root / folder).glob("*.md")]
     names = {Path(path).name: path for path in past + present if path.endswith(".md") and Path(path).name not in NOT_ENTRIES}
 
     opened, count, seconds, characters, output, maintenance = Counter(), 0, 0.0, 0, 0, False
@@ -131,7 +154,7 @@ def summarize(transcript, root=ROOT):
         return sum(usage.get(key) or 0 for key in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
 
     sizes = [context(turn["usage"]) for turn in turns.values()]
-    return {"session": Path(transcript).stem, "started": events[0]["timestamp"], "ended": events[-1]["timestamp"],
+    return {"session": Path(transcript).stem, "agent": "claude", "lookup_timing": "claude-turn-or-tool", "started": events[0]["timestamp"], "ended": events[-1]["timestamp"],
             "project": Path(events[0].get("cwd") or "unknown").name, "model": models.most_common(1)[0][0],
             "marble": commit, "index_bytes": indexes, "turns": len(turns), "lookups": count,
             "opened": dict(sorted(opened.items())), "lookup_seconds": round(seconds, 1), "lookup_characters": characters,
@@ -139,33 +162,104 @@ def summarize(transcript, root=ROOT):
             "maintenance": maintenance}
 
 
-def load(log):
-    """Return the last record for each session."""
-    records = {}
-    if log.exists():
-        for line in log.read_text(encoding="utf-8").splitlines():
+def summarize_codex(transcript, root=ROOT):
+    """Read only metadata, recognized calls and token counters from Codex JSONL."""
+    started = ended = session = cwd = model = None
+    calls, opened = {}, Counter()
+    lookups_count = characters = turns = 0
+    seconds = 0.0
+    contexts = []
+    maintenance = False
+    names = {p.name: str(p.relative_to(root)) for folder in FOLDERS for p in (root / folder).rglob("*.md") if p.name not in NOT_ENTRIES}
+    # Older sessions can refer to the public snapshot rather than the active personal store.
+    names.update({p.name: str(p.relative_to(ROOT)) for folder in FOLDERS for p in (ROOT / folder).rglob("*.md") if p.name not in NOT_ENTRIES and p.name not in names})
+    with open(transcript, encoding="utf-8") as stream:
+        for line in stream:
             try:
-                record = json.loads(line)
-                records[record["session"]] = record
-            except (ValueError, KeyError):
+                event = json.loads(line)
+                at = event.get("timestamp")
+                payload = event.get("payload") or {}
+                kind = event.get("type")
+                if not at:
+                    continue
+                started = started or at
+                ended = at
+                if kind == "session_meta":
+                    if payload.get("thread_source") == "guardian_review":
+                        return None
+                    session = payload.get("id") or Path(transcript).stem
+                    cwd = payload.get("cwd")
+                elif kind == "turn_context":
+                    model = payload.get("model") or model
+                    turns += 1
+                elif kind == "token_usage_record":
+                    usage = payload.get("usage") or {}
+                    if isinstance(usage.get("input_tokens"), int):
+                        contexts.append(usage["input_tokens"])
+                elif kind == "event_msg" and payload.get("type") == "token_count" and not contexts:
+                    usage = (payload.get("info") or {}).get("last_token_usage") or {}
+                    if isinstance(usage.get("input_tokens"), int):
+                        contexts.append(usage["input_tokens"])
+                elif kind == "response_item":
+                    name = payload.get("name", "")
+                    ptype = payload.get("type", "")
+                    call_id = payload.get("call_id")
+                    if ptype in ("function_call", "custom_tool_call") and call_id:
+                        command = payload.get("arguments") or payload.get("input") or ""
+                        if not isinstance(command, str):
+                            continue
+                        if name in ("exec", "exec_command", "shell", "terminal") or "exec_command" in name:
+                            tool = {"name": "Bash", "input": {"command": command, "cwd": cwd}}
+                            paths = lookups(tool, root, names)
+                            maintenance = maintenance or bool(edits(tool, root))
+                        elif "apply_patch" in name:
+                            maintenance = maintenance or any(str(base) in command for base in (root, ROOT))
+                            paths = None
+                        else:
+                            paths = None
+                        if paths is not None:
+                            calls[call_id] = at
+                            lookups_count += 1
+                            opened.update(path for path in paths if Path(path).name not in NOT_ENTRIES)
+                    elif ptype in ("function_call_output", "custom_tool_call_output") and call_id in calls:
+                        result = payload.get("output")
+                        if isinstance(result, str):
+                            characters += len(result)
+                        elif isinstance(result, list):
+                            characters += sum(len(part.get("text", "")) for part in result if isinstance(part, dict))
+                        seconds += min(IDLE_SECONDS, max(0, clock({"timestamp": at}) - clock({"timestamp": calls.pop(call_id)})))
+            except (ValueError, TypeError, KeyError):
                 continue
-    return records
+    if not session or not model or not started or not turns:
+        return None
+    commit, indexes, _ = marble_at(root, started)
+    if commit is None and root != ROOT:
+        commit, indexes, _ = marble_at(ROOT, started)
+    return {"session": session, "agent": "codex", "started": started, "ended": ended,
+            "project": Path(cwd or "unknown").name, "model": model, "marble": commit,
+            "index_bytes": indexes, "turns": turns, "lookups": lookups_count, "opened": dict(sorted(opened.items())),
+            "lookup_seconds": round(seconds, 1), "lookup_characters": characters, "lookup_output_tokens": None,
+            "first_context_tokens": contexts[0] if contexts else None, "peak_context_tokens": max(contexts) if contexts else None,
+            "maintenance": maintenance, "lookup_timing": "codex-tool"}
 
 
-def append(log, record):
-    log.parent.mkdir(parents=True, exist_ok=True)
-    record["logged"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    with open(log, "a", encoding="utf-8") as target:
-        target.write(json.dumps(record) + "\n")
-
-
-def catch_up(log, transcripts=TRANSCRIPTS, root=ROOT):
+def catch_up(log, transcripts=TRANSCRIPTS, root=ROOT, agent="claude"):
     known, added = load(log), 0
-    for path in sorted(transcripts.glob("*/*.jsonl")):
-        seen = known.get(path.stem)
+    candidates = transcripts.glob("*/*.jsonl") if agent == "claude" else transcripts.rglob("*.jsonl")
+    summarize_agent = summarize if agent == "claude" else summarize_codex
+    for path in sorted(candidates):
+        seen = known.get((agent, path.stem))
+        if agent == "codex" and seen is None:
+            # Rollout filenames contain the UUID after the timestamp.
+            match = re.search(r"([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$", path.stem)
+            if match:
+                seen = known.get((agent, match.group(1)))
         if seen and path.stat().st_mtime <= datetime.fromisoformat(seen["logged"]).timestamp():
             continue
-        record = summarize(path, root)
+        try:
+            record = summarize_agent(path, root)
+        except (OSError, ValueError):
+            continue
         if record and not (seen and seen["ended"] == record["ended"]):
             append(log, record)
             added += 1
@@ -176,7 +270,7 @@ def report(records, root=ROOT):
     recall = [record for record in records if not record["maintenance"]]
     used = [record for record in recall if record["lookups"]]
     opened = Counter(name for record in recall for name in record["opened"])
-    names = {f"{folder}/{path.name}" for folder in ("memory", "observations")
+    names = {f"{folder}/{path.name}" for folder in FOLDERS
              for path in (root / folder).glob("*.md") if path.name not in NOT_ENTRIES}
     sizes = {name: (root / name).stat().st_size for name in INDEXES if (root / name).exists()}
     result = {"sessions": len(records), "maintenance_sessions": len(records) - len(recall), "sessions_with_lookups": len(used),
@@ -209,18 +303,28 @@ def show(result):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Record and report how sessions use Marble.")
     parser.add_argument("command", choices=("log", "catch-up", "report"))
+    parser.add_argument("--agent", choices=("claude", "codex", "all"), default="all")
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     args = parser.parse_args(argv)
+    root = state_root(required=False)
     if args.command == "log":
-        record = summarize(json.load(sys.stdin)["transcript_path"])
-        if record:
-            append(LOG, record)
+        path = json.load(sys.stdin).get("transcript_path")
+        if path:
+            record = (summarize_codex if args.agent == "codex" else summarize)(path, root)
+            if record:
+                append(LOG, record)
         return 0
-    added = catch_up(LOG)
+    added = 0
+    if args.agent in ("claude", "all"):
+        added += catch_up(LOG, root=root)
+    if args.agent in ("codex", "all"):
+        for folder in CODEX_TRANSCRIPTS:
+            added += catch_up(LOG, folder, root, "codex")
     if args.command == "catch-up":
         print(f"memory-use: logged {added} session(s)")
         return 0
-    result = report(list(load(LOG).values()))
+    records = [row for row in load(LOG).values() if args.agent == "all" or row["agent"] == args.agent]
+    result = report(records, root)
     print(json.dumps(result, indent=2)) if args.json else show(result)
     return 0
 

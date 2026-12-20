@@ -58,9 +58,11 @@ def lines(entries, prefix=""):
     return "".join(f"- [{entry['index']}]({prefix}{entry['file']})\n" for entry in newest)
 
 
-def render(folder):
+def render(folder, overrides=None):
     """Return the text of every generated file, keyed by path relative to the observations folder."""
     groups, entries, retired = load(folder)
+    if overrides:
+        groups = [{**group, "layout": overrides.get(group["id"], group["layout"])} for group in groups]
     files, index = {}, INTRO
     for group in groups:
         members = [entry for entry in entries if entry["group"] == group["id"]]
@@ -85,11 +87,15 @@ def stale(folder):
     return files, changed, extra
 
 
-def main(argv=None, folder=ROOT / "observations"):
+def main(argv=None, folder=None):
     parser = argparse.ArgumentParser(description="Write the observations index from its entries.")
+    parser.add_argument("--root", type=Path, help="memory working-copy root")
     parser.add_argument("--check", action="store_true", help="fail if the index is out of date")
     parser.add_argument("--layout", metavar="GROUP=LAYOUT", help="set one subject to flat or nested")
     args = parser.parse_args(argv)
+    if folder is None:
+        from marble_state import state_root
+        folder = (args.root or state_root(required=False)) / "observations"
     try:
         if args.layout and not args.check:
             name, _, layout = args.layout.partition("=")

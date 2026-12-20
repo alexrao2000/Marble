@@ -12,6 +12,7 @@ from urllib.parse import urlparse
 from evaluation_history import load_history
 from marble_state import ROOT, INDEXES, state_root, budget
 from marble_telemetry import load
+from marble_access import LOG as ACCESS_LOG, dashboard_events, digest
 
 LOG = ROOT / ".private/memory-use.jsonl"
 ASSETS = ROOT / "dashboard"
@@ -22,14 +23,22 @@ FILES = {"/": (ASSETS / "index.html", "text/html; charset=utf-8"),
          "/favicon.svg": (ASSETS / "favicon.svg", "image/svg+xml")}
 
 
-def data(root=None, log=LOG):
+def data(root=None, log=LOG, access_log=ACCESS_LOG, title_index=None):
     root = root or state_root(required=False)
+    access = dashboard_events(access_log, title_index)
+    native_sessions = {row["session"] for row in access}
+    maintenance = {}
     rows = []
     for row in load(log).values():
-        # The browser receives only aggregate usage metadata and entry names, never project or session IDs.
-        rows.append({key: row.get(key) for key in ("agent", "started", "model", "lookups", "opened", "lookup_seconds",
+        session = digest(row["agent"] + ":" + row["session"])[:12]
+        maintenance[session] = row.get("maintenance")
+        summary = {key: row.get(key) for key in ("agent", "started", "model", "lookups", "opened", "lookup_seconds",
                                                   "lookup_characters", "first_context_tokens", "peak_context_tokens",
-                                                  "maintenance", "index_bytes", "index_measurement", "lookup_timing")})
+                                                  "maintenance", "index_bytes", "index_measurement", "lookup_timing")}
+        summary["native_tracking"] = session in native_sessions
+        rows.append(summary)
+    for event in access:
+        event["maintenance"] = maintenance.get(event["session"])
     changes = load_history(ROOT / "evaluations/history.jsonl")
     personal = root / "evidence/history.jsonl"
     if root != ROOT and personal.exists():
@@ -41,7 +50,7 @@ def data(root=None, log=LOG):
             index["path"] = name
             indexes.append(index)
     return {"generated": datetime.now(timezone.utc).isoformat(), "sessions": rows, "changes": changes,
-            "indexes": indexes, "personal": root != ROOT}
+            "indexes": indexes, "access": access, "personal": root != ROOT}
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -17,7 +17,8 @@ const labels = {
   pending: "Pending",
 };
 let data = null,
-  selectedDay = null;
+  selectedDay = null,
+  selectedAccessFile = null;
 function node(tag, text, cls) {
   const el = document.createElement(tag);
   if (text !== null && text !== undefined) el.textContent = text;
@@ -50,6 +51,7 @@ function startDay() {
     const dates = [
       ...data.sessions.map((s) => s.started),
       ...data.changes.map((c) => c.date),
+      ...(data.access || []).map((event) => event.at),
     ]
       .filter(Boolean)
       .sort();
@@ -212,6 +214,289 @@ function renderChanges(from) {
     $("changes").append(item);
   });
 }
+function fileKey(event) {
+  return `${event.scope}:${event.path}`;
+}
+function countMethods(rows) {
+  const counts = { "context-load": 0, read: 0, "shell-read": 0 };
+  rows.forEach((row) => {
+    if (row.method in counts) counts[row.method]++;
+  });
+  return counts;
+}
+function accessText(rows) {
+  const counts = countMethods(rows);
+  return `${counts["context-load"]} loads · ${counts.read} reads · ${counts["shell-read"]} shell`;
+}
+function taskTitle(task) {
+  if (task.context) return "Session Context";
+  if (task.unattributed) return "Unattributed Session Access";
+  return (
+    task.title ||
+    `${task.project || "Untitled project"} · Turn ${task.number || "?"}`
+  );
+}
+function eventTime(at) {
+  return (
+    new Date(at).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: "UTC",
+    }) + " UTC"
+  );
+}
+function accessScope(from, agent) {
+  return (data.access || []).filter(
+    (row) =>
+      row.at && day(row.at) >= from && (agent === "all" || row.agent === agent),
+  );
+}
+function groupFiles(rows) {
+  const files = new Map();
+  for (const event of rows) {
+    const key = fileKey(event);
+    if (!files.has(key))
+      files.set(key, {
+        key,
+        path: event.path,
+        kind: event.kind,
+        scope: event.scope,
+        events: [],
+      });
+    files.get(key).events.push(event);
+  }
+  return [...files.values()].sort(
+    (a, b) => b.events.length - a.events.length || a.path.localeCompare(b.path),
+  );
+}
+function filterTaskGroups(rows, accesses) {
+  const taskIndex = new Map(
+    (data.access || [])
+      .filter((row) => row.event === "task")
+      .map((row) => [row.task, row]),
+  );
+  const sessionTitles = new Map(
+    [...taskIndex.values()]
+      .filter((task) => task.title)
+      .map((task) => [task.session, task.title]),
+  );
+  const groups = new Map(
+    rows
+      .filter((row) => row.event === "task")
+      .map((row) => [row.task, { ...row, events: [] }]),
+  );
+  for (const event of accesses) {
+    const context = !event.task && event.method === "context-load";
+    const key =
+      event.task || `${context ? "context" : "unattributed"}:${event.session}`;
+    if (!groups.has(key)) {
+      const priorTask = taskIndex.get(event.task);
+      groups.set(
+        key,
+        priorTask
+          ? { ...priorTask, events: [] }
+          : {
+              ...event,
+              context,
+              unattributed: !event.task && !context,
+              events: [],
+            },
+      );
+    }
+    const group = groups.get(key);
+    group.events.push(event);
+    group.title ||= event.title || sessionTitles.get(event.session);
+    group.maintenance ??= event.maintenance;
+  }
+  return [...groups.values()].sort((a, b) => b.at.localeCompare(a.at));
+}
+function renderAccess(from, agent) {
+  const rows = accessScope(from, agent);
+  const accesses = rows.filter((row) => row.event === "access");
+  const type = $("access-kind").value;
+  const query = $("access-search").value.trim().toLowerCase();
+  const files = groupFiles(accesses).filter(
+    (file) =>
+      (type === "all" || file.kind === type) &&
+      (!query || file.path.toLowerCase().includes(query)),
+  );
+  if (
+    selectedAccessFile &&
+    !files.some((file) => file.key === selectedAccessFile)
+  )
+    selectedAccessFile = null;
+  const scopedEvents = files.flatMap((file) => file.events);
+  const nativeTasks = new Set(
+    rows.filter((row) => row.event === "task").map((row) => row.task),
+  ).size;
+  $("access-coverage").textContent = rows.length
+    ? `${nativeTasks} tracked turns · ${accessText(accesses)} · Native hooks`
+    : "No native access events recorded for this period and agent.";
+  clear($("access-files"));
+  if (!files.length) {
+    const row = node("tr");
+    const message = node(
+      "td",
+      "No matching file accesses. New native events appear here as agents work.",
+      "empty",
+    );
+    message.colSpan = 5;
+    row.append(message);
+    $("access-files").append(row);
+  }
+  for (const file of files) {
+    const row = node("tr");
+    const name = node("td");
+    const button = node("button", file.path, "access-file ds-focus");
+    button.type = "button";
+    button.title = `Filter tasks by ${file.path}`;
+    button.dataset.fileKey = file.key;
+    button.setAttribute(
+      "aria-pressed",
+      String(selectedAccessFile === file.key),
+    );
+    row.classList.toggle("selected", selectedAccessFile === file.key);
+    button.addEventListener("click", () => {
+      selectedAccessFile = selectedAccessFile === file.key ? null : file.key;
+      renderAccess(from, agent);
+      [...$("access-files").querySelectorAll("button")]
+        .find((item) => item.dataset.fileKey === file.key)
+        ?.focus();
+    });
+    name.append(
+      button,
+      node(
+        "small",
+        `${file.scope} · ${file.kind}${file.scope === "project" && file.events[0].project ? " · " + file.events[0].project : ""}`,
+        "sub",
+      ),
+    );
+    const counts = countMethods(file.events);
+    const taskCount = new Set(
+      file.events.map((event) => event.task).filter(Boolean),
+    ).size;
+    row.append(
+      name,
+      node("td", number.format(counts["context-load"])),
+      node("td", number.format(counts.read)),
+      node("td", number.format(counts["shell-read"])),
+      node("td", number.format(taskCount)),
+    );
+    $("access-files").append(row);
+  }
+  const selected = files.find((file) => file.key === selectedAccessFile);
+  $("clear-access-file").hidden = !selected;
+  $("task-file-filter").textContent = selected
+    ? `Accessed ${selected.path} · ${selected.scope}`
+    : "";
+  const groups = filterTaskGroups(rows, scopedEvents).filter((group) => {
+    if (selected)
+      return group.events.some((event) => fileKey(event) === selected.key);
+    return (type === "all" && !query) || group.events.length;
+  });
+  const openTasks = new Set(
+    [...$("access-tasks").querySelectorAll("details[open]")].map(
+      (el) => el.dataset.key,
+    ),
+  );
+  clear($("access-tasks"));
+  if (!groups.length)
+    empty($("access-tasks"), "No matching tasks or session context.");
+  for (const group of groups) {
+    const item = node("details", null, "access-task");
+    item.dataset.key =
+      group.task ||
+      `${group.context ? "context" : "unattributed"}:${group.session}`;
+    item.open = openTasks.has(item.dataset.key);
+    const summary = node("summary"),
+      heading = node("span", null, "access-task-title");
+    const main = taskTitle(group);
+    heading.append(
+      node("strong", main),
+      node(
+        "span",
+        `${labels[group.agent] || group.agent} · ${eventTime(group.at)}${group.maintenance ? " · Maintenance" : ""}`,
+        "sub",
+      ),
+    );
+    if (group.title && group.number)
+      heading.append(
+        node(
+          "span",
+          `${group.project || "Project"} · Turn ${group.number}`,
+          "sub",
+        ),
+      );
+    if (group.context || group.unattributed) {
+      heading.append(
+        node(
+          "span",
+          [group.title, group.project].filter(Boolean).join(" · "),
+          "sub",
+        ),
+      );
+    }
+    const matching = selected
+      ? group.events.filter((event) => fileKey(event) === selected.key)
+      : group.events;
+    summary.append(
+      heading,
+      node(
+        "span",
+        `${matching.length} access${matching.length === 1 ? "" : "es"}`,
+        "access-total",
+      ),
+    );
+    const detail = node("div", null, "access-task-detail");
+    if (!matching.length)
+      empty(detail, "No explicit file access observed for this turn.");
+    for (const file of groupFiles(matching)) {
+      const row = node("div", null, "access-detail-row");
+      const versions = [
+        ...new Set(file.events.map((event) => event.sha256).filter(Boolean)),
+      ];
+      row.append(
+        node("span", file.path),
+        node("span", accessText(file.events), "sub"),
+      );
+      if (versions.length)
+        row.append(
+          node(
+            "span",
+            `Version ${versions.map((hash) => hash.slice(0, 8)).join(", ")}`,
+            "sub version",
+          ),
+        );
+      detail.append(row);
+    }
+    if (!group.context && !group.unattributed) {
+      const context = accesses.filter(
+        (row) =>
+          row.session === group.session &&
+          row.method === "context-load" &&
+          !row.task,
+      );
+      if (context.length) {
+        detail.append(
+          node("p", "Session-level context loads", "context-label"),
+        );
+        groupFiles(context).forEach((file) =>
+          detail.append(
+            node(
+              "p",
+              `${file.path} · ${file.events.length} load${file.events.length === 1 ? "" : "s"}`,
+              "context-file",
+            ),
+          ),
+        );
+      }
+    }
+    item.append(summary, detail);
+    $("access-tasks").append(item);
+  }
+}
 function render() {
   if (!data) return;
   const from = startDay(),
@@ -249,12 +534,18 @@ function render() {
     `${dateTitle(from)} onward · ${agent === "all" ? "All agents" : labels[agent]} · Timing methods differ between agent adapters`;
   renderChart(ordinary, from);
   renderIndexes();
+  renderAccess(from, agent);
   const opened = {},
     models = {};
   ordinary.forEach((s) => {
-    Object.entries(s.opened || {}).forEach(
-      ([key]) => (opened[key] = (opened[key] || 0) + 1),
-    );
+    if (!s.native_tracking) {
+      Object.entries(s.opened || {}).forEach(([key, count]) => {
+        const totals = opened[key] || [0, 0];
+        totals[0] += Number(count) || 0;
+        totals[1]++;
+        opened[key] = totals;
+      });
+    }
     const model = `${labels[s.agent] || s.agent} · ${s.model || "Unknown"}`;
     const row = models[model] || [0, 0];
     row[0]++;
@@ -264,9 +555,13 @@ function render() {
   list(
     $("entries"),
     Object.entries(opened)
-      .sort((a, b) => b[1] - a[1])
+      .sort((a, b) => b[1][0] - a[1][0])
       .slice(0, 8)
-      .map(([key, n]) => [key, `${n} sessions`]),
+      .map(([key, totals]) => [
+        key,
+        `${totals[0]} opens`,
+        `${totals[1]} sessions`,
+      ]),
   );
   list(
     $("models"),
@@ -304,6 +599,20 @@ $("agent").addEventListener("change", () => {
 });
 $("outcome").addEventListener("change", () => {
   if (data) renderChanges(startDay());
+});
+for (const id of ["access-kind", "access-search"]) {
+  $(id).addEventListener(id === "access-search" ? "input" : "change", () => {
+    if (data) renderAccess(startDay(), $("agent").value);
+  });
+}
+$("clear-access-file").addEventListener("click", () => {
+  const previous = selectedAccessFile;
+  selectedAccessFile = null;
+  if (data) renderAccess(startDay(), $("agent").value);
+  const button = [...$("access-files").querySelectorAll("button")].find(
+    (item) => item.dataset.fileKey === previous,
+  );
+  (button || $("access-search")).focus();
 });
 $("refresh").addEventListener("click", refresh);
 refresh();

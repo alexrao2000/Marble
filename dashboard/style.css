@@ -508,3 +508,195 @@ summary:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+.access-panel {
+  margin-bottom: 16px;
+}
+.access-panel h3 {
+  font-size: 14px;
+  font-weight: 650;
+  margin: 0 0 12px;
+}
+.access-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.access-filters label {
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.access-filters input {
+  font: inherit;
+  font-size: 13px;
+  min-width: 170px;
+}
+.access-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.access-grid > div {
+  min-width: 0;
+}
+.access-table-wrap {
+  overflow-x: auto;
+  max-height: 432px;
+}
+.access-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  text-align: left;
+}
+.access-table th,
+.access-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 7px;
+  text-align: right;
+  white-space: nowrap;
+}
+.access-table th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--panel);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.access-table td:first-child,
+.access-table th:first-child {
+  text-align: left;
+  white-space: normal;
+  padding-left: 0;
+  max-width: 260px;
+}
+.access-table td:not(:first-child) {
+  font-variant-numeric: tabular-nums;
+}
+.access-table tr.selected {
+  background: var(--jade-light);
+}
+.access-file {
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  background: transparent;
+  border: 0;
+  padding: 3px;
+  border-radius: 4px;
+}
+.access-file[aria-pressed="true"] {
+  color: var(--jade);
+  font-weight: 650;
+}
+.access-table .empty {
+  white-space: normal;
+  color: var(--muted);
+  padding: 16px 0;
+}
+.access-task-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.access-task-heading button {
+  font-size: 11px;
+  padding: 4px 8px;
+}
+#task-file-filter {
+  overflow-wrap: anywhere;
+  margin-bottom: 7px;
+}
+.access-tasks {
+  max-height: 432px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.access-task {
+  border-top: 1px solid var(--line);
+}
+.access-task summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  padding: 12px 3px;
+  gap: 12px;
+  cursor: pointer;
+}
+.access-task summary::marker {
+  color: var(--muted);
+}
+.access-task summary strong {
+  font-weight: 620;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.access-task[open] summary {
+  color: var(--jade);
+}
+.access-task-title {
+  min-width: 0;
+}
+.access-total {
+  font-size: 11px;
+  color: var(--jade);
+  white-space: nowrap;
+  background: var(--jade-light);
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+.access-task-detail {
+  padding: 0 6px 12px 12px;
+}
+.access-detail-row {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.access-detail-row .version {
+  font-family: ui-monospace, monospace;
+}
+.context-label {
+  margin: 12px 0 4px;
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--muted);
+}
+.context-file {
+  margin: 3px 0;
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .access-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+@media (max-width: 460px) {
+  .access-filters {
+    width: 100%;
+  }
+  .access-filters label {
+    flex: 1;
+    min-width: 0;
+  }
+  .access-filters input {
+    min-width: 0;
+  }
+  .access-table td,
+  .access-table th {
+    padding: 7px 5px;
+  }
+  .access-table td:first-child {
+    max-width: 160px;
+  }
+}

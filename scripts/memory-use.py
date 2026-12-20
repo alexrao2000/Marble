@@ -25,7 +25,7 @@ from statistics import median
 import subprocess
 import sys
 from marble_state import state_root, write_json, read_json
-from marble_telemetry import append, load
+from marble_telemetry import append, load, hook_session
 
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / ".private" / "memory-use.jsonl"
@@ -40,19 +40,6 @@ IDLE_SECONDS = 600
 
 def snapshot_path(agent, session):
     return SNAPSHOTS / (agent + "-" + sha256(session.encode()).hexdigest() + ".json")
-
-
-def hook_session(payload, agent):
-    if agent == "codex" and payload.get("transcript_path"):
-        try:
-            with open(payload["transcript_path"], encoding="utf-8") as stream:
-                for line in stream:
-                    event = json.loads(line)
-                    if event.get("type") == "session_meta":
-                        return event["payload"].get("id") or payload.get("session_id")
-        except (OSError, ValueError, KeyError):
-            pass
-    return payload.get("session_id")
 
 
 def snapshot(root, payload, agent):

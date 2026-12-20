@@ -49,6 +49,76 @@
         id="metrics"
       ></section>
       <p id="scope" class="scope muted"></p>
+      <section class="panel access-panel" aria-labelledby="access-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="access-heading">Memory Access by Task</h2>
+            <p id="access-coverage" role="status">Native hook activity</p>
+          </div>
+          <div class="access-filters">
+            <label
+              >File type<select class="ds-field" id="access-kind">
+                <option value="all">All files</option>
+                <option value="index">Indexes</option>
+                <option value="memory">Memories</option>
+                <option value="instruction">Instructions</option>
+              </select></label
+            >
+            <label
+              >Find file<input
+                class="ds-field"
+                id="access-search"
+                type="search"
+                placeholder="Search file names"
+            /></label>
+          </div>
+        </div>
+        <div class="access-grid">
+          <div>
+            <h3>Accessed Files</h3>
+            <div class="access-table-wrap">
+              <table class="access-table">
+                <thead>
+                  <tr>
+                    <th scope="col">File</th>
+                    <th scope="col" title="Native instruction loads">Loads</th>
+                    <th scope="col" title="Direct tool reads">Reads</th>
+                    <th scope="col" title="Inferred shell reads">Shell</th>
+                    <th scope="col">Tasks</th>
+                  </tr>
+                </thead>
+                <tbody id="access-files"></tbody>
+              </table>
+            </div>
+            <p class="caption">
+              Loads are native context events. Reads are direct file tools.
+              Shell counts are inferred from explicit reader commands. Claude's
+              automatic project memory can load without an event. Codex exposes
+              explicit tool accesses.
+            </p>
+          </div>
+          <div>
+            <div class="access-task-heading">
+              <h3>Tasks &amp; Session Context</h3>
+              <button
+                type="button"
+                id="clear-access-file"
+                class="ds-focus"
+                hidden
+              >
+                Clear File
+              </button>
+            </div>
+            <p id="task-file-filter" class="muted" aria-live="polite"></p>
+            <div id="access-tasks" class="access-tasks"></div>
+            <p class="caption">
+              Startup and asynchronous context loads belong to the session.
+              Tasks group prompt submissions by their native turn ID where
+              available.
+            </p>
+          </div>
+        </div>
+      </section>
       <div class="grid">
         <section class="panel activity">
           <div class="panel-head">
@@ -87,8 +157,8 @@
         <section class="panel">
           <div class="panel-head">
             <div>
-              <h2>Memory Retrieval</h2>
-              <p>Most opened across ordinary sessions</p>
+              <h2>Historical Memory Retrieval</h2>
+              <p>Transcript estimates for sessions without native tracking</p>
             </div>
           </div>
           <div id="entries"></div>

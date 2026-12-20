@@ -84,16 +84,34 @@ def install_loader(path, block, migrate):
 def install_hook(path, agent):
     data = read_json(path, {})
     hooks = data.setdefault("hooks", {})
-    legacy = str(ROOT / "scripts/memory-use.py")
-    for event, operation in (("SessionStart", "start"), ("SessionEnd", "log")):
+    summary_script = str(ROOT / "scripts/memory-use.py")
+    access_script = str(ROOT / "scripts/marble_access.py")
+    specs = [("SessionStart", summary_script, "start", None, 10),
+             ("SessionEnd", summary_script, "log", None, 3 if agent == "codex" else 10),
+             ("UserPromptSubmit", access_script, None, None, 3),
+             ("PostToolUse", access_script, None, "Read|Grep|Bash|mcp__filesystem__read_file|mcp__filesystem__read_text_file", 3)]
+    if agent == "claude":
+        specs.extend((("InstructionsLoaded", access_script, None, None, 3),
+                      ("Stop", access_script, None, None, 3)))
+    for event, script, operation, matcher, timeout in specs:
         groups = hooks.setdefault(event, [])
-        command = shlex.join([sys.executable, legacy, operation, "--agent", agent])
+        arguments = [sys.executable, script] + ([operation] if operation else []) + ["--agent", agent]
+        command = shlex.join(arguments)
         existing = next((hook for group in groups for hook in group.get("hooks", [])
-                         if legacy in hook.get("command", "") and " " + operation in hook["command"]), None)
+                         if script in hook.get("command", "") and (not operation or " " + operation in hook["command"])), None)
         if existing is not None:
-            existing.update(type="command", command=command, timeout=10)
+            existing.update(type="command", command=command, timeout=timeout)
+            # Only update a group matcher when this is Marble's own single-handler group.
+            if matcher:
+                for group in groups:
+                    if group.get("hooks") == [existing]:
+                        group["matcher"] = matcher
+                        break
         else:
-            groups.append({"hooks": [{"type": "command", "command": command, "timeout": 10}]})
+            group = {"hooks": [{"type": "command", "command": command, "timeout": timeout}]}
+            if matcher:
+                group["matcher"] = matcher
+            groups.append(group)
     write_json(path, data)
 
 

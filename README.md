@@ -81,7 +81,19 @@ python3 scripts/dashboard.py --catch-up
 
 Open `http://127.0.0.1:8765` for activity by agent, lookup frequency, index budgets, model sessions, and the evaluation ledger. Select a day, filter agents and periods, and expand changes to review the evidence. No hosting or external telemetry service is required.
 
-The [telemetry module](scripts/marble_telemetry.py) provides a small internal SDK surface for additional adapters. It appends a bounded session record, rejects unknown fields and reads the latest record for each agent/session. Adapters reduce native tool events to metadata before invoking it. Keep raw prompts, tool output, credentials and project data out of this interface. Stabilize an external SDK schema when more consumers require it.
+The [telemetry module](scripts/marble_telemetry.py) provides shared local JSONL storage for agent adapters. The [native access adapter](scripts/marble_access.py) records per-event task attribution, file scope and version hash into `.private/memory-access.jsonl`. The dashboard displays distinct file loads, direct reads, inferred shell reads, and the tasks that made them. Native session titles are shown when available; uncategorized submissions use their project and turn number. Native Codex session titles are read from its local session index on demand. Raw prompts, shell commands, tool responses, and memory contents are discarded before recording.
+
+The adapters use the [Claude Code hooks reference](https://code.claude.com/docs/en/hooks) and [Codex hooks reference](https://learn.chatgpt.com/docs/hooks).
+
+| Native signal | Claude Code | Codex |
+|---|---|---|
+| Task boundary | `UserPromptSubmit`, with local sequence and `Stop` | `UserPromptSubmit`, keyed by native `turn_id` |
+| Context load | `InstructionsLoaded` for observed imports and instruction loads | No equivalent documented hook |
+| Explicit access | `PostToolUse` for supported readers and shell commands | `PostToolUse` for supported readers and shell commands |
+
+A context load belongs to session context, because it can occur before a task or asynchronously. An explicit successful file tool counts once per invocation. Shell access is an estimate from explicit Markdown operands in recognized reader commands; arbitrary shell code, implicit searches and unsuccessful calls are outside its coverage. Claude's automatically loaded native project memory may be present in context without firing `InstructionsLoaded`. Codex has its own generated memory stores, `memories/` and `memories_v2/`, whose explicit Markdown reads are tracked separately when they occur. Automatic memory injection remains an unobserved path. Native memory generation settings and stores are preserved. Retrieval effectiveness still requires expected-entry evaluation. The prior transcript summaries remain available for sessions without native access telemetry, and native totals are computed independently.
+
+Use `install-agents --agent both` to install or refresh the hooks; existing unrelated hooks are preserved. New Codex hook definitions require the user's native review and trust. View current access events alongside session summaries and evaluation evidence in the local dashboard.
 
 ## Harness development
 

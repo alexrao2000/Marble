@@ -11,6 +11,9 @@ Before designing a new interface or substantially redesigning a product, develop
 a product-specific visual concept. Do this before settling the layout, palette,
 typography, and component styles.
 
+- Use the [design reasoning workflow](creative-direction.md) to derive interaction
+  concepts from the product's data and tasks, then sample aesthetic alternatives.
+  Compare the rendered direction with other interfaces you have designed.
 - Explore at least two coherent directions and choose one based on the work the
   user does, the information the interface exposes, and the audience. Make a
   deliberate choice rather than inheriting the last project's palette or a

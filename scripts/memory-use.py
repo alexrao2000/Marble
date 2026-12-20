@@ -18,22 +18,64 @@ import argparse
 from collections import Counter
 from datetime import datetime, timezone
 import json
+from hashlib import sha256
 from pathlib import Path
 import re
 from statistics import median
 import subprocess
 import sys
-from marble_state import state_root
+from marble_state import state_root, write_json, read_json
 from marble_telemetry import append, load
 
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / ".private" / "memory-use.jsonl"
 TRANSCRIPTS = Path.home() / ".claude" / "projects"
+SNAPSHOTS = ROOT / ".private/index-snapshots"
 INDEXES = ("memory/MEMORY.md", "codex/MEMORY.md", "observations/INDEX.md")
 FOLDERS = ("memory", "codex/memory", "observations", "projects")
 CODEX_TRANSCRIPTS = (Path.home() / ".codex/sessions", Path.home() / ".codex/archived_sessions")
 NOT_ENTRIES = ("MEMORY.md", "INDEX.md", "README.md")
 IDLE_SECONDS = 600
+
+
+def snapshot_path(agent, session):
+    return SNAPSHOTS / (agent + "-" + sha256(session.encode()).hexdigest() + ".json")
+
+
+def hook_session(payload, agent):
+    if agent == "codex" and payload.get("transcript_path"):
+        try:
+            with open(payload["transcript_path"], encoding="utf-8") as stream:
+                for line in stream:
+                    event = json.loads(line)
+                    if event.get("type") == "session_meta":
+                        return event["payload"].get("id") or payload.get("session_id")
+        except (OSError, ValueError, KeyError):
+            pass
+    return payload.get("session_id")
+
+
+def snapshot(root, payload, agent):
+    session = hook_session(payload, agent)
+    if not session:
+        return
+    path = snapshot_path(agent, session)
+    if path.exists():
+        return
+    indexes = {name: (root / name).read_bytes() for name in INDEXES if (root / name).is_file()}
+    commit = subprocess.run(["git", "-C", str(root), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+    write_json(path, {"marble": commit.stdout.strip() or None,
+                      "index_bytes": {name: len(content) for name, content in indexes.items()},
+                      "index_sha256": {name: sha256(content).hexdigest() for name, content in indexes.items()},
+                      "index_measurement": "working-copy-at-start"})
+
+
+def with_snapshot(record):
+    if record:
+        saved = read_json(snapshot_path(record["agent"], record["session"]), {})
+        record["index_measurement"] = "saved-git-history" if record.get("index_bytes") else "unknown"
+        record.update(saved)
+    return record
 
 
 def clock(event):
@@ -257,7 +299,7 @@ def catch_up(log, transcripts=TRANSCRIPTS, root=ROOT, agent="claude"):
         if seen and path.stat().st_mtime <= datetime.fromisoformat(seen["logged"]).timestamp():
             continue
         try:
-            record = summarize_agent(path, root)
+            record = with_snapshot(summarize_agent(path, root))
         except (OSError, ValueError):
             continue
         if record and not (seen and seen["ended"] == record["ended"]):
@@ -302,15 +344,18 @@ def show(result):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Record and report how sessions use Marble.")
-    parser.add_argument("command", choices=("log", "catch-up", "report"))
+    parser.add_argument("command", choices=("start", "log", "catch-up", "report"))
     parser.add_argument("--agent", choices=("claude", "codex", "all"), default="all")
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     args = parser.parse_args(argv)
     root = state_root(required=False)
+    if args.command == "start":
+        snapshot(root, json.load(sys.stdin), "codex" if args.agent == "codex" else "claude")
+        return 0
     if args.command == "log":
         path = json.load(sys.stdin).get("transcript_path")
         if path:
-            record = (summarize_codex if args.agent == "codex" else summarize)(path, root)
+            record = with_snapshot((summarize_codex if args.agent == "codex" else summarize)(path, root))
             if record:
                 append(LOG, record)
         return 0

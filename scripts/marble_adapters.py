@@ -84,17 +84,16 @@ def install_loader(path, block, migrate):
 def install_hook(path, agent):
     data = read_json(path, {})
     hooks = data.setdefault("hooks", {})
-    end = hooks.setdefault("SessionEnd", [])
-    command = shlex.join([sys.executable, str(ROOT / "scripts/memory-use.py"), "log", "--agent", agent])
     legacy = str(ROOT / "scripts/memory-use.py")
-    for group in end:
-        for hook in group.get("hooks", []):
-            value = hook.get("command", "")
-            if legacy in value and " log" in value:
-                hook.update(type="command", command=command, timeout=10)
-                write_json(path, data)
-                return
-    end.append({"hooks": [{"type": "command", "command": command, "timeout": 10}]})
+    for event, operation in (("SessionStart", "start"), ("SessionEnd", "log")):
+        groups = hooks.setdefault(event, [])
+        command = shlex.join([sys.executable, legacy, operation, "--agent", agent])
+        existing = next((hook for group in groups for hook in group.get("hooks", [])
+                         if legacy in hook.get("command", "") and " " + operation in hook["command"]), None)
+        if existing is not None:
+            existing.update(type="command", command=command, timeout=10)
+        else:
+            groups.append({"hooks": [{"type": "command", "command": command, "timeout": 10}]})
     write_json(path, data)
 
 

@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 FIELDS = frozenset({"session", "agent", "started", "ended", "project", "model", "marble", "index_bytes",
-                    "turns", "lookups", "opened", "lookup_seconds", "lookup_characters", "lookup_output_tokens",
+                    "index_sha256", "index_measurement", "turns", "lookups", "opened", "lookup_seconds", "lookup_characters", "lookup_output_tokens",
                     "first_context_tokens", "peak_context_tokens", "maintenance", "lookup_timing", "logged"})
 
 

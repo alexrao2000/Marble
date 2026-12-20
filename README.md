@@ -73,7 +73,7 @@ Shared indexes use memory metadata. Claude maintains its native project index di
 
 ## Usage, evaluation and dashboard
 
-Claude and Codex adapters register local lifecycle hooks. Codex requires reviewing and trusting its hook using `/hooks`. `python3 scripts/memory-use.py report --agent all` summarizes sessions; `catch-up` imports available transcripts when hooks missed them. The adapters recognize local transcript formats on a best-effort basis. They record models, index sizes and versions, retrieved entries, timings, approximate returned characters and context tokens where available. Logs are local and contain derived metadata only. Raw prompts and replies are never written to Marble's telemetry log. Timing methods differ between agents. Expected-entry evaluations are needed to measure recall.
+Claude and Codex adapters register local lifecycle hooks. Codex requires reviewing and trusting its hook using `/hooks`. `python3 scripts/memory-use.py report --agent all` summarizes sessions; `catch-up` imports available transcripts when hooks missed them. The adapters recognize local transcript formats on a best-effort basis. They record models, index sizes and versions, retrieved entries, timings, approximate returned characters and context tokens where available. The start hook captures working-index byte sizes and hashes, including pending edits. Older records fall back to saved Git history or an unknown measurement. Logs are local and contain derived metadata only. Raw prompts and replies are never written to Marble's telemetry log. Timing methods differ between agents. Expected-entry evaluations are needed to measure recall.
 
 ```sh
 python3 scripts/dashboard.py --catch-up

@@ -100,5 +100,25 @@ class CodexMemoryUseTest(unittest.TestCase):
             self.assertIsNone(inspect("review", "guardian_review"))
 
 
+    def test_start_snapshot_measures_pending_working_index(self):
+        from hashlib import sha256
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "memory").mkdir()
+            index = root / "memory/MEMORY.md"
+            index.write_text("unsaved working index")
+            previous = use.SNAPSHOTS
+            use.SNAPSHOTS = root / "snapshots"
+            try:
+                use.snapshot(root, {"session_id": "synthetic"}, "claude")
+                index.write_text("later edit")
+                row = use.with_snapshot({"agent":"claude", "session":"synthetic", "index_bytes":{}})
+                self.assertEqual(row["index_measurement"], "working-copy-at-start")
+                self.assertEqual(row["index_sha256"]["memory/MEMORY.md"], sha256(b"unsaved working index").hexdigest())
+                self.assertEqual(row["index_bytes"]["memory/MEMORY.md"], len("unsaved working index"))
+            finally:
+                use.SNAPSHOTS = previous
+
+
 if __name__ == "__main__":
     unittest.main()

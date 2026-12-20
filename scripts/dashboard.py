@@ -29,7 +29,7 @@ def data(root=None, log=LOG):
         # The browser receives only aggregate usage metadata and entry names, never project or session IDs.
         rows.append({key: row.get(key) for key in ("agent", "started", "model", "lookups", "opened", "lookup_seconds",
                                                   "lookup_characters", "first_context_tokens", "peak_context_tokens",
-                                                  "maintenance", "index_bytes", "lookup_timing")})
+                                                  "maintenance", "index_bytes", "index_measurement", "lookup_timing")})
     changes = load_history(ROOT / "evaluations/history.jsonl")
     personal = root / "evidence/history.jsonl"
     if root != ROOT and personal.exists():

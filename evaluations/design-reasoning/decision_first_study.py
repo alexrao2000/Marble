@@ -11,6 +11,7 @@ import time
 
 from convention_audit import load_conventions
 from self_critique import invoke, write_json
+from viewport_profiles import LEGACY_VIEWPORTS, load_viewport_profiles, profile_instruction
 
 BRIEFS = Path(__file__).with_name("decision-first-briefs.json")
 CONDITIONS = ("direct", "reasoning-first")
@@ -22,9 +23,9 @@ REFINED = """Before editing index.html, write a concise decision-record.json wit
 CONTROL = "Implement directly using the same brief, conventions and constraints. You may reason as usual; a pre-implementation record is not required."
 
 
-def condition_prompt(brief, condition, conventions):
+def condition_prompt(brief, condition, conventions, viewports=None):
     protocols = {"direct": CONTROL, "reasoning-first": TREATMENT, "convention-first": REFINED}
-    return BASE_PROMPT + "\n" + protocols[condition] + "\nCONVENTIONS\n" + json.dumps(conventions, indent=2) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
+    return BASE_PROMPT + profile_instruction(viewports) + "\n" + protocols[condition] + "\nCONVENTIONS\n" + json.dumps(conventions, indent=2) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
 
 
 def source_digest(path):
@@ -34,7 +35,7 @@ def source_digest(path):
         return None
 
 
-def run_native(brief, agent, condition, root, timeout, conventions, phase="initial", feedback=None):
+def run_native(brief, agent, condition, root, timeout, conventions, phase="initial", feedback=None, viewports=None):
     case = root / brief["id"] / agent / condition
     workspace = case / "source"
     workspace.mkdir(parents=True, exist_ok=True)
@@ -43,11 +44,11 @@ def run_native(brief, agent, condition, root, timeout, conventions, phase="initi
     result_path = execution / "result.json"
     if result_path.exists():
         return json.loads(result_path.read_text())
-    prompt = condition_prompt(brief, condition, conventions)
+    prompt = condition_prompt(brief, condition, conventions, viewports)
     if phase != "initial":
         if condition in REFINED_CONDITIONS and (workspace / "decision-record.json").exists():
             record = (workspace / "decision-record.json").read_text()
-            prompt = BASE_PROMPT + "Reuse this existing decision record; do not recreate it.\n" + record + "\nCONVENTIONS\n" + json.dumps(conventions, indent=2) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
+            prompt = BASE_PROMPT + profile_instruction(viewports) + "Reuse this existing decision record; do not recreate it.\n" + record + "\nCONVENTIONS\n" + json.dumps(conventions, indent=2) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
         prompt = ("Repair the existing prototype in index.html. Keep working UI and constraints. "
                   "Use the existing decision record if present; do not repeat a full design discovery. "
                   "Fix the concrete failures reported below in one focused pass. If no file exists, build it.\n"
@@ -138,13 +139,15 @@ def read_config(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--phase", choices=("initial", "repair", "review", "summarize", "all"), default="all")
+    parser.add_argument("--phase", choices=("initial", "repair", "review", "summarize", "panes", "all"), default="all")
     parser.add_argument("--initial-timeout", type=int, default=240)
     parser.add_argument("--repair-timeout", type=int, default=150)
     parser.add_argument("--review-timeout", type=int, default=180)
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--browser-executable")
     parser.add_argument("--comparison", choices=("direct", "refined"), default="direct")
+    parser.add_argument("--viewports", choices=("default", "legacy"), default="default",
+                        help="New studies use the default Marble responsive matrix; legacy preserves the two historical widths.")
     parser.add_argument("--retry-session-limit", action="store_true",
                         help="After the provider resets, retry only failed initial attempts with an explicit session-limit response; archive their evidence.")
     args = parser.parse_args()
@@ -154,17 +157,23 @@ def main():
     if not config_path.exists():
         write_json(config_path, {"created": datetime.now(timezone.utc).isoformat(), "briefs": json.loads(BRIEFS.read_text()), "conventions": load_conventions(), "initial_timeout": args.initial_timeout, "repair_timeout": args.repair_timeout, "review_timeout": args.review_timeout, "initial_workers": args.workers,
                                  "conditions": REFINED_CONDITIONS if args.comparison == "refined" else CONDITIONS,
-                                 "extended_checks": args.comparison == "refined"})
+                                 "viewports": load_viewport_profiles() if args.viewports == "default" else LEGACY_VIEWPORTS,
+                                 "extended_checks": args.comparison == "refined" or args.viewports == "default"})
     config = read_config(args.out)
     jobs = jobs_for(config["briefs"], config.get("conditions", CONDITIONS))
     args.extended_checks = config.get("extended_checks", False)
+    args.viewports = config.get("viewports", LEGACY_VIEWPORTS)
+    if args.phase == "panes":
+        from decision_first_review import replay_embedded_panes
+        replay_embedded_panes(args, jobs)
+        return
     if args.phase in ("initial", "all"):
         if args.retry_session_limit:
             for brief, agent, condition in jobs:
                 if archive_session_limit_attempt(args.out / brief["id"] / agent / condition):
                     print(f"Archived unavailable attempt for {brief['id']}/{agent}/{condition}", flush=True)
         with ThreadPoolExecutor(max_workers=args.workers) as executor:
-            futures = [executor.submit(run_native, brief, agent, condition, args.out, config["initial_timeout"], config["conventions"]) for brief, agent, condition in jobs]
+            futures = [executor.submit(run_native, brief, agent, condition, args.out, config["initial_timeout"], config["conventions"], viewports=args.viewports) for brief, agent, condition in jobs]
             for future in as_completed(futures):
                 future.result()
     if args.phase != "initial":

@@ -98,3 +98,18 @@ class DecisionFirstEvidenceTests(unittest.TestCase):
             archived, = case.glob("initial-unavailable-*")
             self.assertTrue((archived / "result.json").exists())
             self.assertTrue((archived / "source").is_dir())
+
+    def test_new_viewport_matrix_preserves_legacy_prompt_and_evidence(self):
+        from copy import deepcopy
+        from viewport_profiles import LEGACY_VIEWPORTS, load_viewport_profiles, profile_instruction
+
+        profiles = load_viewport_profiles()
+        self.assertEqual({item["id"] for item in profiles},
+                         {"desktop", "shallow-pane", "agent-pane", "narrow-pane", "phone"})
+        self.assertEqual(profile_instruction(LEGACY_VIEWPORTS), "")
+        self.assertIn("856×828", profile_instruction(profiles))
+        report = {"expected_viewports": len(profiles),
+                  "devices": {profile["id"]: deepcopy(self.device) for profile in profiles}}
+        self.assertEqual(compliance(report, self.audit, self.conventions)["rules"]["dropdown_alignment"], "pass")
+        del report["devices"]["narrow-pane"]
+        self.assertEqual(compliance(report, self.audit, self.conventions)["rules"]["dropdown_alignment"], "unverified")

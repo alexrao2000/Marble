@@ -29,7 +29,8 @@ typography, and component styles.
   leave decorative effects optional and avoid invented data or inert controls.
 - Keep an established visual identity for small changes unless the user asks
   for a redesign. For a new product, prototype the concept with representative
-  data, then inspect the actual running workflow on desktop and phone. Verify
+  data, then inspect the actual running workflow at the applicable
+  [responsive viewports](#responsive-viewports). Verify
   readability, accessibility, and the signature interaction, including keyboard
   access and reduced motion.
 
@@ -123,6 +124,29 @@ typography, and component styles.
   manipulation and resume it after the object settles. Keep contextual markers
   attached to their positions and hide them when those positions are out of
   view. Dismiss a first-use hint once the gesture succeeds.
+
+## Responsive viewports
+
+Design the interface for the available working area and its aspect ratio.
+Coding-agent browsers and other docked panes can have desktop keyboard and
+pointer input with a nearly square or narrow viewport. Provide deliberate
+intermediate layouts as well as full desktop and handheld layouts.
+
+Use the [default viewport profiles](viewports.json) in CSS pixels for browser
+verification of new interfaces and substantial layout changes. They cover
+1280×900 desktop, 1024×640 shallow, 856×828 approximately square docked pane,
+600×760 narrow docked pane, and 390×844 phone. The actual application viewport
+takes precedence when known; resize through the intervening widths as needed.
+Choose relevant representative states rather than assuming a width breakpoint
+fully determines the interaction pattern.
+
+Budget both width and height for the primary work and its complementary
+information. Look for oversized fixed-height visualization, redundant header
+rows, unnecessary long scrolling, and controls that disappear when an inspector
+opens. Prefer locally contained scrolling or a compact co-visible summary when
+related details cannot fit side by side. Preserve mouse, keyboard and touch
+interaction as applicable. Replay populated, empty, and selection states in the
+relevant profiles, measure overflow and geometry, and inspect the screenshots.
 
 ## Information architecture
 

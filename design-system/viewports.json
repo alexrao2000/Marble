@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "profiles": [
+    {"id": "desktop", "width": 1280, "height": 900, "purpose": "Full desktop working surface"},
+    {"id": "shallow-pane", "width": 1024, "height": 640, "purpose": "Wide but vertically constrained embedded browser"},
+    {"id": "agent-pane", "width": 856, "height": 828, "purpose": "Approximately square coding-agent browser pane"},
+    {"id": "narrow-pane", "width": 600, "height": 760, "purpose": "Narrow resizable desktop browser pane with keyboard and pointer"},
+    {"id": "phone", "width": 390, "height": 844, "purpose": "Narrow handheld viewport"}
+  ]
+}

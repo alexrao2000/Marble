@@ -15,6 +15,7 @@ from urllib.parse import unquote, urlparse
 
 from run import BRIEFS, MODELS, ROOT, command
 from convention_audit import audit_instructions, load_conventions, audit_errors
+from viewport_profiles import load_viewport_profiles
 
 REVISION_PROMPT = """Review the supplied existing interactive UI as its designer. You have
 the original brief, implementation, and a screenshot of its actual populated state.
@@ -129,7 +130,7 @@ def local_request(route, directory):
 
 
 def render_prototype(source, output, browser_executable=None):
-    """Capture replayable desktop and phone evidence with no external requests."""
+    """Capture representative desktop, docked-pane and phone evidence without external requests."""
     from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
     output.mkdir(exist_ok=True, parents=True)
     output_metrics = {}
@@ -140,8 +141,9 @@ def render_prototype(source, output, browser_executable=None):
         else:
             launch["channel"] = "chrome"
         browser = p.chromium.launch(**launch)
-        for label, (w, h) in {"desktop": (1280, 900), "phone": (390, 844)}.items():
-            page = browser.new_page(viewport={"width": w, "height": h}, reduced_motion="reduce", device_scale_factor=1)
+        for profile in load_viewport_profiles():
+            label = profile["id"]
+            page = browser.new_page(viewport={"width": profile["width"], "height": profile["height"]}, reduced_motion="reduce", device_scale_factor=1)
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.route("**/*", lambda route: local_request(route, source.parent))

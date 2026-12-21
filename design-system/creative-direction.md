@@ -23,9 +23,9 @@ designers can use the same workflow.
 Before styling, sketch the whole screen at thumbnail scale. Name the one
 dominant working surface, its placement and approximate screen area, the
 secondary controls, and the principal interaction. Derive the composition
-from the work: a spatial task can have a full-screen network with attached
-inspection controls; editing can use a focused reading canvas with contextual
-tools; physical allocation can use a manipulable rack. Compare at least two
+from the work and the available [viewport profiles](viewports.json): a spatial
+task can have a full-screen network with attached inspection controls; editing
+can use a focused reading canvas with contextual tools; physical allocation can use a manipulable rack. Compare at least two
 different arrangements, including the default panel layout if appropriate.
 Choose the one that makes the product's work most immediately recognizable.
 The title and logo alone cannot supply the product identity.
@@ -175,7 +175,8 @@ Never put the sampler in the rendered application's update or reload path.
 
 ## Check the result
 
-Compare the rendered candidates at desktop and phone widths. Review a contact
+Compare the rendered candidates at relevant desktop, docked-pane and phone
+aspect ratios. Review a contact
 sheet of whole-screen desktop views with names and brand marks covered. At
 thumbnail scale look for a recognizable focal artifact, different arrangements
 of working regions, and distinctly treated large-area surfaces. A recolored

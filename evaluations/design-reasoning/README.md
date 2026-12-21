@@ -335,8 +335,8 @@ one output directory. The persisted study configuration freezes the briefs and
 native generation timeouts. `--phase summarize` reads the saved audit results.
 
 For each model and condition, compare the proportion of first-pass prototypes,
-completed native runs, browser task checks passed out of six (three tasks at
-both widths), full browser acceptance, native seconds and the number of native
+completed native runs, browser task checks passed out of three per configured viewport (15 with the
+default matrix or six with the historical two sizes), full browser acceptance, native seconds and the number of native
 implementation attempts. A first-pass screenshot is preserved before repair.
 The opposite model independently reviews an anonymized desktop/phone comparison
 of the two variants using all convention dispositions. The browser replay
@@ -436,3 +436,27 @@ then retries the affected cases with their frozen protocol. The archived
 attempts remain available for service reliability reporting and are excluded
 from generation timing in the restarted comparison. Ordinary implementation
 failures remain part of the evaluation.
+
+### Docked coding-agent browser profiles
+
+New studies freeze the five [Marble viewport profiles](../../design-system/viewports.json)
+in their study configuration and give both conditions the same viewport
+constraints. The matrix covers the full desktop, shallow landscape, square
+docked pane, narrow docked pane and phone. The browser replay measures each
+viewport, with functional denominators derived from the configured matrix.
+Visual reviewers receive a representative docked-pane capture as well as the
+large and handheld layouts. For co-visibility, the desktop check is an
+explicit gate; pane measurements expose where complementary task controls
+move out of view so the reviewer can assess the appropriate compact layout.
+
+Historical studies preserve their original desktop and phone gate. For a
+supplemental replay of completed prototypes at the three embedded-pane sizes,
+use:
+
+```sh
+python evaluations/design-reasoning/decision_first_study.py \
+  --out .private/design-evaluations/decision-first-example --phase panes
+```
+
+This writes `pane-summary.json` and `pane-browser` captures alongside the
+original snapshots, without altering historical scores or native timings.

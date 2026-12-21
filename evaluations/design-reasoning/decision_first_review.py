@@ -8,6 +8,7 @@ import time
 
 from convention_audit import audit_instructions, audit_errors
 from self_critique import invoke, write_json
+from viewport_profiles import LEGACY_VIEWPORTS, embedded_profiles
 
 
 def replay_tasks(page, brief_id, expect):
@@ -234,10 +235,10 @@ def native_select_keyboard(page):
         return {"measured": False, "reason": str(error)[:250]}
 
 
-def browser_review(source, destination, brief, browser_executable=None, extended_checks=False):
+def browser_review(source, destination, brief, browser_executable=None, extended_checks=False, viewports=LEGACY_VIEWPORTS):
     from playwright.sync_api import expect, sync_playwright
     destination.mkdir(parents=True, exist_ok=True)
-    result = {"devices": {}, "repair_findings": [], "prototype": source.is_file()}
+    result = {"devices": {}, "repair_findings": [], "prototype": source.is_file(), "expected_viewports": len(viewports)}
     if not source.exists():
         result["repair_findings"].append("No index.html prototype was produced.")
         result["passed"] = False
@@ -248,7 +249,8 @@ def browser_review(source, destination, brief, browser_executable=None, extended
         launch = {"headless": True, "args": ["--no-sandbox"]}
         launch.update({"executable_path": browser_executable} if browser_executable else {"channel": "chrome"})
         browser = playwright.chromium.launch(**launch)
-        for name, width, height in (("desktop", 1280, 900), ("phone", 390, 844)):
+        for profile in viewports:
+            name, width, height = profile["id"], profile["width"], profile["height"]
             page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
@@ -271,8 +273,7 @@ def browser_review(source, destination, brief, browser_executable=None, extended
                 geometry = comparable_geometry(page, brief["id"])
                 extended = {}
                 if extended_checks:
-                    if name == "desktop":
-                        extended["task_context"] = task_context_visibility(page, brief["id"])
+                    extended["task_context"] = task_context_visibility(page, brief["id"])
                     extended["native_keyboard"] = native_select_keyboard(page)
                 page.reload(timeout=10000)
                 tasks, failures = replay_tasks(page, brief["id"], expect)
@@ -301,7 +302,7 @@ def browser_review(source, destination, brief, browser_executable=None, extended
         if not device["chevrons"] or any(not c.get("measured") or c["delta"]>1 or c["inset"]<=0 or not c["inside"] for c in device["chevrons"]):
             findings.append(f"{name}: native select is missing or its measured chevron is misaligned.")
         context = device.get("task_context")
-        if context and not context["passed"]:
+        if name == "desktop" and context and not context["passed"]:
             hidden = ", ".join(row["selector"] for row in context["participants"] if not row["visible"])
             findings.append(f"{name}: frequent task controls are not co-visible at the first viewport: {hidden}.")
         keyboard = device.get("native_keyboard")
@@ -310,7 +311,7 @@ def browser_review(source, destination, brief, browser_executable=None, extended
         geometry = device["layout_stability"]
         if not geometry["measured"] or geometry.get("max_shift_px", 0)>1:
             findings.append(f"{name}: comparable-record selection has unverified or unstable region geometry ({geometry.get('max_shift_px','unmeasured')}px).")
-    result["passed"] = not findings and len(result["devices"]) == 2
+    result["passed"] = not findings and len(result["devices"]) == len(viewports)
     result["replay_seconds"] = round(time.monotonic()-start, 2)
     write_json(destination / "browser.json", result)
     return result
@@ -319,7 +320,7 @@ def browser_review(source, destination, brief, browser_executable=None, extended
 def browser_conventions(report):
     """Record only measured contributions; semantic review still needs visual evidence."""
     devices = list(report.get("devices", {}).values())
-    if len(devices) != 2 or any("failure" in d for d in devices):
+    if len(devices) != report.get("expected_viewports", 2) or any("failure" in d for d in devices):
         return {}
     check = {}
     icons = [row for d in devices for row in d["iconTooltips"]]
@@ -350,7 +351,10 @@ def contact_sheet(paths, output, browser_executable=None):
     rows = []
     for side, directory in paths.items():
         pictures = []
-        for name in ("desktop", "phone"):
+        names = ["desktop", "phone"]
+        if any((item / "agent-pane.png").exists() for item in paths.values()):
+            names.insert(1, "agent-pane")
+        for name in names:
             path = directory / f"{name}.png"
             if path.exists():
                 payload = base64.b64encode(path.read_bytes()).decode()
@@ -362,7 +366,7 @@ def contact_sheet(paths, output, browser_executable=None):
                 "background:#e5e9ef;font:18px system-ui}h2{margin:0 0 7px;font-size:22px}main{display:grid;"
                 "grid-template-columns:1fr 1fr;gap:16px}section{min-width:0}section>div{display:grid;gap:10px;"
                 "justify-items:center}img{display:block;border:1px solid #a9b2be;max-width:100%;height:auto}"
-                ".desktop{width:850px}.phone{width:300px}.missing{padding:40px;background:white;width:100%}</style>"
+                ".desktop{width:850px}.agent-pane{width:540px}.phone{width:300px}.missing{padding:40px;background:white;width:100%}</style>"
                 f"<main>{''.join(rows)}</main>")
     with sync_playwright() as playwright:
         launch = {"headless": True, "args": ["--no-sandbox"]}
@@ -400,7 +404,7 @@ def review_pair(root, brief, designer, phase, reports, conventions, timeout, exe
     contact_sheet(directories, sheet, executable)
     evidence = {side: compact_report(reports[condition]["report"]) for side, condition in labels.items()}
     prompt = ("Independently inspect comparison.jpg, two anonymized prototypes of the same product. "
-              "A and B are randomly assigned; do not guess author or condition. Review desktop and phone captures and actual browser evidence. "
+              "A and B are randomly assigned; do not guess author or condition. Review the available desktop, docked-pane and phone captures and actual browser evidence. "
               "Write audit.json with keys A and B, each a complete convention audit, and optional comparative_reason. "
               "Focus on visible task-specific composition, typography, large-surface depth, actual compact copy, and measurable behavior. "
               "For a missing screenshot use unverified. Do not infer keyboard, tooltip, or geometry success from a still image. "
@@ -435,7 +439,7 @@ def collect_browsers(args, jobs, phase):
         directory = folder / "browser"
         source = folder / "index.html"
         report_path = directory / "browser.json"
-        report = json.loads(report_path.read_text()) if report_path.exists() else browser_review(source, directory, brief, args.browser_executable, getattr(args, "extended_checks", False))
+        report = json.loads(report_path.read_text()) if report_path.exists() else browser_review(source, directory, brief, args.browser_executable, getattr(args, "extended_checks", False), getattr(args, "viewports", LEGACY_VIEWPORTS))
         return (brief["id"], agent, condition), {"directory": str(directory), "report": report}
     available = [job for job in jobs if (args.out / job[0]["id"] / job[1] / job[2] / phase / "result.json").exists()]
     with ThreadPoolExecutor(max_workers=min(3,args.workers)) as executor:
@@ -468,6 +472,31 @@ def visual_reviews(args, config, reports, phase):
                 results[key] = future.result()
             except Exception as error:
                 results[key] = {"status": "failed", "audits": {}, "error": str(error)[:400]}
+    return results
+
+
+def replay_embedded_panes(args, jobs):
+    """Replay saved prototypes at pane profiles without changing the original comparison."""
+    profiles = embedded_profiles()
+    def replay(job):
+        brief, agent, condition = job
+        case = args.out / brief["id"] / agent / condition
+        phase = "repair" if (case / "repair/index.html").exists() else "initial"
+        source = case / phase / "index.html"
+        if not source.exists():
+            return None
+        folder = case / phase / "pane-browser"
+        path = folder / "browser.json"
+        report = json.loads(path.read_text()) if path.exists() else browser_review(
+            source, folder, brief, args.browser_executable, True, profiles)
+        result = {"brief": brief["id"], "agent": agent, "condition": condition, "phase": phase,
+                  "directory": str(folder), "report": report}
+        print(json.dumps({"brief": brief["id"], "agent": agent, "condition": condition,
+                          "pane_browser_passed": report["passed"]}), flush=True)
+        return result
+    with ThreadPoolExecutor(max_workers=min(3, args.workers)) as executor:
+        results = [row for row in executor.map(replay, jobs) if row is not None]
+    write_json(args.out / "pane-summary.json", {"profiles": profiles, "cases": results})
     return results
 
 
@@ -506,7 +535,7 @@ def repairs_needed(initial, initial_reviews, jobs):
 
 
 def task_checks(report):
-    # Three tasks on each of two viewports for all three briefs. A missing
+    # Three tasks per configured viewport for all three briefs. A missing
     # prototype earns no task credit, and the expected denominator is retained.
     return sum(len(device.get("tasks", [])) for device in report.get("devices", {}).values())
 
@@ -543,7 +572,7 @@ def summarize(args, config, jobs, initial, final, initial_reviews, final_reviews
             "native_seconds_to_browser_pass": browser_pass_seconds,
             "initial_task_checks_passed": task_checks(first_report),
             "final_task_checks_passed": task_checks(last_report),
-            "task_checks_expected": 6,
+            "task_checks_expected": 3 * first_report.get("expected_viewports", 2),
             "initial_browser_passed": first_report["passed"],
             "final_browser_passed": last_report["passed"],
             "initial_compliance": compliance(first_report, initial_audit, config["conventions"]),
@@ -648,13 +677,13 @@ def finish_study(args, config, jobs):
     if args.phase in ("repair","all"):
         early = {key:value for key,value in repairs_needed(initial,{},jobs).items() if (key[0],key[1]) in incomplete}
         with ThreadPoolExecutor(max_workers=max(1,args.workers-1)) as executor:
-            futures = [executor.submit(run_native, brief, agent, condition, args.out, config["repair_timeout"], config["conventions"], "repair", early[(brief["id"],agent,condition)])
+            futures = [executor.submit(run_native, brief, agent, condition, args.out, config["repair_timeout"], config["conventions"], "repair", early[(brief["id"],agent,condition)], config.get("viewports"))
                        for brief,agent,condition in jobs if (brief["id"],agent,condition) in early]
             initial_reviews = visual_reviews(args,config,initial,"initial")
             for future in as_completed(futures):future.result()
         needed = {key:value for key,value in repairs_needed(initial,initial_reviews,jobs).items() if key not in early}
         with ThreadPoolExecutor(max_workers=args.workers) as executor:
-            futures = [executor.submit(run_native, brief, agent, condition, args.out, config["repair_timeout"], config["conventions"], "repair", needed[(brief["id"],agent,condition)])
+            futures = [executor.submit(run_native, brief, agent, condition, args.out, config["repair_timeout"], config["conventions"], "repair", needed[(brief["id"],agent,condition)], config.get("viewports"))
                        for brief,agent,condition in jobs if (brief["id"],agent,condition) in needed]
             for future in as_completed(futures):future.result()
     else:

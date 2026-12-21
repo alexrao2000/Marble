@@ -148,19 +148,25 @@ def replay_marble_dashboard(visual_dir=None, executable=None):
             expect(page.locator("#dock-memory-total")).to_have_text("3")
             report["cases"].append("maintenance, file-kind, empty search and agent filters")
 
-            page.set_viewport_size({"width": 390, "height": 844})
-            page.locator('[data-view="skills"]').click()
-            expect(page.locator("#skill-heading")).to_be_in_viewport()
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-            page.locator('[data-view="memory"]').click()
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-            report["chevrons"].extend(assert_chevrons(page))
-            page.locator('[data-view="improvements"]').click()
-            report["chevrons"].extend(assert_chevrons(page))
+            report["responsive_viewports"] = []
+            profiles = json.loads((ROOT / "design-system/viewports.json").read_text())["profiles"]
+            for profile in profiles:
+                if profile["id"] == "desktop":
+                    continue  # The full desktop workflow above already covers this viewport.
+                page.set_viewport_size({"width": profile["width"], "height": profile["height"]})
+                page.locator('[data-view="skills"]').click()
+                expect(page.locator("#skill-heading")).to_be_in_viewport()
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), profile
+                page.locator('[data-view="memory"]').click()
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), profile
+                report["chevrons"].extend(assert_chevrons(page))
+                page.locator('[data-view="improvements"]').click()
+                report["chevrons"].extend(assert_chevrons(page))
+                report["responsive_viewports"].append(profile["id"])
+                if visual_dir:
+                    page.screenshot(path=str(visual_dir / f"marble-{profile['id']}.png"), animations="disabled")
             assert not errors, errors
-            report["cases"].append("phone-width navigation, contained overflow, dropdown geometry and no browser errors")
-            if visual_dir:
-                page.screenshot(path=str(visual_dir / "marble-phone.png"), animations="disabled")
+            report["cases"].append("docked-pane and phone navigation, contained overflow, dropdown geometry and no browser errors")
             browser.close()
     finally:
         server.shutdown()

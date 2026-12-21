@@ -11,9 +11,9 @@ def load_conventions(snapshot=None):
     return json.loads((path if path.exists() else REGISTRY).read_text())["conventions"]
 
 
-def audit_instructions(conventions):
+def audit_instructions(conventions, surfaces=()):
     identifiers = ", ".join(row["id"] for row in conventions)
-    return (
+    instructions = (
         "Audit every convention ID individually. Use an object keyed by these IDs: " + identifiers +
         ". Each entry has status (pass, exception, not_applicable, fail, or unverified), "
         "evidence (the specific visible component, observed behavior or measurement), and reason "
@@ -22,6 +22,11 @@ def audit_instructions(conventions):
         "substitute for a disposition. Never claim hover, keyboard, or asynchronous transitions "
         "were verified from a still screenshot."
     )
+    if surfaces:
+        instructions += (" Also include a surface_audits object keyed by " + ", ".join(surfaces) +
+                         ". Each surface entry is a complete convention audit for that view. "
+                         "A pass on one view does not establish a pass on another.")
+    return instructions
 
 
 def audit_errors(audit, conventions):
@@ -91,4 +96,12 @@ def convention_gate(designer, reviewer, candidate, conventions=None):
             continue
         else:
             errors.append(f"{ident}: designer {declared}, independent review {inspected}")
+    for surface, report in candidate.get("surface_reports", {}).items():
+        designer_surfaces = designer.get("surface_audits")
+        reviewer_surfaces = reviewer.get("surface_audits")
+        if not isinstance(designer_surfaces, dict) or not isinstance(reviewer_surfaces, dict):
+            errors.append(f"{surface}: per-view audit missing")
+            continue
+        result = convention_gate(designer_surfaces.get(surface), reviewer_surfaces.get(surface), report, conventions)
+        errors.extend(f"{surface}: {reason}" for reason in result["reasons"])
     return {"passed": not errors, "reasons": errors}

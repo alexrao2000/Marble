@@ -193,8 +193,11 @@ substantial interface or accepting an autonomous revision. For each convention,
 record its applicability, the actual component or interaction examined, and
 whether it is satisfied. A deliberate exception requires a specific competing
 product need, evidence for that decision, and a review of the alternative.
-An unchecked or unexplained departure is unresolved. Assess the complete
-working surface, including inherited controls that remain visible.
+An unchecked or unexplained departure is unresolved. Inventory the reachable
+views, populated and empty states, and related workflows in the assessment
+scope. Assess each working surface, including inherited controls that remain
+visible. An interface-wide compliance claim needs evidence from those views;
+otherwise report the narrower scope actually inspected.
 
 Visual preferences guide the implementation without forcing identical layouts.
 Evaluate each applicable convention individually before using a relative

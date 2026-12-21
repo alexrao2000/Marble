@@ -30,8 +30,8 @@ work in this workspace. Do not access the internet, personal memory, other
 repositories, or install dependencies. Do not delegate. The UI will be rendered
 and its workflows replayed independently after the session. After the implementation,
 write convention-audit.json with an explicit disposition and evidence for each
-convention in design-system/conventions.json. Audit the full visible primary
-workspace, including inherited controls you did not edit.
+convention in design-system/conventions.json. Audit the complete declared
+scope, including each named workspace and inherited controls you did not edit.
 """
 
 ALPHA_BRIEF = {
@@ -199,6 +199,8 @@ def revise(job, snapshot, output, timeout, browser_executable=None):
     shutil.copy2(source, baseline)
     if screenshot:
         shutil.copy2(screenshot, before / ("desktop" + screenshot.suffix.lower()))
+        for picture in sorted((screenshot.parent / "workspaces").glob("*.png")):
+            shutil.copy2(picture, before / picture.name)
     else:
         render_prototype(baseline, before, browser_executable)
     with tempfile.TemporaryDirectory(prefix="marble-self-critique-") as folder:
@@ -213,7 +215,7 @@ def revise(job, snapshot, output, timeout, browser_executable=None):
             images.append(local)
         (workspace / "brief.json").write_text(json.dumps(brief, indent=2))
         conventions = load_conventions(snapshot)
-        prompt = REVISION_PROMPT + "\n" + audit_instructions(conventions) + "\nHTML file: " + source.name + "\nRead the supplied screenshots: " + ", ".join(p.name for p in images) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
+        prompt = REVISION_PROMPT + "\n" + audit_instructions(conventions, brief.get("review_surfaces", ())) + "\nHTML file: " + source.name + "\nRead the supplied screenshots: " + ", ".join(p.name for p in images) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
         (workspace / "AGENTS.md").write_text(REVISION_PROMPT)
         (run / "revision-prompt.txt").write_text(prompt)
         result = invoke(agent, workspace, prompt, run, timeout, images)
@@ -293,6 +295,7 @@ def main():
     parser.add_argument("--alpha-screenshot", type=Path)
     parser.add_argument("--alpha-url", default="http://127.0.0.1:8781/")
     parser.add_argument("--alpha-test", type=Path)
+    parser.add_argument("--alpha-workbench-test", type=Path, help="Also exercise and audit the populated secondary workbench views")
     parser.add_argument("--browser-executable")
     parser.add_argument("--review", action="store_true", help="Replay candidate workflows and run blind cross-model comparison")
     parser.add_argument("--rounds", type=int, choices=(1, 2, 3), default=1,
@@ -332,6 +335,18 @@ def main():
         if args.alpha_template:
             jobs.extend((ALPHA_BRIEF, agent, args.alpha_template, args.alpha_screenshot) for agent in MODELS)
         jobs = [job for job in jobs if not args.agent or job[1] == args.agent]
+    if args.alpha_workbench_test:
+        expanded = []
+        for brief, agent, source, screenshot in jobs:
+            if brief["id"] == "harness-workbench":
+                brief = dict(brief, review_surfaces=["Harness", "Data", "Methodologies", "Runs", "Improve Tests"])
+                brief["constraints"] = [
+                    "Preserve all five workspaces, authentic fixture values, backend API contracts, authentication placeholders and safety confirmations.",
+                    *brief["constraints"][1:],
+                ]
+                brief["tasks"] = [*brief["tasks"], "Inspect populated snapshot evidence, edit and run a methodology, compare saved runs, and evaluate a frozen improvement candidate."]
+            expanded.append((brief, agent, source, screenshot))
+        jobs = expanded
     if args.review and any(job[0]["id"] == "harness-workbench" for job in jobs) and not args.alpha_test:
         parser.error("The harness workbench review requires its browser replay script and fixture URL.")
     for _, _, source, picture in jobs:

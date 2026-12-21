@@ -102,6 +102,20 @@ class CritiqueGateTests(unittest.TestCase):
         browser["iconTooltips"][0]["focus"] = True
         self.assertTrue(accepted(self.revision, self.baseline, self.candidate, self.judgment))
 
+    def test_unreviewed_secondary_view_blocks_application_selection(self):
+        from copy import deepcopy
+
+        self.candidate["surface_reports"] = {"Data": {}}
+        self.assertFalse(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+        designer = self.revision["convention_audit"]
+        reviewer = self.judgment["candidate_conventions"]
+        designer["surface_audits"] = {"Data": deepcopy(designer)}
+        reviewer["surface_audits"] = {"Data": deepcopy(reviewer)}
+        self.assertTrue(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+        reviewer["surface_audits"]["Data"]["title_case"] = {
+            "status": "fail", "evidence": "Uncapitalized action label", "reason": "Visible secondary control"}
+        self.assertFalse(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+
     def test_retains_baseline_when_judge_was_incomplete(self):
         self.judgment["execution_status"] = "timeout"
         self.assertFalse(accepted(self.revision, self.baseline, self.candidate, self.judgment))

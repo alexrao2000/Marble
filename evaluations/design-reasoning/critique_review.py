@@ -147,6 +147,34 @@ def alpha_replay(template, output, args):
     for original, target in (("Alpha-circuit-desktop.png", "desktop.png"), ("Alpha-circuit-mobile.png", "phone.png")):
         if (output / original).exists():
             shutil.copy2(output / original, output / target)
+    workspace_test = getattr(args, "alpha_workbench_test", None)
+    if workspace_test and value["passed"]:
+        workspaces = output / "workspaces"
+        workspaces.mkdir(exist_ok=True)
+        workspace_report = workspaces / "report.json"
+        workspace_report.unlink(missing_ok=True)
+        command = [sys.executable, str(workspace_test), "--url", args.alpha_url,
+                   "--template", str(template), "--screenshots", str(workspaces), "--report", str(workspace_report)]
+        if args.browser_executable:
+            command.extend(["--browser-executable", args.browser_executable])
+        with (workspaces / "browser.log").open("w") as stream:
+            replay = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, timeout=150, check=False)
+        if replay.returncode or not workspace_report.exists():
+            value["passed"] = False
+            value.setdefault("failures", []).append((workspaces / "browser.log").read_text()[-1800:])
+        else:
+            secondary = json.loads(workspace_report.read_text())
+            expected = {"Data", "Methodologies", "Runs", "Improve Tests"}
+            missing = expected - secondary["surfaces"].keys()
+            value["passed"] = secondary["passed"] and not missing
+            if missing:
+                value.setdefault("failures", []).append("Missing workspaces: " + ", ".join(sorted(missing)))
+            surfaces = {"Harness": dict(value)}
+            for name, devices in secondary["surfaces"].items():
+                surfaces[name] = {"browser": {device: {**measurements, "chevrons": measurements["selects"]}
+                                               for device, measurements in devices.items()}}
+            value["surface_reports"] = surfaces
+        write_json(report, value)
     return value
 
 
@@ -172,13 +200,18 @@ def independent_judgment(run, brief, agent, timeout, conventions=None):
                     target = workspace / f"{label}-{name}"
                     shutil.copy2(directory / name, target)
                     pictures.append(target)
+            for picture in sorted((directory / "workspaces").glob("*.png")):
+                target = workspace / f"{label}-{picture.name}"
+                shutil.copy2(picture, target)
+                pictures.append(target)
         measurements = {}
         for label, directory in paths.items():
             report = directory / "replay.json"
             if report.exists():
                 result = json.loads(report.read_text())
-                measurements[label] = {key: result[key] for key in ("browser", "desktop", "phone", "chevrons", "layout_stability", "convention_checks") if key in result}
-        prompt = (JUDGE_PROMPT + "\n" + audit_instructions(conventions) +
+                measurements[label] = {key: result[key] for key in ("browser", "desktop", "phone", "chevrons", "layout_stability", "convention_checks", "surface_reports") if key in result}
+        surfaces = sorted({name for result in measurements.values() for name in result.get("surface_reports", {})})
+        prompt = (JUDGE_PROMPT + "\n" + audit_instructions(conventions, surfaces) +
                   "\nCONVENTIONS\n" + json.dumps(conventions, indent=2) +
                   "\nBROWSER EVIDENCE (same order as images)\n" + json.dumps(measurements, indent=2) +
                   "\nRead the images " + ", ".join(p.name for p in pictures) +
@@ -357,6 +390,7 @@ if __name__ == "__main__":
     parser.add_argument("--study", type=Path, required=True)
     parser.add_argument("--alpha-url", default="http://127.0.0.1:8781/")
     parser.add_argument("--alpha-test", type=Path)
+    parser.add_argument("--alpha-workbench-test", type=Path)
     parser.add_argument("--browser-executable")
     parser.add_argument("--brief", action="append", help="Replay only specific briefs")
     parser.add_argument("--agent", choices=("claude", "codex"))

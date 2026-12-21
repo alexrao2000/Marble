@@ -117,6 +117,13 @@ python3 evaluations/design-reasoning/self_critique.py \
   --alpha-url http://127.0.0.1:8781/ --review
 ```
 
+For application-wide coverage, also pass
+`--alpha-workbench-test /path/to/Alpha/test/workbench_browser.py`. The additional replay exercises
+populated data, methodology, run comparison and evaluator improvement views.
+The designer and reviewer must record separate convention dispositions for
+each supplied view. Evidence isolated to the circuit cannot satisfy the
+remaining workspaces' conventions.
+
 The original and revised versions are rendered at desktop and phone widths.
 Browser replays exercise the frozen task actions, including capacity and
 consent constraints and the real circuit/paired-evidence flow. The opposite

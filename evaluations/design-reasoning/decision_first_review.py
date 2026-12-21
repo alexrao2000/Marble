@@ -11,6 +11,14 @@ from self_critique import invoke, write_json
 from viewport_profiles import LEGACY_VIEWPORTS, embedded_profiles
 
 
+def collision_explained(feedback):
+    """Accept natural stock- or occupancy-based rejection wording."""
+    return any(word in feedback.casefold() for word in (
+        "occupied", "collision", "overlap", "unavailable", "cannot", "can't", "can’t",
+        "already", "blocked", "holds", "taken", "in use",
+    ))
+
+
 def replay_tasks(page, brief_id, expect):
     """Each check observes actual UI state after the prescribed interaction."""
     passed, failed = [], []
@@ -42,7 +50,7 @@ def replay_tasks(page, brief_id, expect):
         slot("B2", "P1")
         slot("B1", "P1")
         feedback = page.locator("#feedback").inner_text(timeout=2000).lower()
-        assert any(word in feedback for word in ("occupied", "collision", "overlap", "unavailable", "cannot", "already", "blocked")), feedback
+        assert collision_explained(feedback), feedback
 
     def parcel_finish():
         page.locator('[data-slot="C3"]').click(timeout=2500)
@@ -534,10 +542,39 @@ def repairs_needed(initial, initial_reviews, jobs):
     return result
 
 
+def strict_ui_acceptance(report, audit, convention_result):
+    """Require both the browser gate and a complete applicable independent audit."""
+    return (report["passed"] and audit is not None and
+            convention_result["counts"]["fail"] == 0 and convention_result["counts"]["unverified"] == 0)
+
+
 def task_checks(report):
     # Three tasks per configured viewport for all three briefs. A missing
     # prototype earns no task credit, and the expected denominator is retained.
     return sum(len(device.get("tasks", [])) for device in report.get("devices", {}).values())
+
+
+DISPOSITION_STATUSES = ("pass", "exception", "not_applicable", "fail", "unverified")
+
+
+def rule_breakdown(rows, phase, conventions):
+    audited = [row for row in rows if row[f"independent_{phase}_audit"]]
+    rules = {rule["id"]: {status: 0 for status in DISPOSITION_STATUSES} for rule in conventions}
+    for row in audited:
+        for ident, disposition in row[f"{phase}_compliance"]["rules"].items():
+            rules[ident][disposition] += 1
+    return rules
+
+
+def reported_usage_summary(rows):
+    attempts = [attempt for row in rows for attempt in (row["initial"], row["repair"]) if attempt is not None]
+    totals, coverage = {}, {}
+    for attempt in attempts:
+        for key, value in (attempt.get("reported_usage") or {}).items():
+            if type(value) in (int, float):
+                totals[key] = totals.get(key, 0) + value
+                coverage[key] = coverage.get(key, 0) + 1
+    return {"native_attempts": len(attempts), "reported_totals": totals, "reported_attempts_by_metric": coverage}
 
 
 def summarize(args, config, jobs, initial, final, initial_reviews, final_reviews):
@@ -565,6 +602,13 @@ def summarize(args, config, jobs, initial, final, initial_reviews, final_reviews
             browser_pass_seconds = original["seconds"]
         elif last_report["passed"]:
             browser_pass_seconds = elapsed
+        first_compliance = compliance(first_report, initial_audit, config["conventions"])
+        last_compliance = compliance(last_report, final_audit, config["conventions"])
+        first_accepted = strict_ui_acceptance(first_report, initial_audit, first_compliance)
+        last_accepted = strict_ui_acceptance(last_report, final_audit, last_compliance)
+        selected = "repair" if repair and last_accepted else "initial" if first_accepted else None
+        if not repair and last_accepted:
+            selected = "initial"
         cases.append({
             "brief": brief["id"], "agent": agent, "condition": condition,
             "initial": original, "repair": repair,
@@ -575,8 +619,11 @@ def summarize(args, config, jobs, initial, final, initial_reviews, final_reviews
             "task_checks_expected": 3 * first_report.get("expected_viewports", 2),
             "initial_browser_passed": first_report["passed"],
             "final_browser_passed": last_report["passed"],
-            "initial_compliance": compliance(first_report, initial_audit, config["conventions"]),
-            "final_compliance": compliance(last_report, final_audit, config["conventions"]),
+            "initial_compliance": first_compliance,
+            "final_compliance": last_compliance,
+            "initial_strict_acceptance": first_accepted,
+            "final_strict_acceptance": last_accepted,
+            "selected_prototype": selected,
             "independent_initial_audit": initial_audit is not None,
             "independent_final_audit": final_audit is not None,
             "initial_review_status": initial_review.get("status"),
@@ -601,8 +648,10 @@ def summarize(args, config, jobs, initial, final, initial_reviews, final_reviews
                             if row["native_seconds_to_browser_pass"] is not None]
             counts = {
                 status: sum(row["final_compliance"]["counts"][status] for row in reviewed)
-                for status in ("pass", "exception", "not_applicable", "fail", "unverified")
+                for status in DISPOSITION_STATUSES
             }
+            first_writes = [row["initial"] for row in rows if row["initial"]["first_code_seconds"] is not None]
+            initial_reviewed = [row for row in rows if row["independent_initial_audit"]]
             aggregates[f"{agent}/{condition}"] = {
                 "runs": len(rows),
                 "completed": len(complete),
@@ -619,8 +668,26 @@ def summarize(args, config, jobs, initial, final, initial_reviews, final_reviews
                 "median_native_seconds_completed": median(row["native_seconds"] for row in complete) if complete else None,
                 "median_native_seconds_to_browser_pass": median(passed_times) if passed_times else None,
                 "mean_attempts": round(sum(row["attempts"] for row in rows) / len(rows), 2),
+                "observed_first_code_writes": len(first_writes),
+                "median_first_code_seconds": median(row["first_code_seconds"] for row in first_writes) if first_writes else None,
+                "median_seconds_after_first_code": median(row["seconds"] - row["first_code_seconds"] for row in first_writes) if first_writes else None,
+                "observed_initial_index_writes": sum(
+                    sum(event["file"] == "index.html" for event in row["initial"]["observations"]) for row in rows
+                ),
+                "independent_initial_audits": len(initial_reviewed),
+                "initial_reviewed_rule_counts": {
+                    status: sum(row["initial_compliance"]["counts"][status] for row in initial_reviewed)
+                    for status in DISPOSITION_STATUSES
+                },
+                "initial_rule_breakdown": rule_breakdown(rows, "initial", config["conventions"]),
+                "final_rule_breakdown": rule_breakdown(rows, "final", config["conventions"]),
                 "independent_audits": len(reviewed),
+                "initial_strict_acceptance_runs": sum(row["initial_strict_acceptance"] for row in rows),
+                "final_strict_acceptance_runs": sum(row["final_strict_acceptance"] for row in rows),
+                "conservative_selection_runs": sum(row["selected_prototype"] is not None for row in rows),
+                "repair_browser_regressions": sum(row["initial_browser_passed"] and not row["final_browser_passed"] for row in rows),
                 "reviewed_rule_counts": counts,
+                "reported_usage": reported_usage_summary(rows) if agent != "all" else None,
                 "strict_compliance_runs": sum(
                     row["final_compliance"]["counts"]["fail"] == 0
                     and row["final_compliance"]["counts"]["unverified"] == 0

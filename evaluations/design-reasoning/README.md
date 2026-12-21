@@ -460,3 +460,59 @@ python evaluations/design-reasoning/decision_first_study.py \
 
 This writes `pane-summary.json` and `pane-browser` captures alongside the
 original snapshots, without altering historical scores or native timings.
+
+### Convention-first follow-up results, December 21, 2026
+
+All twelve native initial runs completed after the unavailable Claude session
+attempts were archived and retried following the provider reset. Every run
+received the same frozen two-viewport brief and convention registry, with a
+360-second generation budget and one eligible 240-second correction pass.
+The semantic parcel collision assertion was broadened to recognize a valid
+natural-language rejection (“can't take” and “holds”); the affected parcel
+snapshots were replayed with the corrected assertion before independent review.
+All six opposite-model pair audits completed on the initial snapshots. Three
+Claude-designed pairs were independently audited again after correction; the
+unchanged Codex designs retained their original audits.
+
+| Agent | Protocol | Initial Browser Pass | Last Browser Pass | Mean Native Attempts | Median Total Native Seconds | Initial Rule Passes | Last Rule Passes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Claude | Decision-first | 2/3 | 1/3 | 2.00 | 372.8 | 23/36 | 24/36 |
+| Claude | Convention-first | 2/3 | 3/3 | 2.00 | 393.5 | 27/36 | 32/36 |
+| Codex | Decision-first | 3/3 | 3/3 | 1.00 | 294.9 | 35/36 | 35/36 |
+| Codex | Convention-first | 3/3 | 3/3 | 1.00 | 336.5 | 36/36 | 36/36 |
+
+The full set of 72 functional task checks passed in the last prototypes. Raw
+convention passes increased from 58/72 to 63/72 on first pass and from 59/72 to
+68/72 after the eligible corrections. The six targeted conventions (concise
+copy, data formatting, metadata hierarchy, information consolidation,
+information navigation and dimension stability) increased from 27/36 to
+33/36 after correction. The direct comparison of paired native timings showed
+higher median total implementation time for both agents, with the same number
+of native attempts. Codex's median first-code time decreased from 228.53 to
+212.08 seconds, while median elapsed time following the first code write
+increased from 89.84 to 128.98 seconds. These are observed file events, not
+attribution of private model reasoning.
+
+Both protocols began with five of six full browser passes. Two original-record
+corrections introduced browser regressions: 42 px horizontal phone overflow on
+the proof desk and 2.11 px comparable-state movement in the lighting editor.
+The refined-record corrections passed the full browser gate in all six runs.
+Including justified exceptions, three original-record and four refined-record
+last candidates met the full independent convention and browser acceptance
+gate. The remaining two refined candidates still failed information navigation.
+Retain rejected candidates as evaluation evidence; automatic promotion uses the
+complete gate rather than the author's decision record or task pass alone.
+
+A separate replay at the three new coding-agent pane sizes measured both
+protocols without changing the frozen comparison. The original-record designs
+passed three of six complete pane suites initially and five of six finally.
+The refined-record designs passed five of six initially and finally. Both
+lighting designs from one model still failed at embedded-pane widths despite
+functional desktop and phone results. Future runs should supply the default
+pane profiles during design and verify them before candidate selection.
+
+This is a promising development regression result for concrete convention
+planning, especially in the presence of a repair, with a measurable time cost.
+The same three product briefs motivated and exercised the refinement, so a
+fresh held-out brief comparison is needed before inferring generalization or
+an overall improvement in speed.

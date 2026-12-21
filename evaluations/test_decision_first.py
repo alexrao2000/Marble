@@ -113,3 +113,34 @@ class DecisionFirstEvidenceTests(unittest.TestCase):
         self.assertEqual(compliance(report, self.audit, self.conventions)["rules"]["dropdown_alignment"], "pass")
         del report["devices"]["narrow-pane"]
         self.assertEqual(compliance(report, self.audit, self.conventions)["rules"]["dropdown_alignment"], "unverified")
+
+    def test_rule_breakdown_keeps_missing_reviews_out_of_denominator(self):
+        from decision_first_review import rule_breakdown
+        rows = [{"independent_initial_audit": True, "initial_compliance": {"rules": {"geometry": "pass"}}},
+                {"independent_initial_audit": False, "initial_compliance": {"rules": {"geometry": "unverified"}}}]
+        result = rule_breakdown(rows, "initial", [{"id": "geometry"}])
+        self.assertEqual(result["geometry"]["pass"], 1)
+        self.assertEqual(result["geometry"]["unverified"], 0)
+
+    def test_usage_totals_preserve_missing_native_telemetry(self):
+        from decision_first_review import reported_usage_summary
+        rows = [{"initial": {"reported_usage": {"output_tokens": 23}}, "repair": None},
+                {"initial": {"reported_usage": {}}, "repair": {"reported_usage": {"output_tokens": 4}}}]
+        self.assertEqual(reported_usage_summary(rows), {"native_attempts": 3,
+                         "reported_totals": {"output_tokens": 27},
+                         "reported_attempts_by_metric": {"output_tokens": 2}})
+
+    def test_collision_feedback_accepts_natural_language(self):
+        from decision_first_review import collision_explained
+        self.assertTrue(collision_explained("Small Parcel can't take B2 — B2 holds Long Carton."))
+        self.assertTrue(collision_explained("B2 is occupied."))
+        self.assertFalse(collision_explained("Place a parcel in a slot."))
+
+    def test_strict_ui_gate_requires_both_browser_and_review(self):
+        from decision_first_review import strict_ui_acceptance
+        score = {"counts": {"fail": 0, "unverified": 0}}
+        self.assertTrue(strict_ui_acceptance({"passed": True}, self.audit, score))
+        self.assertFalse(strict_ui_acceptance({"passed": False}, self.audit, score))
+        self.assertFalse(strict_ui_acceptance({"passed": True}, None, score))
+        score["counts"]["fail"] = 1
+        self.assertFalse(strict_ui_acceptance({"passed": True}, self.audit, score))

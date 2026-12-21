@@ -308,3 +308,84 @@ Treat the design ratings as reviewer judgments. This small controlled
 development study can establish whether the workflow was exercised and reveal
 candidate failure modes, but broader visual generalization requires additional
 briefs and independent reviewers.
+
+## Matched decision-first study on unseen product briefs
+
+Run the native Claude Code and Codex CLIs on parcel allocation, print-proof
+approval and stage-lighting cue editing. The three products require different
+working interactions; each brief supplies synthetic data, three replayable tasks
+and browser hooks. Both conditions receive the same frozen convention registry.
+The direct condition may reason freely. The reasoning-first condition records
+five compact, product-specific choices about the primary work, information,
+depth, text and verification before the first implementation edit. Installed
+memory and skills are isolated so retrieval differences do not confound this
+comparison of the decision protocol.
+
+```sh
+python evaluations/design-reasoning/decision_first_study.py \
+  --out .private/design-evaluations/decision-first-example \
+  --initial-timeout 240 --repair-timeout 360 --review-timeout 165 \
+  --workers 4
+```
+
+Use an environment with Playwright and Chromium available. Supply
+`--browser-executable` to use an existing Chromium-compatible installation.
+The initial, repair and review phases can also be invoked separately against
+one output directory. The persisted study configuration freezes the briefs and
+native generation timeouts. `--phase summarize` reads the saved audit results.
+
+For each model and condition, compare the proportion of first-pass prototypes,
+completed native runs, browser task checks passed out of six (three tasks at
+both widths), full browser acceptance, native seconds and the number of native
+implementation attempts. A first-pass screenshot is preserved before repair.
+The opposite model independently reviews an anonymized desktop/phone comparison
+of the two variants using all convention dispositions. The browser replay
+checks task outcomes, page errors, overflow, reset help, select chevron bounds
+and comparable-record geometry. Measured failures override visual claims.
+One bounded implementation repair may address concrete measured or reviewed
+failures. Pairwise comparisons retain timeouts and missing prototypes.
+
+Time is elapsed native implementation time, including unsuccessful attempts;
+review and browser replay time are separate. Time to browser acceptance is
+reported only when browser acceptance was actually observed. A full browser
+pass does not establish visual acceptance. Independent reviews can be missing,
+and unavailable measurements remain unverified. This small development study
+can detect potential effects worth repeating under a larger, balanced budget.
+
+### December 21, 2026 development run
+
+The 12 matched attempts used a 240-second initial budget, a 360-second
+recovery budget and the same browser and convention checks. The initial
+six-way concurrent run produced seven timeouts and one connection failure.
+Recovery used lower concurrency, with a single eligible repair per prototype.
+An initial browser-driver argument error was identified and corrected; the
+saved initial prototypes were replayed again, and repairs motivated only by
+that instrumentation error were excluded. Missing-prototype recoveries were
+eligible because no initial application existed to replay.
+
+| Agent | Condition | First Browser Pass | Final Browser Pass | Mean Attempts | Median Native Seconds | Audited Rule Passes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Claude | Direct | 0/3 | 2/3 | 2.00 | 278.8 | 29/36 |
+| Claude | Decision-first | 1/3 | 2/3 | 1.67 | 222.1 | 27/36 |
+| Codex | Direct | 0/3 | 3/3 | 2.00 | 517.1 | 23/24 |
+| Codex | Decision-first | 1/3 | 3/3 | 1.67 | 465.6 | 24/24 |
+
+All twelve final prototypes passed all six functional task checks. Both
+conditions passed the entire browser gate in five of six runs. The median
+native time among browser-passing runs was 428.6 seconds for direct and 289.2
+seconds for decision-first. There were six eligible repairs in the direct
+condition and four in decision-first. Two of five independently audited
+prototypes in each condition satisfied every applicable convention, including
+justified exceptions. One Codex-designed proof comparison remained unreviewed
+following three unsuccessful opposite-model review attempts. One other reviewer
+wrote two complete audits before its native session timed out.
+
+The resulting evidence favors the decision record for first-pass structural
+acceptance and observed implementation time, while final convention compliance
+was mixed. Both Claude parcel allocations still shifted under comparable-record
+selection. Claude's decision-first proof and lighting views each lost two rule
+passes relative to their direct counterparts. Codex's decision-first stage
+preview treated the projected lighting as a central interaction, and both
+reviewed Codex pairs satisfied the browser gate. The small sample, initial
+service timeouts and missing independent audit limit causal conclusions and
+argue for another balanced run before promoting the protocol automatically.

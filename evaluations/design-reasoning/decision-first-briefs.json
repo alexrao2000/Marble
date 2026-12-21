@@ -1,0 +1,29 @@
+[
+  {
+    "id": "parcel-staging",
+    "name": "Dockline",
+    "brief": "A parcel staging clerk is allocating floor slots before a courier collection. They need to see the actual occupied and free floor positions, choose a parcel and place it without a collision. Build the clerk's primary spatial work surface for a laptop and phone.",
+    "constraints": ["The floor is a three-by-three grid A1–C3 with A2 already occupied by a fixed pallet.", "P1 occupies two horizontally adjacent slots; P2 occupies one. Reject an out-of-bounds or occupied placement, keeping previous allocations unchanged.", "Use the supplied data, not invented destinations or package measurements."],
+    "data": {"rows":["A","B","C"],"columns":[1,2,3],"occupied":{"A2":"FIXED"},"parcels":[{"id":"P1","name":"Long Carton","width":2,"priority":"Express"},{"id":"P2","name":"Small Parcel","width":1,"priority":"Standard"}]},
+    "tasks": ["Select P1, inspect its two-slot requirement, and stage it at B1 across B1 and B2.", "Select P2 and attempt to stage at B2; show the collision and retain P1.", "Stage P2 at C3 and show both placements."],
+    "hooks": "Parcel controls: clickable [data-parcel='P1'] and P2 with aria-pressed. Floor controls: clickable [data-slot='B1'] etc. Each slot always has data-occupant (empty string or FIXED/P1/P2). A visible #feedback live status explains rejection. Include a native select data-control='filter' (all, unstaged, staged)."
+  },
+  {
+    "id": "print-proof",
+    "name": "Tintroom",
+    "brief": "A small print shop compares spot-color proofs against a customer's signed reference. The proof operator needs a visual reference/actual color comparison, measured Delta E, and a clear approval workflow. This is a synthetic swatch proof, not a real print image. Build the proof desk as the main working surface.",
+    "constraints": ["Approval is allowed only when the measured Delta E is at most 2.0.", "The Neutral correction uses only the supplied corrected actual color and measured Delta E. It never changes the signed reference.", "Approved proofs are locked read-only. Do not fabricate color measurements or approval authority."],
+    "data": {"proofs":[{"id":"P1","name":"Lake Blue","reference":"#3476A7","actual":"#3978A3","delta":1.1,"status":"pending"},{"id":"P2","name":"Persimmon","reference":"#CB6048","actual":"#B54F42","delta":5.2,"corrected":"#C75E46","correctedDelta":1.4,"status":"pending"},{"id":"P3","name":"Moss","reference":"#637A50","actual":"#647B50","delta":0.8,"status":"approved"}]},
+    "tasks": ["Select P2 and inspect the reference and actual swatches with measured Delta E 5.2. Approval must be blocked.", "Choose Neutral correction, observe actual color and Delta E 1.4, and approve P2.", "Select approved P3; it is locked against correction or additional approval."],
+    "hooks": "Clickable proof controls [data-proof='P2'] etc. Each has data-status='pending' or 'approved'. Native select [data-control='profile'] with values none and neutral. #delta exposes the current number. #reference-swatch and #actual-swatch expose data-color='#...'. Button [data-action='approve']; use native disabled when approval is blocked or proof locked. #feedback live status."
+  },
+  {
+    "id": "stage-lighting",
+    "name": "Cuecraft",
+    "brief": "A theater lighting operator prepares cue levels from a known show cue list. They need to see the cue sequence, channel levels and a preview of the selected cue, and save a draft without modifying a locked show cue. This is a local preview only, with no actual hardware connection.",
+    "constraints": ["Channel levels are integers from 0 to 100, the supplied fixture colors are factual, and locked cues cannot be edited or saved.", "Preview only; never imply that the interface controls real lights.", "Save updates only the selected draft, preserving the other cue data."],
+    "data": {"channels":[{"id":"key","name":"Key","color":"#FFF1D1"},{"id":"wash","name":"Wash","color":"#5874CB"},{"id":"rim","name":"Rim","color":"#D26C92"}],"cues":[{"id":"C1","name":"House Open","time":"00:00","key":70,"wash":30,"rim":10,"locked":false},{"id":"C2","name":"Act One","time":"03:20","key":55,"wash":80,"rim":25,"locked":true},{"id":"C3","name":"Curtain Call","time":"18:40","key":40,"wash":50,"rim":60,"locked":false}]},
+    "tasks": ["Select C3 and inspect its key level of 40; change the local preview to 80 and save the draft.", "Select C2 and verify locked key level 55, with edit and save controls disabled.", "Return to C3 and verify saved key level 80, then select C1 and confirm it retains 70."],
+    "hooks": "Use native select [data-control='cue'] options C1, C2, C3. Native range input [data-channel='key'] mirrors selected cue key level. Button [data-action='save'] disabled for locked cues. #feedback live status. Keep saved draft values when switching cues."
+  }
+]

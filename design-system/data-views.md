@@ -45,6 +45,43 @@
   should reveal additional rows. If spare table height is useful for
   alignment, keep any filler rows decorative and out of the row count.
 
+## Information grouping and disclosure
+
+Start by listing the questions a person answers and the inputs needed for
+each answer. Rank information by its use in those decisions, including how
+often it is used and whether it must be compared with another value.
+
+- Keep complementary values, source records, and comparison controls close
+  enough to inspect in one view. A summary for an independent workflow can
+  link to a full destination. Use a component tab when the user deliberately
+  chooses between alternative representations of the same subject.
+- Combine metrics when one meaningful calculation answers the user's question.
+  For example, `11/22 Sessions (50%)` gives the count, denominator, and rate
+  together. Use the same period and population for the calculation. Keep
+  precise components accessible, and avoid totals or ratios with incompatible
+  units, populations, or meanings. Expand context at the point of use.
+- Give detailed lists, charts, and inspectors a purposeful hierarchy. Use
+  native disclosure for lower-frequency detail, opening the relevant detail
+  automatically when its summary or mark is selected. A long workspace with
+  independent sections needs a persistent or readily accessible way to jump
+  between them; each destination keeps its scope and selection understandable.
+- Test a realistic walkthrough at a normal desktop viewport: can the user see
+  the information needed for a comparison together, locate an unrelated
+  section reliably, and inspect the original components of an aggregate?
+  Count avoidable tab switches and lengthy scrolls on the critical path. At
+  phone width, retain the compact comparison and keep any expanded evidence
+  reachable with predictable navigation and no horizontal page spill.
+
+When users repeatedly alternate between inspecting related datasets, try a
+bounded workspace with a stable summary and one shared working region. Give
+each summary enough information to compare its state with its peers. Selecting
+it can bring its details into focus; keep the summary values and common
+filters visible. For a selected record or chart mark, consider an adjacent
+inspector so the original comparison remains legible. Check whether the
+selection, filters and scroll position survive switching focus and returning.
+This pattern fits monitoring and investigation tasks with useful summaries and
+a clear primary interaction.
+
 ## Scope and selection
 
 - Keep chart type, metric, and data scope independently adjustable where they

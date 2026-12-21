@@ -1,6 +1,8 @@
 # Marble
 
-An installable harness for editable agent memory, reusable skills, evaluation, and continuous improvement. Marble runs locally using Python and Git.
+A personal coding-agent harness for working-style memories and skills. Automatically records usage metrics and provides tools to generate and run evaluations and improve from evidence. Designed for Claude Code and Codex. Marble runs locally using Python and Git.
+
+Marble's [design system](design-system/README.md) and improvement workflow were used to develop the Marble dashboard and the [Alpha evaluation workbench](https://github.com/alexrao2000/Alpha). Both projects serve as practical applications of the shared design reasoning.
 
 ## Install or restore
 
@@ -79,7 +81,15 @@ Claude and Codex adapters register local lifecycle hooks. Codex requires reviewi
 python3 scripts/dashboard.py --catch-up
 ```
 
-Open `http://127.0.0.1:8765` for activity by agent, lookup frequency, index budgets, model sessions, and the evaluation ledger. Select a day, filter agents and periods, and expand changes to review the evidence. No hosting or external telemetry service is required.
+Open `http://127.0.0.1:8765` to monitor activity by agent, lookup coverage, model comparisons, and index budgets. Select a memory-map cell to inspect the corresponding task, or open skills and improvements from their live summaries. The activity overview and global scope stay visible while switching focus at desktop widths. No hosting or external telemetry service is required.
+
+![Marble memory access workbench with the selected task evidence alongside the matrix](docs/screenshots/memory-access.jpg)
+
+*Memory access and model activity, shown with synthetic demonstration data.*
+
+![Marble improvement evidence workbench with change history and paired evidence](docs/screenshots/improvement-evidence.jpg)
+
+*Improvement evidence, shown with synthetic demonstration data.*
 
 The [telemetry module](scripts/marble_telemetry.py) provides shared local JSONL storage for agent adapters. The [native access adapter](scripts/marble_access.py) records per-event task attribution, file scope and version hash into `.private/memory-access.jsonl`. The dashboard displays distinct file loads, direct reads, inferred shell reads, and the tasks that made them. Native session titles are shown when available; uncategorized submissions use their project and turn number. Native Codex session titles are read from its local session index on demand. Raw prompts, shell commands, tool responses, and memory contents are discarded before recording.
 

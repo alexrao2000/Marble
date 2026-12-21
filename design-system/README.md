@@ -114,6 +114,31 @@ typography, and component styles.
   attached to their positions and hide them when those positions are out of
   view. Dismiss a first-use hint once the gesture succeeds.
 
+## Information architecture
+
+- Organize interfaces around the decisions and workflows a person actually
+  performs. Identify which pieces of information must be read, compared, or
+  manipulated together, and put them within the same working view. Use common
+  filters and compatible scales where the comparison requires them.
+- Treat screen space as a budget for attention. Consolidate duplicates and use
+  meaningful derived values, such as a rate with its numerator and denominator,
+  when they answer the same question. Keep the underlying values and scope
+  available through contextual expansion or drill-down. Preserve state and
+  reading position when returning from detail.
+- Use page navigation or page-level tabs for independently useful workflows.
+  Use component-level tabs for alternative views of one subject when simultaneous
+  comparison is unnecessary. Keep comparison partners and frequently used controls
+  visible together, and use a local disclosure for occasional detail.
+- When a page needs several sections, provide persistent, labeled section
+  navigation with direct, reachable destinations. Keep the current scope visible.
+  Group related content before adding more sections, and preserve the user's
+  position and selections during refreshes and transitions. At narrow widths,
+  keep comparison summaries together and offer reachable detail without
+  page-width overflow.
+
+See [data views](data-views.md#information-grouping-and-disclosure) for the
+workflow review and comparison checks.
+
 ## Controls
 
 - Use semantic buttons, fields, radios, and checkboxes. Apply full-width field

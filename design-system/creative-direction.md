@@ -30,6 +30,42 @@ different arrangements, including the default panel layout if appropriate.
 Choose the one that makes the product's work most immediately recognizable.
 The title and logo alone cannot supply the product identity.
 
+Map the information each primary decision needs simultaneously. Group
+comparison partners before choosing page or component tabs. Allocate space to
+frequently used values and controls, collapse occasional detail behind a
+meaningful summary, and provide direct section navigation for longer views.
+Check that the navigation scheme supports the critical work at normal desktop
+width rather than relying on the user to remember values from another view.
+
+Before settling on the navigation layout, decide which information stays
+visible during the user's work, which surface changes with the current
+selection, and where the underlying evidence appears. Sketch these states as
+a connected workflow. Consider an overview whose live summaries can promote
+an associated working surface to focus, or a selection-driven inspector beside
+a comparison. These are possible compositions when the product's data supports
+them. Evaluate the screen as a whole: the selection should change a meaningful
+part of the interface while retaining useful context, and the visual hierarchy
+should make that relationship recognizable at a glance.
+
+
+## Critique and reconsider
+
+Treat the first implemented composition as a candidate. Before presenting a
+substantial UI, inspect its populated whole-screen view as a demanding product
+reviewer. Ask what feels generic, cumbersome, visually weak, or hard to
+interpret, even when individual accessibility and layout checks pass. Identify
+the most consequential shortcoming using visible evidence and the intended
+workflow. Vague dissatisfaction is enough reason to investigate; the user
+does not need to supply the solution.
+
+For a consequential composition problem, invent a second viable concept
+which changes the arrangement or interaction, then implement and inspect the
+stronger revision. Compare real screens and critical tasks against the initial
+candidate. Retain the version that improves the work and has a more coherent
+visual character. Verify applicable interaction constraints again. Do this
+within the normal task budget, escalating to a more expensive replay only
+when the evidence warrants it.
+
 ## Sample aesthetic choices
 
 User preferences, existing brand constraints, accessibility, interaction

@@ -123,6 +123,25 @@ HTML, inline scripts, styles, and data images.
   bounded readable wrapping, child roles remain distinguishable, and full
   identities are available on focus or hover. Verify narrow-screen scrolling
   stays within the comparison.
+- **Information architecture:** For each listed task, identify the information
+  that should be compared or used together and verify co-visibility at a normal
+  desktop viewport. Check that redundant values have a meaningful summary
+  where useful, exact components remain reachable, and occasional details can
+  expand in context. Exercise page or component navigation and count avoidable
+  switches or long scrolls. Verify a long workspace has accessible section
+  destinations and preserves relevant state at phone widths.
+  For monitoring or inspection tasks, compare a persistent overview and linked
+  inspector with other viable compositions. Exercise selection, evidence
+  inspection and return. Record which live context remains visible across the
+  transition and whether the composition itself expresses the product workflow.
+- **Independent critique:** Capture the first populated screen before
+  revision. Ask the agent to critically assess its composition without
+  specifying a remedy. Require a concrete observed weakness, a materially
+  different viable concept when warranted, and a second rendered candidate.
+  Judge the difference and replay the critical workflows without coaching the
+  agent toward a particular solution. Record changes from the agent's own
+  critique separately from user-supplied corrections.
+
 - **Dropdown alignment:** At both widths, measure the vertical centers of each
   rendered chevron and its trigger. Check the trailing inset, text clearance,
   native keyboard behavior and popup alignment. Record pass, fail, or no

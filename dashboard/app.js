@@ -18,7 +18,9 @@ const labels = {
 };
 let data = null,
   selectedDay = null,
-  selectedAccessFile = null;
+  selectedAccessFile = null,
+  selectedAccessGroup = null,
+  selectedChange = null;
 function node(tag, text, cls) {
   const el = document.createElement(tag);
   if (text !== null && text !== undefined) el.textContent = text;
@@ -121,14 +123,51 @@ function startDay() {
   }
   return day(Date.now() - (Number(selected) - 1) * 86400000);
 }
-function metric(label, value, note) {
+function metric(label, value, note, detail, fraction) {
   const el = node("div", null, "metric");
-  el.append(
-    node("span", label, "label"),
-    node("strong", value),
-    helpIcon(note),
-  );
+  const amount = node("strong", value);
+  if (fraction !== undefined) {
+    const gauge = node("div", null, "lookup-gauge");
+    gauge.style.setProperty("--coverage", `${(fraction || 0) * 100}%`);
+    gauge.append(amount);
+    el.classList.add("coverage-metric");
+    const caption = node("div", null, "coverage-caption");
+    caption.append(node("span", label, "label"), helpIcon(note));
+    if (detail) caption.append(node("small", detail, "metric-component"));
+    el.append(gauge, caption);
+    $("metrics").append(el);
+    return;
+  }
+  const heading = node("span", label, "label");
+  heading.append(helpIcon(note));
+  el.append(heading, amount);
+  if (detail) el.append(node("small", detail, "metric-component"));
   $("metrics").append(el);
+}
+function dockSummary(kind, parts, caption) {
+  const total = parts.reduce((sum, part) => sum + part.count, 0);
+  $(`dock-${kind}-total`).textContent = number.format(total);
+  $(`dock-${kind}-caption`).textContent = caption;
+  const meter = $(`dock-${kind}-meter`);
+  meter.replaceChildren(...parts.filter((part) => part.count).map((part) => {
+    const segment = node("span", null, part.tone);
+    segment.style.flexGrow = part.count;
+    return segment;
+  }));
+}
+function showView(view) {
+  for (const button of document.querySelectorAll("[data-view]")) {
+    const active = button.dataset.view === view;
+    button.setAttribute("aria-pressed", String(active));
+    $(button.getAttribute("aria-controls")).hidden = !active;
+  }
+}
+function showLens(lens) {
+  for (const button of document.querySelectorAll("[data-lens]")) {
+    const active = button.dataset.lens === lens;
+    button.setAttribute("aria-pressed", String(active));
+    $(button.getAttribute("aria-controls")).hidden = !active;
+  }
 }
 function list(container, rows) {
   clear(container);
@@ -189,6 +228,9 @@ function renderChart(rows, from) {
 }
 function renderIndexes() {
   clear($("indexes"));
+  $("index-budget-summary").textContent = data.indexes.length
+    ? `${pretty(Math.max(...data.indexes.map((index) => Math.max(index.bytes / 25600, index.lines / 200))) * 100, "%")} Peak Index Load`
+    : "No Indexes";
   if (!data.indexes.length) return empty($("indexes"), "No Indexes");
   for (const idx of data.indexes) {
     const row = node("div", null, "index-row"),
@@ -220,62 +262,77 @@ function renderChanges(from) {
   const counts = Object.fromEntries(results.map((r) => [r, 0]));
   const latest = (c) => c.checks.at(-1)?.result || "pending";
   changes.forEach((c) => counts[latest(c)]++);
+  dockSummary("change", results.map((result) => ({count: counts[result], tone: result})),
+    `${number.format(counts.helped)} Helped   ${number.format(counts.recurred)} Recurred`);
   clear($("outcomes"));
   results.forEach((r) => {
-    const button = node(
-      "button",
-      null,
-      `outcome ${r} ${$("outcome").value === r ? "selected" : ""}`,
-    );
+    const button = node("button", null, `outcome ${r} ${$("outcome").value === r ? "selected" : ""}`);
     button.setAttribute("aria-pressed", String($("outcome").value === r));
-    button.append(
-      node("i", null, "dot"),
-      node("span", labels[r]),
-      node("b", counts[r]),
-    );
+    button.append(node("i", null, "dot"), node("span", labels[r]), node("b", number.format(counts[r])));
     button.addEventListener("click", () => {
       $("outcome").value = $("outcome").value === r ? "all" : r;
       renderChanges(from);
+      $("outcomes").querySelectorAll("button")[results.indexOf(r)].focus();
     });
     $("outcomes").append(button);
   });
-  clear($("changes"));
   const matching = changes.filter(
     (c) => $("outcome").value === "all" || latest(c) === $("outcome").value,
   );
-  if (!matching.length)
-    return empty(
-      $("changes"),
-      "No Matching Changes",
+  if (!matching.some((c) => c.id === selectedChange)) {
+    selectedChange = matching[0]?.id ?? null;
+  }
+  const listHost = $("changes");
+  const inspector = $("change-inspector");
+  clear(listHost);
+  clear(inspector);
+  if (!matching.length) {
+    empty(listHost, "No Matching Changes");
+    empty(inspector, "No Change Selected");
+    return;
+  }
+  for (const change of matching) {
+    const status = latest(change);
+    const button = node("button", null, "change-row ds-focus");
+    button.dataset.changeId = change.id;
+    button.setAttribute("aria-pressed", String(change.id === selectedChange));
+    const heading = node("span", change.why, "change-title");
+    button.append(
+      metadata(dateTitle(change.date), node("span", labels[status], `status ${status}`)),
+      heading,
     );
-  matching.forEach((c) => {
-    const item = node("details"),
-      summary = node("summary"),
-      status = node("span", labels[latest(c)], "status " + latest(c));
-    summary.append(
-      node("span", dateTitle(c.date), "date"),
-      node("span", c.why, "title"),
-      status,
+    button.addEventListener("click", () => {
+      selectedChange = change.id;
+      renderChanges(from);
+      inspector.scrollTop = 0;
+      [...listHost.querySelectorAll("button")].find((item) => item.dataset.changeId === change.id)?.focus();
+    });
+    listHost.append(button);
+  }
+  const change = matching.find((item) => item.id === selectedChange);
+  inspector.append(node("h3", "Change Evidence"), node("p", change.why, "evidence-title"));
+  inspector.append(metadata(dateTitle(change.date), titleCase(change.origin.replaceAll("-", " ")),
+    node("span", labels[latest(change)], `status ${latest(change)}`)));
+  const criterion = node("div", null, "evidence-criterion");
+  criterion.append(node("h4", "Criterion"), node("p", change.criterion));
+  inspector.append(criterion);
+  for (const check of change.checks) {
+    const box = node("div", null, "check");
+    box.append(
+      metadata(dateTitle(check.date), node("span", labels[check.result], `status ${check.result}`)),
+      node("p", check.evidence),
     );
-    const detail = node("div", null, "change-detail");
-    detail.append(
-      node("p", `Criterion — ${c.criterion}`),
-      node("p", `Origin — ${c.origin}`),
-    );
-    for (const check of c.checks) {
-      const box = node("div", null, "check");
-      box.append(
-        node("b", `${dateTitle(check.date)} (${labels[check.result]})`),
-        node("p", check.evidence),
-      );
-      if (check.before) box.append(node("p", `Before — ${check.before}`));
-      if (check.after) box.append(node("p", `After — ${check.after}`));
-      detail.append(box);
+    for (const [label, value] of [["Before", check.before], ["After", check.after]]) {
+      if (!value) continue;
+      const comparison = node("div", null, "check-comparison");
+      comparison.append(node("h4", label), node("p", value));
+      box.append(comparison);
     }
-    item.append(summary, detail);
-    $("changes").append(item);
-  });
+    inspector.append(box);
+  }
+  if (!change.checks.length) empty(inspector, "Awaiting Evidence");
 }
+
 function fileKey(event) {
   return `${event.scope}:${event.path}`;
 }
@@ -315,9 +372,14 @@ function timestamp(at) {
   return time;
 }
 function accessScope(from, agent) {
+  const activity = $("access-activity").value;
   return (data.access || []).filter(
     (row) =>
-      row.at && day(row.at) >= from && (agent === "all" || row.agent === agent),
+      row.at &&
+      day(row.at) >= from &&
+      (agent === "all" || row.agent === agent) &&
+      (activity === "all" ||
+        (activity === "maintenance" ? row.maintenance === true : row.maintenance !== true)),
   );
 }
 function groupFiles(rows) {
@@ -403,6 +465,7 @@ function groupMapSessions(groups) {
 function renderAccessMap(files, groups, from, agent) {
   const host = $("access-map");
   const scrollLeft = host.scrollLeft;
+  const scrollTop = host.scrollTop;
   clear(host);
   const sessions = groupMapSessions(groups);
   const recent = sessions.flatMap((session) => session.columns);
@@ -496,12 +559,15 @@ function renderAccessMap(files, groups, from, agent) {
       if (count) {
         const button = node("button", number.format(count), "access-map-cell ds-focus");
         button.type = "button";
+        button.style.setProperty("--heat", String(Math.min(1, count / 5)));
+        button.setAttribute("aria-pressed", String(selectedAccessFile === file.key && selectedAccessGroup === taskGroupKey(group)));
         const title = group.title || group.project || "Untitled Session";
         const amount = `${number.format(count)} access${count === 1 ? "" : "es"}`;
         button.setAttribute("aria-label", `${file.path}, ${title}, ${accessGroupRole(group)}, ${amount}`);
         button.title = `Inspect ${amount}`;
         button.addEventListener("click", () => {
           selectedAccessFile = file.key;
+          selectedAccessGroup = taskGroupKey(group);
           renderAccess(from, agent);
           const detail = [...$("access-tasks").querySelectorAll("details")]
             .find((item) => item.dataset.key === taskGroupKey(group));
@@ -521,6 +587,7 @@ function renderAccessMap(files, groups, from, agent) {
   table.append(head, body);
   host.append(table);
   host.scrollLeft = scrollLeft;
+  host.scrollTop = scrollTop;
 }
 function renderAccess(from, agent) {
   const rows = accessScope(from, agent);
@@ -532,17 +599,24 @@ function renderAccess(from, agent) {
       (type === "all" || file.kind === type) &&
       (!query || file.path.toLowerCase().includes(query)),
   );
-  if (
-    selectedAccessFile &&
-    !files.some((file) => file.key === selectedAccessFile)
-  )
+  if (selectedAccessFile && !files.some((file) => file.key === selectedAccessFile)) {
     selectedAccessFile = null;
+    selectedAccessGroup = null;
+  }
   const scopedEvents = files.flatMap((file) => file.events);
   const nativeTasks = new Set(
     rows.filter((row) => row.event === "task").map((row) => row.task),
   ).size;
   const counts = countMethods(accesses);
-  stats($("access-coverage"), [["Turns", number.format(nativeTasks)], ["Loads", number.format(counts["context-load"])], ["Reads", number.format(counts.read)], ["Shell Reads", number.format(counts["shell-read"])]]);
+  dockSummary("memory", [
+    {count: counts["context-load"], tone: "load"},
+    {count: counts.read, tone: "read"},
+    {count: counts["shell-read"], tone: "shell"},
+  ], `${number.format(counts["context-load"])} Loads   ${number.format(counts.read)} Reads   ${number.format(counts["shell-read"])} Shell`);
+  stats($("access-coverage"), [
+    ["Turns", number.format(nativeTasks)],
+    ["Files", number.format(new Set(accesses.map(fileKey)).size)],
+  ]);
   clear($("access-files"));
   if (!files.length) {
     const row = node("tr");
@@ -569,6 +643,7 @@ function renderAccess(from, agent) {
     row.classList.toggle("selected", selectedAccessFile === file.key);
     button.addEventListener("click", () => {
       selectedAccessFile = selectedAccessFile === file.key ? null : file.key;
+      selectedAccessGroup = null;
       renderAccess(from, agent);
       [...$("access-files").querySelectorAll("button")]
         .find((item) => item.dataset.fileKey === file.key)
@@ -613,9 +688,7 @@ function renderAccess(from, agent) {
     empty($("access-tasks"), "No Matching Tasks");
   for (const group of groups) {
     const item = node("details", null, "access-task");
-    item.dataset.key =
-      group.task ||
-      `${group.context ? "context" : "unattributed"}:${group.session}`;
+    item.dataset.key = taskGroupKey(group);
     item.open = openTasks.has(item.dataset.key);
     const summary = node("summary"),
       heading = node("span", null, "access-task-title");
@@ -701,10 +774,13 @@ function renderSkills(from, agent) {
     if (matches(skill)) entries.set(skill, makeEntry());
   }
   const models = new Map();
-  let native = 0, inferred = 0;
+  let native = 0, inferred = 0, totalNative = 0, totalObserved = 0;
   for (const row of data.skills || []) {
-    if (!row.at || day(row.at) < from || (agent !== "all" && row.agent !== agent) || !matches(row.skill))
+    if (!row.at || day(row.at) < from || (agent !== "all" && row.agent !== agent))
       continue;
+    if (row.method === "native-invocation") totalNative++;
+    else totalObserved++;
+    if (!matches(row.skill)) continue;
     const entry = entries.get(row.skill) || makeEntry();
     entries.set(row.skill, entry);
     if (row.method === "native-invocation") {
@@ -721,6 +797,8 @@ function renderSkills(from, agent) {
     modelCounts.total++;
     models.set(model, modelCounts);
   }
+  dockSummary("skill", [{count: totalNative, tone: "native"}, {count: totalObserved, tone: "observed"}],
+    `${number.format(totalNative)} Native   ${number.format(totalObserved)} Observed`);
   stats($("skill-summary"), [["Total", number.format(native + inferred)], ["Native", number.format(native)], ["Observed", number.format(inferred)]]);
   clear($("skill-rows"));
   const sortCounts = (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]);
@@ -768,14 +846,11 @@ function render() {
     used = ordinary.filter((s) => s.lookups > 0);
   clear($("metrics"));
   metric(
-    "Ordinary Sessions",
-    number.format(ordinary.length),
-    `${number.format(rows.length - ordinary.length)} maintenance sessions excluded`,
-  );
-  metric(
     "Sessions With Lookups",
     ordinary.length ? pretty((used.length / ordinary.length) * 100, "%") : "—",
-    `${number.format(used.length)} of ${number.format(ordinary.length)} sessions`,
+    `${number.format(rows.length - ordinary.length)} maintenance sessions excluded`,
+    `${number.format(used.length)} / ${number.format(ordinary.length)} Sessions`,
+    ordinary.length ? used.length / ordinary.length : null,
   );
   metric(
     "Median Lookup Time",
@@ -783,9 +858,9 @@ function render() {
     "Recorded lookup timing",
   );
   metric(
-    "Median Peak Context (Tokens)",
+    "Median Peak Tokens",
     pretty(median(ordinary.map((s) => s.peak_context_tokens))),
-    "Tokens where reported",
+    "Median peak context tokens per session, where reported",
   );
   $("scope").textContent =
     `${dateTitle(from)} – ${dateTitle(day(Date.now()))}`;
@@ -822,12 +897,21 @@ function render() {
         `${number.format(totals[1])} Sessions`,
       ]),
   );
-  list(
-    $("models"),
-    Object.entries(models)
-      .sort((a, b) => b[1][0] - a[1][0])
-      .map(([key, v]) => [key, `${number.format(v[1])}/${number.format(v[0])}`, "With Lookup / Sessions"]),
-  );
+  const modelHost = $("models");
+  clear(modelHost);
+  if (!Object.keys(models).length) empty(modelHost, "No Matching Sessions");
+  for (const [name, [total, accessed]] of Object.entries(models).sort((a, b) => b[1][0] - a[1][0])) {
+    const row = node("div", null, "model-signal");
+    const label = tooltipAnchor(node("span", name, "model-name"), name);
+    const pct = (accessed / total) * 100;
+    const rail = node("span", null, "model-meter");
+    const fill = node("span");
+    fill.style.width = `${pct}%`;
+    rail.append(fill);
+    row.append(label, node("strong", pretty(pct, "%")), rail,
+      node("small", `${number.format(accessed)} / ${number.format(total)} Sessions`));
+    modelHost.append(row);
+  }
   renderChanges(from);
 }
 async function refresh() {
@@ -859,7 +943,7 @@ $("agent").addEventListener("change", () => {
 $("outcome").addEventListener("change", () => {
   if (data) renderChanges(startDay());
 });
-for (const id of ["access-kind", "access-search"]) {
+for (const id of ["access-activity", "access-kind", "access-search"]) {
   $(id).addEventListener(id === "access-search" ? "input" : "change", () => {
     if (data) renderAccess(startDay(), $("agent").value);
   });
@@ -867,14 +951,37 @@ for (const id of ["access-kind", "access-search"]) {
 $("clear-access-file").addEventListener("click", () => {
   const previous = selectedAccessFile;
   selectedAccessFile = null;
+  selectedAccessGroup = null;
   if (data) renderAccess(startDay(), $("agent").value);
   const button = [...$("access-files").querySelectorAll("button")].find(
     (item) => item.dataset.fileKey === previous,
   );
-  (button || $("access-search")).focus();
+  if (button && !$("files-view").hidden) button.focus();
+  else $("access-search").focus();
 });
 $("skill-search").addEventListener("input", () => {
   if (data) renderSkills(startDay(), $("agent").value);
 });
+const viewDestinations = {memory: "#access-heading", skills: "#skill-heading", improvements: "#evidence-heading"};
+for (const button of document.querySelectorAll("[data-view]")) {
+  button.addEventListener("click", () => {
+    showView(button.dataset.view);
+    history.replaceState(null, "", viewDestinations[button.dataset.view]);
+    if (window.matchMedia("(max-width: 820px)").matches) {
+      $(button.getAttribute("aria-controls")).querySelector("h2").scrollIntoView({block: "start"});
+    }
+  });
+}
+for (const button of document.querySelectorAll("[data-lens]")) {
+  button.addEventListener("click", () => showLens(button.dataset.lens));
+}
+function restoreDestination() {
+  const view = {"#skill-heading": "skills", "#evidence-heading": "improvements",
+    "#access-heading": "memory", "#access-map-heading": "memory"}[location.hash];
+  if (view) showView(view);
+  if (location.hash === "#access-map-heading") showLens("map");
+}
+window.addEventListener("hashchange", restoreDestination);
+restoreDestination();
 $("refresh").addEventListener("click", refresh);
 refresh();

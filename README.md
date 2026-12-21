@@ -4,6 +4,10 @@ A personal coding-agent harness for working-style memories and skills. Automatic
 
 Marble's [design system](design-system/README.md) and improvement workflow were used to develop the Marble dashboard and the [Alpha evaluation workbench](https://github.com/alexrao2000/Alpha). Both projects serve as practical applications of the shared design reasoning.
 
+![Marble memory access workbench with the selected task evidence alongside the matrix](docs/screenshots/memory-access.jpg)
+
+*Memory access and model activity, shown with synthetic demonstration data.*
+
 ## Install or restore
 
 Clone Marble into a directory of your choice. Run these commands from the harness checkout. Choose a personal-state directory outside it.
@@ -82,10 +86,6 @@ python3 scripts/dashboard.py --catch-up
 ```
 
 Open `http://127.0.0.1:8765` to monitor activity by agent, lookup coverage, model comparisons, and index budgets. Select a memory-map cell to inspect the corresponding task, or open skills and improvements from their live summaries. The activity overview and global scope stay visible while switching focus at desktop widths. No hosting or external telemetry service is required.
-
-![Marble memory access workbench with the selected task evidence alongside the matrix](docs/screenshots/memory-access.jpg)
-
-*Memory access and model activity, shown with synthetic demonstration data.*
 
 ![Marble improvement evidence workbench with change history and paired evidence](docs/screenshots/improvement-evidence.jpg)
 

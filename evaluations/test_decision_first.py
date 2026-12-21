@@ -63,3 +63,38 @@ class DecisionFirstEvidenceTests(unittest.TestCase):
              patch("decision_first_review.summarize") as summary:
             finish_study(SimpleNamespace(phase="summarize"), {}, jobs)
         self.assertEqual(summary.call_args.args[-1], {})
+
+    def test_extended_visibility_and_keyboard_override_visual_claims(self):
+        from copy import deepcopy
+        desktop, phone = deepcopy(self.device), deepcopy(self.device)
+        desktop["task_context"] = {"passed": False, "participants": []}
+        desktop["native_keyboard"] = {"measured": True, "passed": False}
+        phone["native_keyboard"] = {"measured": True, "passed": True}
+        report = {"devices": {"desktop": desktop, "phone": phone}}
+        result = compliance(report, self.audit, self.conventions)
+        self.assertEqual(result["rules"]["information_navigation"], "fail")
+        self.assertEqual(result["rules"]["dropdown_alignment"], "fail")
+        phone["native_keyboard"] = {"measured": False}
+        desktop["native_keyboard"] = {"measured": True, "passed": True}
+        self.assertEqual(compliance(report, self.audit, self.conventions)["rules"]["dropdown_alignment"], "unverified")
+
+    def test_session_limit_retry_preserves_availability_attempt(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from decision_first_study import archive_session_limit_attempt
+
+        with TemporaryDirectory() as folder:
+            case = Path(folder)
+            initial = case / "initial"
+            initial.mkdir()
+            (case / "source").mkdir()
+            (initial / "result.json").write_text(json.dumps({"status": "failed", "prototype": False}))
+            log = initial / "native-output.jsonl"
+            log.write_text(json.dumps({"type": "result", "result": "Ordinary implementation failure"}))
+            self.assertFalse(archive_session_limit_attempt(case))
+            log.write_text(json.dumps({"type": "result", "result": "You've hit your session limit"}))
+            self.assertTrue(archive_session_limit_attempt(case))
+            self.assertFalse(initial.exists())
+            archived, = case.glob("initial-unavailable-*")
+            self.assertTrue((archived / "result.json").exists())
+            self.assertTrue((archived / "source").is_dir())

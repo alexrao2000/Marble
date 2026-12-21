@@ -80,13 +80,22 @@ links each consequential observation to a proposed treatment and a way to
 check it. Include the primary task and its adjacent context, what information
 can be combined or disclosed, the large-area depth and lighting relationships,
 and the semantic roles of the text (identity, measurement, action, metadata,
-instruction or source content). Decide how each role should look across the
-whole screen. Remove redundant words or move useful secondary explanations to
-contextual help. Compare competing compositions at this stage, using a quick
-sketch or structural description when sufficient. Implement the chosen
-composition coherently in one pass, then replay and critique the actual
-result. Retain evidence-based decisions and failed hypotheses as concise
-records for the next iteration.
+instruction or source content). For a geometry-sensitive view, specify the
+working region's viewport budget, which frequent controls and evidence must be
+visible together, and how comparable states reserve the same footprint. Describe
+intentional disclosure separately from ordinary state changes. Agree on a
+readable arrangement before assigning colors, and make the size and placement
+of each interactive surface communicate the scope of its effect.
+
+Decide how each text role should look across the whole screen. Remove redundant
+words or move useful secondary explanations to contextual help. Inspect the
+relationships between adjacent values, include domain-appropriate units, and
+question repeated values before adding a summary. Compare competing
+compositions using a quick sketch or structural description when sufficient.
+Implement the chosen composition coherently in one pass, then replay the
+actual states and critique the rendered result against the decision summary.
+Retain evidence-based decisions and failed hypotheses as concise records for
+the next iteration.
 
 When a relevant earlier decision record already exists, check its premises
 against the current product and reuse the applicable decisions. Read only

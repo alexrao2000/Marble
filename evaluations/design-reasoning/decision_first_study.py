@@ -14,14 +14,17 @@ from self_critique import invoke, write_json
 
 BRIEFS = Path(__file__).with_name("decision-first-briefs.json")
 CONDITIONS = ("direct", "reasoning-first")
+REFINED_CONDITIONS = ("reasoning-first", "convention-first")
 AGENTS = ("claude", "codex")
 BASE_PROMPT = """Build an attractive, functional, product-specific primary workspace as a single index.html with embedded CSS and JavaScript. Use only the supplied synthetic records; do not access external sites, personal memory, other repositories, install dependencies or delegate. Work at desktop 1280×900 and phone 390×844. Implement all three listed tasks and the exact browser hooks; they are instrumentation, not a prescribed layout. Use one native select with a trailing measurable chevron (marked data-chevron and in the select wrapper, the native select has data-control). Provide an icon-only accessible reset button [data-action=reset] with aria-label and explicit hover AND keyboard-focus tooltip, resetting only local fixture state. Mark the main working area data-region=workspace and its comparable-record inspection area data-region=inspector. The inspector should keep its size for ordinary comparable record changes. Keep labels concise and in Title Case; preserve actual data and necessary state. Use the concise shared convention registry below. Preserve all task behavior. Write index.html as soon as ready; verify briefly within the time budget. Do not build supporting files, except an optional design-notes.md or the requested decision record. No screenshot output or deployment needed.\n"""
 TREATMENT = """Before editing index.html, write a concise decision-record.json with five entries: primary_work, information, depth, text, verification. Each has the product-specific decision and why, and a concrete expected check. Choose a main working region, co-visible context and deliberate disclosure; decide large-area light and depth hierarchy; differentiate text roles by purpose; decide measurable outcomes. Keep the whole record brief (about 200 words). Then implement in one coherent pass."""
+REFINED = """Before editing index.html, write a concise decision-record.json with the same five entries: primary_work, information, depth, text, verification. Each names a product-specific decision, why, and a concrete check. Keep it about 200 words. In primary_work, budget the desktop viewport for the actual primary task, and reserve workspace and inspector dimensions across short/long, empty/populated and locked/comparable states; specify the phone reflow. In information, identify the controls and evidence needed together for each frequent decision, verify they are co-visible without scrolling at desktop width, eliminate duplicated values and summaries without a genuine decision purpose, and give substantial disclosures a clearly clickable full heading and proportionate trigger. In depth, choose an overall material hierarchy derived from the product. In text, assign identity, units, state, action and metadata roles once; identify redundant phrases to delete, and keep necessary units visible in comparison values. In verification, plan specific representative state transitions, bounds checks within 1px, and a brief rendered whole-screen scan for duplicate copy, typography, and task co-visibility. Implement the decisions in one coherent pass, then check the actual screen and fix concrete discrepancies within the budget."""
 CONTROL = "Implement directly using the same brief, conventions and constraints. You may reason as usual; a pre-implementation record is not required."
 
 
 def condition_prompt(brief, condition, conventions):
-    return BASE_PROMPT + "\n" + (TREATMENT if condition == "reasoning-first" else CONTROL) + "\nCONVENTIONS\n" + json.dumps(conventions, indent=2) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
+    protocols = {"direct": CONTROL, "reasoning-first": TREATMENT, "convention-first": REFINED}
+    return BASE_PROMPT + "\n" + protocols[condition] + "\nCONVENTIONS\n" + json.dumps(conventions, indent=2) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
 
 
 def source_digest(path):
@@ -42,7 +45,7 @@ def run_native(brief, agent, condition, root, timeout, conventions, phase="initi
         return json.loads(result_path.read_text())
     prompt = condition_prompt(brief, condition, conventions)
     if phase != "initial":
-        if condition == "reasoning-first" and (workspace / "decision-record.json").exists():
+        if condition in REFINED_CONDITIONS and (workspace / "decision-record.json").exists():
             record = (workspace / "decision-record.json").read_text()
             prompt = BASE_PROMPT + "Reuse this existing decision record; do not recreate it.\n" + record + "\nCONVENTIONS\n" + json.dumps(conventions, indent=2) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
         prompt = ("Repair the existing prototype in index.html. Keep working UI and constraints. "
@@ -91,8 +94,39 @@ def run_native(brief, agent, condition, root, timeout, conventions, phase="initi
     return result
 
 
-def jobs_for(briefs):
-    jobs = [(brief, agent, condition) for brief in briefs for agent in AGENTS for condition in CONDITIONS]
+def session_limit_evidence(execution):
+    """Recognize a provider availability refusal before an implementation began."""
+    path = execution / "native-output.jsonl"
+    if not path.exists():
+        return False
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            if event.get("type") == "result" and "you've hit your session limit" in str(event.get("result", "")).casefold():
+                return True
+    return False
+
+
+def archive_session_limit_attempt(case):
+    initial = case / "initial"
+    result_path = initial / "result.json"
+    if not result_path.exists():
+        return False
+    result = json.loads(result_path.read_text())
+    if result["status"] != "failed" or result["prototype"] or not session_limit_evidence(initial):
+        return False
+    archive = case / ("initial-unavailable-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ"))
+    initial.rename(archive)
+    if (case / "source").exists():
+        (case / "source").rename(archive / "source")
+    return True
+
+
+def jobs_for(briefs, conditions=CONDITIONS):
+    jobs = [(brief, agent, condition) for brief in briefs for agent in AGENTS for condition in conditions]
     random.Random(12021).shuffle(jobs)
     return jobs
 
@@ -110,15 +144,25 @@ def main():
     parser.add_argument("--review-timeout", type=int, default=180)
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--browser-executable")
+    parser.add_argument("--comparison", choices=("direct", "refined"), default="direct")
+    parser.add_argument("--retry-session-limit", action="store_true",
+                        help="After the provider resets, retry only failed initial attempts with an explicit session-limit response; archive their evidence.")
     args = parser.parse_args()
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
     config_path = args.out / "study.json"
     if not config_path.exists():
-        write_json(config_path, {"created": datetime.now(timezone.utc).isoformat(), "briefs": json.loads(BRIEFS.read_text()), "conventions": load_conventions(), "initial_timeout": args.initial_timeout, "repair_timeout": args.repair_timeout, "review_timeout": args.review_timeout, "initial_workers": args.workers})
+        write_json(config_path, {"created": datetime.now(timezone.utc).isoformat(), "briefs": json.loads(BRIEFS.read_text()), "conventions": load_conventions(), "initial_timeout": args.initial_timeout, "repair_timeout": args.repair_timeout, "review_timeout": args.review_timeout, "initial_workers": args.workers,
+                                 "conditions": REFINED_CONDITIONS if args.comparison == "refined" else CONDITIONS,
+                                 "extended_checks": args.comparison == "refined"})
     config = read_config(args.out)
-    jobs = jobs_for(config["briefs"])
+    jobs = jobs_for(config["briefs"], config.get("conditions", CONDITIONS))
+    args.extended_checks = config.get("extended_checks", False)
     if args.phase in ("initial", "all"):
+        if args.retry_session_limit:
+            for brief, agent, condition in jobs:
+                if archive_session_limit_attempt(args.out / brief["id"] / agent / condition):
+                    print(f"Archived unavailable attempt for {brief['id']}/{agent}/{condition}", flush=True)
         with ThreadPoolExecutor(max_workers=args.workers) as executor:
             futures = [executor.submit(run_native, brief, agent, condition, args.out, config["initial_timeout"], config["conventions"]) for brief, agent, condition in jobs]
             for future in as_completed(futures):

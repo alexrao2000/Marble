@@ -184,7 +184,57 @@ def reset_help(page):
         return {"named": False, "icon_only": False, "hover": False, "focus": False, "reason": str(error)[:200]}
 
 
-def browser_review(source, destination, brief, browser_executable=None):
+# Critical participants come from the scripted task contract. At desktop width,
+# these should fit together without a focus-induced or manual scroll.
+TASK_CONTEXT = {
+    "parcel-staging": ['[data-parcel="P1"]', '[data-parcel="P2"]', '[data-slot="B1"]', '[data-slot="B2"]', '[data-slot="C3"]'],
+    "print-proof": ['[data-proof="P2"]', '#reference-swatch', '#actual-swatch', '#delta', '[data-control="profile"]', '[data-action="approve"]'],
+    "stage-lighting": ['[data-control="cue"]', '[data-channel="key"]', '[data-action="save"]'],
+}
+
+
+def task_context_visibility(page, brief_id):
+    page.evaluate("window.scrollTo(0,0)")
+    participants = page.evaluate("""selectors => selectors.map(selector => {
+        const element = document.querySelector(selector);
+        if (!element) return {selector, visible: false, reason: 'missing'};
+        const rect = element.getBoundingClientRect(), style = getComputedStyle(element);
+        const visible = !!rect.width && !!rect.height && style.visibility !== 'hidden' &&
+            rect.top >= -1 && rect.left >= -1 && rect.bottom <= innerHeight + 1 && rect.right <= innerWidth + 1;
+        return {selector, visible, top: Math.round(rect.top), bottom: Math.round(rect.bottom)};
+    })""", TASK_CONTEXT[brief_id])
+    return {"passed": all(row["visible"] for row in participants), "participants": participants}
+
+
+def native_select_keyboard(page):
+    select = page.locator('select[data-control]:visible:enabled').first
+    if not select.count():
+        return {"measured": False, "reason": "No enabled native select"}
+    options = select.locator('option:not([disabled])').evaluate_all(
+        "nodes => nodes.map(node => ({value: node.value, label: node.label.trim()}))"
+    )
+    if len(options) < 2:
+        return {"measured": False, "reason": "Fewer than two enabled options"}
+    target = options[1]
+    # macOS Chromium opens a browser-owned popup for the arrow keys. Native
+    # typeahead is observable in a headless browser and still uses keyboard input.
+    prefix = next((target["label"][:size] for size in range(1, len(target["label"]) + 1)
+                   if sum(option["label"].casefold().startswith(target["label"][:size].casefold())
+                          for option in options) == 1), None)
+    if not prefix:
+        return {"measured": False, "reason": "No unique option label for native typeahead"}
+    try:
+        select.select_option(value=options[0]["value"], timeout=1500)
+        select.focus(timeout=1500)
+        page.keyboard.type(prefix, delay=20)
+        page.keyboard.press("Enter")
+        observed = select.input_value(timeout=1500)
+        return {"measured": True, "passed": observed == target["value"], "expected": target["value"], "observed": observed}
+    except Exception as error:
+        return {"measured": False, "reason": str(error)[:250]}
+
+
+def browser_review(source, destination, brief, browser_executable=None, extended_checks=False):
     from playwright.sync_api import expect, sync_playwright
     destination.mkdir(parents=True, exist_ok=True)
     result = {"devices": {}, "repair_findings": [], "prototype": source.is_file()}
@@ -219,11 +269,16 @@ def browser_review(source, destination, brief, browser_executable=None):
                 }""")
                 icon = reset_help(page)
                 geometry = comparable_geometry(page, brief["id"])
+                extended = {}
+                if extended_checks:
+                    if name == "desktop":
+                        extended["task_context"] = task_context_visibility(page, brief["id"])
+                    extended["native_keyboard"] = native_select_keyboard(page)
                 page.reload(timeout=10000)
                 tasks, failures = replay_tasks(page, brief["id"], expect)
                 page.evaluate("window.scrollTo(0,0)")
                 page.screenshot(path=str(destination / f"{name}-state.png"), animations="disabled", timeout=10000)
-                results = {**layout, "iconTooltips": [icon], "layout_stability": geometry, "tasks": tasks, "task_failures": failures, "page_errors": errors}
+                results = {**layout, **extended, "iconTooltips": [icon], "layout_stability": geometry, "tasks": tasks, "task_failures": failures, "page_errors": errors}
                 result["devices"][name] = results
             except Exception as error:
                 result["devices"][name] = {"failure": str(error)[:400], "page_errors": errors}
@@ -245,6 +300,13 @@ def browser_review(source, destination, brief, browser_executable=None):
             findings.append(f"{name}: reset must be accessible and icon-only, with both hover and keyboard-focus help.")
         if not device["chevrons"] or any(not c.get("measured") or c["delta"]>1 or c["inset"]<=0 or not c["inside"] for c in device["chevrons"]):
             findings.append(f"{name}: native select is missing or its measured chevron is misaligned.")
+        context = device.get("task_context")
+        if context and not context["passed"]:
+            hidden = ", ".join(row["selector"] for row in context["participants"] if not row["visible"])
+            findings.append(f"{name}: frequent task controls are not co-visible at the first viewport: {hidden}.")
+        keyboard = device.get("native_keyboard")
+        if keyboard and not keyboard.get("passed"):
+            findings.append(f"{name}: native keyboard option selection did not pass: {keyboard}.")
         geometry = device["layout_stability"]
         if not geometry["measured"] or geometry.get("max_shift_px", 0)>1:
             findings.append(f"{name}: comparable-record selection has unverified or unstable region geometry ({geometry.get('max_shift_px','unmeasured')}px).")
@@ -270,6 +332,15 @@ def browser_conventions(report):
     measures = [d["layout_stability"] for d in devices]
     if all(row["measured"] for row in measures):
         check["dimension_stability"] = all(row["max_shift_px"]<=1 for row in measures)
+    context = report.get("devices", {}).get("desktop", {}).get("task_context")
+    if context is not None and not context["passed"]:
+        check["information_navigation"] = False
+    keyboard = [device.get("native_keyboard") for device in devices]
+    if all(item is not None for item in keyboard):
+        if any(item.get("measured") and not item.get("passed") for item in keyboard):
+            check["dropdown_alignment"] = False
+        elif not all(item.get("measured") for item in keyboard):
+            check.pop("dropdown_alignment", None)
     return check
 
 
@@ -308,6 +379,7 @@ def compact_report(report):
             "devices": {name: {"overflow": d.get("overflow"), "tasks": d.get("tasks", []),
                                "task_failures": d.get("task_failures", []), "chevrons": d.get("chevrons"),
                                "reset": d.get("iconTooltips"), "layout_stability": d.get("layout_stability"),
+                               "task_context": d.get("task_context"), "native_keyboard": d.get("native_keyboard"),
                                "errors": d.get("page_errors", [])} for name, d in report.get("devices", {}).items()}}
 
 
@@ -317,7 +389,7 @@ def review_pair(root, brief, designer, phase, reports, conventions, timeout, exe
     output = pair / "result.json"
     if output.exists():
         return json.loads(output.read_text())
-    conditions = ["direct", "reasoning-first"]
+    conditions = list(reports)
     if int(hashlib.sha256(f"{brief['id']}:{designer}".encode()).hexdigest(), 16) % 2:
         conditions.reverse()
     labels = dict(zip(("A", "B"), conditions))
@@ -333,6 +405,8 @@ def review_pair(root, brief, designer, phase, reports, conventions, timeout, exe
               "Focus on visible task-specific composition, typography, large-surface depth, actual compact copy, and measurable behavior. "
               "For a missing screenshot use unverified. Do not infer keyboard, tooltip, or geometry success from a still image. "
               "Keep each evidence field concise and concrete. Return the JSON file promptly without editing any other file.\n"
+              + ("These are offline, single-file fixtures. Evaluate dimension stability across the measured comparable-record transitions when no asynchronous workflow is present. The native keyboard result exercises typeahead on the actual select. Use task-context geometry as evidence, and consider the visibility and relationship of other necessary information independently.\n"
+                 if any(item["report"].get("devices", {}).get("desktop", {}).get("task_context") is not None for item in reports.values()) else "")
               + audit_instructions(conventions) + "\nRULES\n" + json.dumps(conventions) +
               "\nPRODUCT\n" + brief["brief"] + "\nBROWSER EVIDENCE\n" + json.dumps(evidence))
     judge = "codex" if designer == "claude" else "claude"
@@ -361,7 +435,7 @@ def collect_browsers(args, jobs, phase):
         directory = folder / "browser"
         source = folder / "index.html"
         report_path = directory / "browser.json"
-        report = json.loads(report_path.read_text()) if report_path.exists() else browser_review(source, directory, brief, args.browser_executable)
+        report = json.loads(report_path.read_text()) if report_path.exists() else browser_review(source, directory, brief, args.browser_executable, getattr(args, "extended_checks", False))
         return (brief["id"], agent, condition), {"directory": str(directory), "report": report}
     available = [job for job in jobs if (args.out / job[0]["id"] / job[1] / job[2] / phase / "result.json").exists()]
     with ThreadPoolExecutor(max_workers=min(3,args.workers)) as executor:
@@ -373,9 +447,10 @@ def collect_browsers(args, jobs, phase):
 
 
 def visual_reviews(args, config, reports, phase):
+    conditions = config.get("conditions", ("direct", "reasoning-first"))
     jobs = [(brief, agent) for brief in config["briefs"] for agent in ("claude", "codex")
-            if all((brief["id"], agent, condition) in reports for condition in ("direct", "reasoning-first"))
-            and (all if phase == "initial" else any)(reports[(brief["id"], agent, condition)]["report"].get("prototype") for condition in ("direct", "reasoning-first"))]
+            if all((brief["id"], agent, condition) in reports for condition in conditions)
+            and (all if phase == "initial" else any)(reports[(brief["id"], agent, condition)]["report"].get("prototype") for condition in conditions)]
     results = {}
     if args.phase == "summarize":
         for brief, agent in jobs:
@@ -385,7 +460,7 @@ def visual_reviews(args, config, reports, phase):
         return results
     with ThreadPoolExecutor(max_workers=min(args.workers, 6)) as executor:
         futures = {executor.submit(review_pair, args.out, brief, agent, phase,
-                    {condition: reports[(brief["id"],agent,condition)] for condition in ("direct","reasoning-first")},
+                    {condition: reports[(brief["id"],agent,condition)] for condition in conditions},
                     config["conventions"], args.review_timeout, args.browser_executable): (brief["id"],agent) for brief,agent in jobs}
         for future in as_completed(futures):
             key = futures[future]
@@ -439,6 +514,7 @@ def task_checks(report):
 def summarize(args, config, jobs, initial, final, initial_reviews, final_reviews):
     from statistics import median
 
+    conditions = config.get("conditions", ("direct", "reasoning-first"))
     cases = []
     for brief, agent, condition in jobs:
         key = (brief["id"], agent, condition)
@@ -485,7 +561,7 @@ def summarize(args, config, jobs, initial, final, initial_reviews, final_reviews
 
     aggregates = {}
     for agent in ("all", "claude", "codex"):
-        for condition in ("direct", "reasoning-first"):
+        for condition in conditions:
             rows = [row for row in cases if row["condition"] == condition
                     and (agent == "all" or row["agent"] == agent)]
             if not rows:
@@ -529,25 +605,30 @@ def summarize(args, config, jobs, initial, final, initial_reviews, final_reviews
                             if row["brief"] == brief["id"] and row["agent"] == agent}
             if len(by_condition) != 2:
                 continue
-            direct, reasoning = by_condition["direct"], by_condition["reasoning-first"]
+            direct, reasoning = (by_condition[condition] for condition in conditions)
             both_reviewed = direct["independent_final_audit"] and reasoning["independent_final_audit"]
             both_passed = direct["final_browser_passed"] and reasoning["final_browser_passed"]
             pairs.append({
                 "brief": brief["id"], "agent": agent,
+                "baseline_condition": conditions[0], "candidate_condition": conditions[1],
                 "both_completed": completed(direct) and completed(reasoning),
                 "both_reviewed": both_reviewed,
                 "both_browser_passed": both_passed,
-                "native_seconds_delta_reasoning_minus_direct": round(reasoning["native_seconds"] - direct["native_seconds"], 1),
+                "native_seconds_delta_candidate_minus_baseline": round(reasoning["native_seconds"] - direct["native_seconds"], 1),
                 "native_seconds_to_browser_pass_delta": (
                     round(reasoning["native_seconds_to_browser_pass"] - direct["native_seconds_to_browser_pass"], 1)
                     if both_passed else None
                 ),
-                "attempt_delta_reasoning_minus_direct": reasoning["attempts"] - direct["attempts"],
-                "compliance_pass_delta_reasoning_minus_direct": (
+                "attempt_delta_candidate_minus_baseline": reasoning["attempts"] - direct["attempts"],
+                "compliance_pass_delta_candidate_minus_baseline": (
                     reasoning["final_compliance"]["counts"]["pass"] - direct["final_compliance"]["counts"]["pass"]
                     if both_reviewed else None
                 ),
             })
+    if list(conditions) == ["direct", "reasoning-first"]:
+        for pair in pairs:
+            for metric in ("native_seconds_delta", "attempt_delta", "compliance_pass_delta"):
+                pair[metric + "_reasoning_minus_direct"] = pair[metric + "_candidate_minus_baseline"]
     summary = {"cases": cases, "aggregates": aggregates, "matched_pairs": pairs}
     write_json(args.out / "summary.json", summary)
     print(json.dumps(aggregates, indent=2), flush=True)
@@ -556,12 +637,13 @@ def summarize(args, config, jobs, initial, final, initial_reviews, final_reviews
 
 def finish_study(args, config, jobs):
     from decision_first_study import run_native
+    conditions = config.get("conditions", ("direct", "reasoning-first"))
     initial = collect_browsers(args,jobs,"initial")
     # When a pair lacks a prototype, its deterministic problems are already
     # known. Start those repairs while the independent reviewer sees the
     # complete pairs, using at most the configured number of native workers.
     incomplete = {(brief["id"], agent) for brief, agent, _ in jobs
-                  if not all(initial.get((brief["id"],agent,condition),{}).get("report",{}).get("prototype") for condition in ("direct","reasoning-first"))}
+                  if not all(initial.get((brief["id"],agent,condition),{}).get("report",{}).get("prototype") for condition in conditions)}
     early = {}
     if args.phase in ("repair","all"):
         early = {key:value for key,value in repairs_needed(initial,{},jobs).items() if (key[0],key[1]) in incomplete}

@@ -389,3 +389,50 @@ preview treated the projected lighting as a central interaction, and both
 reviewed Codex pairs satisfied the browser gate. The small sample, initial
 service timeouts and missing independent audit limit causal conclusions and
 argue for another balanced run before promoting the protocol automatically.
+
+## Convention-first follow-up
+
+The first matched study showed a gap between recorded decisions and rendered
+compliance. The parcel design explicitly promised an invariant inspector,
+but the rendered inspector changed height by 15 CSS pixels. Its text plan
+identified metadata roles, while the rendered parcel identity was repeated.
+The proof desk planned differentiated text, yet repeated selected identities
+and left queue identifiers visibly crowded. The lighting design disclosed
+the cue sequence and repeated the fader values, leaving useful comparison
+context unavailable at a glance. A short decision record can reduce design
+exploration while still making or implementing a weak decision.
+
+The follow-up compares the original decision-first prompt against a
+convention-first prompt, preserving the five-entry record, product briefs,
+convention registry, models and implementation budgets within each matched
+pair. The refinement asks for an explicit viewport budget and stable state
+geometry, frequent task partners that fit together, a meaningful disclosure
+surface, an identifiable purpose for each repeated value and summary, and
+concrete text-role and unit checks. Ask the implementation to inspect the
+actual result against those decisions. The synthetic products are reused as a
+development regression suite; they cannot independently establish transfer to
+unseen products.
+
+```sh
+python evaluations/design-reasoning/decision_first_study.py \
+  --out .private/design-evaluations/convention-first-example \
+  --comparison refined --initial-timeout 360 --repair-timeout 240 \
+  --review-timeout 240 --workers 4
+```
+
+The follow-up gives both conditions extra browser measurements for the actual
+frequent controls and evidence at the first desktop viewport, and native
+keyboard typeahead at both widths. Functional replay, comparable-record
+geometry and the complete opposite-model convention audit remain distinct
+measurements. A co-visibility failure can invalidate an otherwise favorable
+navigation judgment. An unavailable measurement stays unverified. These
+additional assertions are applied uniformly to both follow-up conditions.
+
+If the native provider rejects a request before design work because its
+session allowance is exhausted, retain that availability outcome. After
+the allowance resets, `--phase initial --retry-session-limit` archives only
+initial failures with an explicit session-limit response and no prototype,
+then retries the affected cases with their frozen protocol. The archived
+attempts remain available for service reliability reporting and are excluded
+from generation timing in the restarted comparison. Ordinary implementation
+failures remain part of the evaluation.

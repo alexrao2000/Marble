@@ -138,7 +138,13 @@ typography, and component styles.
 - Use page navigation or page-level tabs for independently useful workflows.
   Use component-level tabs for alternative views of one subject when simultaneous
   comparison is unnecessary. Keep comparison partners and frequently used controls
-  visible together, and use a local disclosure for occasional detail.
+  visible together, and use a local disclosure for occasional detail. Match a
+  disclosure's perceived scope to the content it reveals. For a substantial
+  settings area, use a clearly interactive heading across that area with a
+  visible trailing indicator, a concise closed-state summary where useful,
+  and keyboard access. Keep persistent actions and their related values
+  aligned as a recognizable group. Verify that adding the disclosure does
+  not push complementary information out of its intended working viewport.
 - When a page needs several sections, provide persistent, labeled section
   navigation with direct, reachable destinations. Keep the current scope visible.
   Group related content before adding more sections, and preserve the user's
@@ -231,8 +237,8 @@ for dropdown geometry and dimension stability where applicable.
   when reduced motion is requested.
 - Reserve space for asynchronous content, including labels, visual results,
   legends, state indicators, and repeated result slots within an existing
-  component. Loading, empty and populated states should share a stable footprint
-  at a given viewport. Measure the component's bounds and neighboring controls
+  component. Loading, empty and populated states, and comparable record
+  selections should share a stable footprint at a given viewport. Measure the component's bounds and neighboring controls
   before data arrives, once source data appears, while an operation runs, and
   when results appear. An explicit expansion, new dataset with a different
   structure, or viewport change can intentionally alter dimensions.

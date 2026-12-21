@@ -10,6 +10,7 @@ import subprocess
 import tarfile
 import tempfile
 import time
+import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 BRIEFS = Path(__file__).with_name("briefs.json")
@@ -44,17 +45,18 @@ def archive_design_system(revision, workspace):
         source.extractall(workspace, filter="data")
 
 
-def command(agent, workspace):
+def command(agent, workspace, skills=False, session_id=None):
     if agent == "claude":
         return [
-            "claude", "--safe-mode", "--print", "--no-session-persistence",
+            "claude", *([] if skills else ["--safe-mode", "--no-session-persistence"]), "--print",
             "--setting-sources", "project", "--strict-mcp-config",
-            "--permission-mode", "acceptEdits", "--tools", "Read,Write,Edit,Bash,Glob,Grep",
-            "--allowedTools", "Read,Write,Edit,Glob,Grep,Bash(python3:*),Bash(python3.15:*)",
+            *(["--session-id", session_id, "--settings", '{"autoMemoryEnabled":false,"disableAllHooks":true}'] if skills else []),
+            "--permission-mode", "acceptEdits", "--tools", "Read,Write,Edit,Bash,Glob,Grep" + (",Skill" if skills else ""),
+            "--allowedTools", "Read,Write,Edit,Glob,Grep,Bash(python3:*),Bash(python3.15:*)" + (",Skill" if skills else ""),
             "--effort", "medium", "--model", MODELS[agent], "--output-format", "stream-json", "--verbose",
         ]
     return [
-        "codex", "-a", "never", "exec", "--ignore-user-config", "--ephemeral",
+        "codex", "-a", "never", "exec", "--ignore-user-config", *([] if skills else ["--ephemeral"]),
         "--skip-git-repo-check", "--sandbox", "workspace-write",
         "--disable", "hooks", "--disable", "plugins", "--disable", "multi_agent",
         "-m", MODELS[agent], "-c", 'model_reasoning_effort="medium"',
@@ -63,34 +65,63 @@ def command(agent, workspace):
     ]
 
 
-def run_one(brief, agent, condition, output, timeout):
+def run_one(brief, agent, condition, output, timeout, snapshot=None):
     run = output / brief["id"] / agent / condition
     run.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="marble-design-study-") as temp:
         workspace = Path(temp)
-        archive_design_system(REVISIONS[condition], workspace)
+        skills = condition == "skills"
+        if skills:
+            shutil.copytree(snapshot / "design-system", workspace / "design-system")
+            skill_root = workspace / (".claude" if agent == "claude" else ".agents") / "skills"
+            shutil.copytree(snapshot / "skills", skill_root)
+        else:
+            archive_design_system(REVISIONS[condition], workspace)
         (workspace / "AGENTS.md").write_text(INSTRUCTIONS)
         (workspace / "brief.json.input").write_text(json.dumps(brief, indent=2))
         prompt = INSTRUCTIONS + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
         (run / "prompt.txt").write_text(prompt)
+        session_id = str(uuid.uuid4()) if agent == "claude" and skills else None
         started = time.monotonic()
         status, exit_code = "completed", None
         try:
             with (run / "native-output.jsonl").open("wb") as stdout, (run / "stderr.log").open("wb") as stderr:
-                invocation = subprocess.run(command(agent, workspace), cwd=workspace, input=prompt.encode(),
+                invocation = subprocess.run(command(agent, workspace, skills, session_id), cwd=workspace, input=prompt.encode(),
                     stdout=stdout, stderr=stderr, timeout=timeout, check=False)
                 exit_code = invocation.returncode
                 if exit_code:
                     status = "failed"
         except subprocess.TimeoutExpired:
             status = "timeout"
+        if skills:
+            # Retain native evidence locally even when a terminated CLI never
+            # flushed its stream. No prompts or tool outputs enter shared metrics.
+            if agent == "claude":
+                config = Path.home() / ".claude" / "projects"
+                transcripts = list(config.glob(f"*/{session_id}.jsonl"))
+            else:
+                session = None
+                with (run / "native-output.jsonl").open() as stream:
+                    for line in stream:
+                        try:
+                            event = json.loads(line)
+                            if event.get("type") == "thread.started":
+                                session = event.get("thread_id")
+                                break
+                        except ValueError:
+                            continue
+                config = Path.home() / ".codex" / "sessions"
+                transcripts = list(config.glob(f"*/*/*/*{session}.jsonl")) if session else []
+            if transcripts:
+                shutil.copy2(transcripts[0], run / "native-transcript.jsonl")
         for artifact in workspace.iterdir():
             if artifact.is_file() and artifact.name not in {"AGENTS.md", "brief.json.input"}:
                 if artifact.suffix in {".html", ".md", ".json", ".css", ".js"}:
                     shutil.copy2(artifact, run / artifact.name)
         result = {"brief": brief["id"], "agent": agent, "condition": condition,
                   "requested_model": MODELS[agent], "effort": "medium",
-                  "revision": REVISIONS[condition], "status": status, "exit_code": exit_code,
+                  "revision": "frozen working snapshot" if skills else REVISIONS[condition], "status": status, "exit_code": exit_code,
+                  "skills_enabled": skills,
                   "seconds": round(time.monotonic() - started, 1),
                   "prototype": (run / "index.html").exists(),
                   "notes": (run / "design-notes.md").exists(),
@@ -105,6 +136,7 @@ def main():
     parser.add_argument("--brief", action="append", help="Restrict to a brief ID; repeat for multiple")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--timeout", type=int, default=600)
+    parser.add_argument("--skills", action="store_true", help="Run the four matched briefs with native project skills and current frozen guidance")
     args = parser.parse_args()
     if args.workers < 1 or args.timeout < 1:
         parser.error("Workers and timeout must be positive.")
@@ -115,12 +147,20 @@ def main():
             parser.error("Unknown brief ID.")
     output = args.out.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    jobs = [(brief, agent, condition) for brief in briefs for agent in MODELS for condition in REVISIONS]
+    snapshot = None
+    conditions = ["skills"] if args.skills else REVISIONS
+    if args.skills:
+        snapshot = output / "snapshot"
+        if not snapshot.exists():
+            shutil.copytree(ROOT / "design-system", snapshot / "design-system")
+            for name in ("compact-metadata", "aligned-dropdowns"):
+                shutil.copytree(ROOT / "skills" / name, snapshot / "skills" / name)
+    jobs = [(brief, agent, condition) for brief in briefs for agent in MODELS for condition in conditions]
     random.Random(717).shuffle(jobs)
     jobs = [job for job in jobs if not (output / job[0]["id"] / job[1] / job[2] / "result.json").exists()]
     print(f"Running {len(jobs)} isolated native sessions.", flush=True)
     with ThreadPoolExecutor(max_workers=args.workers) as executor:
-        futures = [executor.submit(run_one, *job, output, args.timeout) for job in jobs]
+        futures = [executor.submit(run_one, *job, output, args.timeout, snapshot) for job in jobs]
         for future in as_completed(futures):
             result = future.result()
             print(json.dumps(result), flush=True)

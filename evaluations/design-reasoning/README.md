@@ -22,6 +22,35 @@ The isolated comparison disables installed custom skills and hooks, so it
 evaluates design-system guidance and cannot establish native skill invocation
 rates. Test skill effectiveness separately with the installed harness and
 normal agent configuration, recording skill access and model attribution.
+
+## Native skill comparison
+
+Run the same four briefs with the current frozen guide and the two native
+project skills enabled. Keep the previous study as the historical comparison.
+
+```sh
+python3 evaluations/design-reasoning/run.py --skills --out .private/design-evaluations/skills-study --workers 8 --timeout 420
+python3 evaluations/design-reasoning/skill_study.py --previous .private/design-evaluations/full-study --study .private/design-evaluations/skills-study --out /tmp/design-skills-review
+python3 -m http.server 8776 --bind 127.0.0.1 --directory /tmp/design-skills-review
+```
+
+The runner freezes the guide and two skills into the study directory and
+installs project-local copies using the native Claude and Codex mechanisms.
+Native sessions provide successful skill calls and explicit file-read evidence.
+Personal memory and external hooks are excluded from this synthetic study.
+Keep the native transcript files local. The historical comparison differs in
+guide revision and skill availability, so it measures the combined changes.
+For a causal comparison of skill availability alone, use the same frozen guide
+in both conditions.
+
+Review the blinded gallery using the rubric below. Record each sample in
+`skill-review.json` keyed by sample ID, with `title_case`, `compact_metadata`,
+`formatting`, `separators`, `depth`, `dropdowns`, and `content_hierarchy` rated `pass`, `partial`,
+`fail`, `na`, or `unverified`. Record actual workflow checks as Boolean
+`tasks`, browser-measured `mobile_overflow_px`, `dropdown_count`,
+`dropdown_aligned`, initial visible `desktop_dots`, and concise `notes`.
+Then repeat the gallery command with `--summarize` for a labeled comparison and
+local machine-readable results by agent, model, and condition.
 Run outputs remain local. The samples are small, authored development cases;
 provider defaults and native agent behavior may differ. Assess interactions
 against the task list, and compare actual screenshots across products and
@@ -59,6 +88,22 @@ HTML, inline scripts, styles, and data images.
   familiar actions. Exercise the icon label or action using pointer and keyboard
   focus. Check that the tooltip and accessible name describe the same meaning.
   Record how many applicable labels pass; unrelated text labels are out of scope.
+- **Label casing and copy:** Review the visible authored short labels for Title
+  Case. Keep source content and proper names in their supplied form. An awkward
+  title-cased phrase indicates unnecessary persistent copy. Count this against
+  the compact-metadata check even when capitalization is correct.
+- **Data formatting:** Check comparable dates, times, durations, units and
+  percentages for consistent domain-appropriate formats, precision and units.
+- **Separators:** Count visible middle dots and identify repeated row patterns
+  or chains. An occasional separator can be appropriate. Repeated separators
+  indicate that spacing, columns, or icons could better express the grouping.
+- **Depth:** Inspect the rendered product surfaces. Credit intentional raised,
+  inset, or spatial layers when they reinforce the information hierarchy and
+  the actual workflow. A selection outline or decorative gradient alone is
+  insufficient evidence of depth.
+- **Content hierarchy:** Review how related names, dates, values, and prose are
+  distinguished by typography, color, and grouping. Check the consistency of
+  equivalent fields across records and whether the treatment fits the theme.
 - **Dropdown alignment:** At both widths, measure the vertical centers of each
   rendered chevron and its trigger. Check the trailing inset, text clearance,
   native keyboard behavior and popup alignment. Record pass, fail, or no

@@ -1,10 +1,14 @@
 ---
 name: compact-metadata
-description: Design and review compact interface metadata and familiar icon actions. Use for dates, timestamps, currency, repeated values, and familiar refresh, copy, clear or reset controls where an icon or symbol can carry the label.
+description: Design and review concise UI copy, title-case labels, data formatting, compact metadata, and familiar icon actions. Use whenever building or reviewing a user interface, especially dashboards, tables, filters, and controls.
 ---
 
 Apply Marble's [compact metadata and icon action pattern](../../design-system/web/components.md#compact-metadata-and-icon-actions). Use the public harness path in the Marble loader if following the relative link from an installed skill.
 
-Inspect repeated metadata and familiar controls in the actual view. When the meaning is recognizable, replace a redundant visible label with an icon or symbol, a visible value, and a concise hover/focus tooltip. Give the icon or action its own accessible name. Keep labels, units, scope and text on actions whose meaning would otherwise be ambiguous.
+Review every authored visible label in Title Case. If a label sounds awkward in Title Case, first try removing it. If its explanation is useful, use a recognizable icon with an accessible name and a hover/focus tooltip. Keep the shortest necessary visible labels for unfamiliar actions, fields, and safety-critical states. Preserve authored content, proper names, data values, and actionable errors in their natural formats.
 
-Reuse the icon, tooltip and focus primitives in `design-system/web/controls.css` or implement equivalent components in the project's UI framework. Check the tooltip on pointer hover and keyboard focus, its accessible name, and the alignment and readability of the value at normal and phone widths. Count applicable labels and pass/fail results in the UI verification evidence.
+Keep values compact and consistently formatted for the product's locale and domain: dates and times, currencies, percentages, quantities, and durations. Keep necessary units and precision visible. Use spacing, alignment, or separate columns to group distinct metadata; avoid chains of middle-dot separators. Keep explanatory sentences in contextual help or tooltips when the meaning is clear without them.
+
+For content that needs visible natural-language text, derive its treatment from its role and its relationship to nearby content. Give equivalent names, excerpts, dates, and other repeated fields a consistent typeface, size, weight, color, and placement within the product theme. Differentiate related roles through typography, tonal contrast, spacing, alignment, or a shared container. For example, a primary name can use the theme's medium-weight text while its date uses a compact locale-formatted secondary style with tabular numerals. Choose the treatment for the whole collection and preserve semantic state colors. Review actual adjacent values rather than styling each string independently.
+
+Reuse the icon, tooltip and focus primitives in `design-system/web/controls.css` or implement equivalent components in the project's UI framework. Check the actual rendered labels, formatted values, separators, tooltip on pointer hover and keyboard focus, accessible name, and readability at desktop and phone widths. Record applicable labels and pass/fail evidence.

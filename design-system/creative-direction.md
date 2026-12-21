@@ -83,7 +83,14 @@ another recent project, decide which aesthetic dimensions can change and draw
 again. Confirm the concept supports its intended workflow using representative
 data, keyboard access, and readable states. Use the [foundations](README.md#foundations)
 and [controls](README.md#controls) for the shared interaction requirements.
-Review compact metadata and familiar actions with the `compact-metadata` skill.
+Review visible labels, compact metadata, formatted values, and familiar actions
+with the `compact-metadata` skill. Check for awkward phrases, separator chains,
+and missed icon/tooltip opportunities. Check whether meaningful elevation,
+layered surfaces, or spatial depth reinforce the chosen interaction and visual
+hierarchy.
+Review the type, color, and grouping of adjacent content roles. Repeated names,
+dates, and values should share a coherent treatment across a collection and
+have enough contrast from one another to make their relationships clear.
 For every dropdown, use `aligned-dropdowns` and check the chevron and trigger
 bounds at both widths. Record any applicable check that fails alongside the
 design evaluation instead of substituting a screenshot impression.

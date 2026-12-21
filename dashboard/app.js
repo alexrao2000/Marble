@@ -31,6 +31,56 @@ function clear(el) {
 function empty(el, message) {
   el.append(node("p", message, "empty"));
 }
+
+function titleCase(value) {
+  return value ? value[0].toUpperCase() + value.slice(1) : "";
+}
+function metadata(...values) {
+  const line = node("span", null, "sub metadata-line");
+  for (const value of values.filter(Boolean)) {
+    line.append(typeof value === "string" ? node("span", value) : value);
+  }
+  return line;
+}
+function helpIcon(text, glyph = "info") {
+  const icon = node("span", null, "ds-icon-label help-icon");
+  icon.setAttribute("role", "img");
+  icon.setAttribute("aria-label", text);
+  icon.tabIndex = 0;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "ds-icon");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = glyph === "clock" ? '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor"/><path d="M8 4v4l3 2" fill="none" stroke="currentColor" stroke-linecap="round"/>' : '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.8" r=".8" fill="currentColor"/>';
+  const tooltip = node("span", text, "ds-tooltip");
+  tooltip.setAttribute("aria-hidden", "true");
+  icon.append(svg, tooltip);
+  function positionTooltip() {
+    const anchor = icon.getBoundingClientRect();
+    const bounds = tooltip.getBoundingClientRect();
+    const left = Math.max(8, Math.min(anchor.left + (anchor.width - bounds.width) / 2,
+      document.documentElement.clientWidth - bounds.width - 8));
+    const top = anchor.bottom + bounds.height + 8 <= window.innerHeight
+      ? anchor.bottom + 4 : Math.max(8, anchor.top - bounds.height - 4);
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+  }
+  icon.addEventListener("mouseenter", positionTooltip);
+  icon.addEventListener("focus", positionTooltip);
+  return icon;
+}
+function stats(container, values) {
+  container.classList.add("inline-stats");
+  container.replaceChildren(...values.map(([label, value]) => {
+    const item = node("span", null, "inline-stat");
+    item.append(node("strong", value), node("span", label));
+    return item;
+  }));
+}
+for (const anchor of document.querySelectorAll("[data-help]")) {
+  anchor.replaceWith(helpIcon(anchor.dataset.help));
+}
+
 function median(values) {
   const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
   const i = Math.floor(sorted.length / 2);
@@ -65,13 +115,13 @@ function metric(label, value, note) {
   el.append(
     node("span", label, "label"),
     node("strong", value),
-    node("small", note),
+    helpIcon(note),
   );
   $("metrics").append(el);
 }
 function list(container, rows) {
   clear(container);
-  if (!rows.length) return empty(container, "No matching records.");
+  if (!rows.length) return empty(container, "No Matching Records");
   rows.forEach(([title, value, sub]) => {
     const item = node("div", null, "list-row"),
       name = node("span", title);
@@ -94,7 +144,7 @@ function renderChart(rows, from) {
     const entry = map.get(day(s.started));
     if (entry) entry[s.lookups > 0 ? 0 : 1]++;
   });
-  if (!map.size) return empty($("chart"), "No dates in scope.");
+  if (!map.size) return empty($("chart"), "No Dates");
   const max = Math.max(1, ...Array.from(map.values(), (v) => v[0] + v[1]));
   const update = (date, counts) => {
     selectedDay = date;
@@ -103,7 +153,7 @@ function renderChart(rows, from) {
       b.setAttribute("aria-pressed", String(b.dataset.day === date));
     });
     $("day-detail").textContent =
-      `${dateTitle(date)} · ${counts[0] + counts[1]} ordinary sessions · ${counts[0]} with a recorded lookup`;
+      `${dateTitle(date)} (${number.format(counts[0])}/${number.format(counts[0]+counts[1])} With Lookup)`;
   };
   for (const [date, counts] of map) {
     const btn = node("button", null, "bar ds-focus");
@@ -124,11 +174,11 @@ function renderChart(rows, from) {
     update(selectedDay, map.get(selectedDay));
   else
     $("day-detail").textContent =
-      `${dateTitle(from)} – ${dateTitle(end)} · Scale: 0–${max} sessions/day · Select a day.`;
+      `${dateTitle(from)} – ${dateTitle(end)} (0–${number.format(max)} Sessions/Day)`;
 }
 function renderIndexes() {
   clear($("indexes"));
-  if (!data.indexes.length) return empty($("indexes"), "No indexes found.");
+  if (!data.indexes.length) return empty($("indexes"), "No Indexes");
   for (const idx of data.indexes) {
     const row = node("div", null, "index-row"),
       top = node("div", null, "rowtop"),
@@ -137,7 +187,7 @@ function renderIndexes() {
       fill = node("span");
     top.append(
       node("span", idx.path),
-      node("strong", `${pretty(idx.bytes / 1024, " KB")} / ${idx.lines} lines`),
+      node("strong", `${pretty(idx.bytes / 1024, " KB")} (${number.format(idx.lines)} Lines)`),
     );
     fill.style.width = `${Math.min(100, ratio * 100)}%`;
     meter.append(fill);
@@ -185,14 +235,14 @@ function renderChanges(from) {
   if (!matching.length)
     return empty(
       $("changes"),
-      "No evaluation changes match this period and outcome.",
+      "No Matching Changes",
     );
   matching.forEach((c) => {
     const item = node("details"),
       summary = node("summary"),
       status = node("span", labels[latest(c)], "status " + latest(c));
     summary.append(
-      node("span", c.date, "date"),
+      node("span", dateTitle(c.date), "date"),
       node("span", c.why, "title"),
       status,
     );
@@ -204,7 +254,7 @@ function renderChanges(from) {
     for (const check of c.checks) {
       const box = node("div", null, "check");
       box.append(
-        node("b", `${check.date} · ${labels[check.result]}`),
+        node("b", `${dateTitle(check.date)} (${labels[check.result]})`),
         node("p", check.evidence),
       );
       if (check.before) box.append(node("p", `Before — ${check.before}`));
@@ -227,14 +277,14 @@ function countMethods(rows) {
 }
 function accessText(rows) {
   const counts = countMethods(rows);
-  return `${counts["context-load"]} loads · ${counts.read} reads · ${counts["shell-read"]} shell`;
+  return `${number.format(counts["context-load"])} Loads, ${number.format(counts.read)} Reads, ${number.format(counts["shell-read"])} Shell Reads`;
 }
 function taskTitle(task) {
   if (task.context) return "Session Context";
   if (task.unattributed) return "Unattributed Session Access";
   return (
     task.title ||
-    `${task.project || "Untitled project"} · Turn ${task.number || "?"}`
+    `${task.project || "Untitled Project"} (Turn ${task.number || "?"})`
   );
 }
 function eventTime(at) {
@@ -247,6 +297,11 @@ function eventTime(at) {
       timeZone: "UTC",
     }) + " UTC"
   );
+}
+function timestamp(at) {
+  const time = node("time", eventTime(at), "timestamp");
+  time.dateTime = at;
+  return time;
 }
 function accessScope(from, agent) {
   return (data.access || []).filter(
@@ -332,15 +387,14 @@ function renderAccess(from, agent) {
   const nativeTasks = new Set(
     rows.filter((row) => row.event === "task").map((row) => row.task),
   ).size;
-  $("access-coverage").textContent = rows.length
-    ? `${nativeTasks} tracked turns · ${accessText(accesses)} · Native hooks`
-    : "No native access events recorded for this period and agent.";
+  const counts = countMethods(accesses);
+  stats($("access-coverage"), [["Turns", number.format(nativeTasks)], ["Loads", number.format(counts["context-load"])], ["Reads", number.format(counts.read)], ["Shell Reads", number.format(counts["shell-read"])]]);
   clear($("access-files"));
   if (!files.length) {
     const row = node("tr");
     const message = node(
       "td",
-      "No matching file accesses. New native events appear here as agents work.",
+      "No Matching Files",
       "empty",
     );
     message.colSpan = 5;
@@ -368,11 +422,7 @@ function renderAccess(from, agent) {
     });
     name.append(
       button,
-      node(
-        "small",
-        `${file.scope} · ${file.kind}${file.scope === "project" && file.events[0].project ? " · " + file.events[0].project : ""}`,
-        "sub",
-      ),
+      metadata(titleCase(file.scope), titleCase(file.kind), file.scope === "project" ? file.events[0].project : null),
     );
     const counts = countMethods(file.events);
     const taskCount = new Set(
@@ -390,7 +440,7 @@ function renderAccess(from, agent) {
   const selected = files.find((file) => file.key === selectedAccessFile);
   $("clear-access-file").hidden = !selected;
   $("task-file-filter").textContent = selected
-    ? `Accessed ${selected.path} · ${selected.scope}`
+    ? selected.path
     : "";
   const groups = filterTaskGroups(rows, scopedEvents).filter((group) => {
     if (selected)
@@ -404,7 +454,7 @@ function renderAccess(from, agent) {
   );
   clear($("access-tasks"));
   if (!groups.length)
-    empty($("access-tasks"), "No matching tasks or session context.");
+    empty($("access-tasks"), "No Matching Tasks");
   for (const group of groups) {
     const item = node("details", null, "access-task");
     item.dataset.key =
@@ -416,27 +466,15 @@ function renderAccess(from, agent) {
     const main = taskTitle(group);
     heading.append(
       node("strong", main),
-      node(
-        "span",
-        `${labels[group.agent] || group.agent} · ${eventTime(group.at)}${group.maintenance ? " · Maintenance" : ""}`,
-        "sub",
-      ),
+      metadata(labels[group.agent] || group.agent, timestamp(group.at), group.maintenance ? "Maintenance" : null),
     );
     if (group.title && group.number)
       heading.append(
-        node(
-          "span",
-          `${group.project || "Project"} · Turn ${group.number}`,
-          "sub",
-        ),
+        metadata(group.project || "Project", `Turn ${number.format(group.number)}`),
       );
     if (group.context || group.unattributed) {
       heading.append(
-        node(
-          "span",
-          [group.title, group.project].filter(Boolean).join(" · "),
-          "sub",
-        ),
+        metadata(group.title, group.project),
       );
     }
     const matching = selected
@@ -452,7 +490,7 @@ function renderAccess(from, agent) {
     );
     const detail = node("div", null, "access-task-detail");
     if (!matching.length)
-      empty(detail, "No explicit file access observed for this turn.");
+      empty(detail, "No Recorded File Access");
     for (const file of groupFiles(matching)) {
       const row = node("div", null, "access-detail-row");
       const versions = [
@@ -481,13 +519,13 @@ function renderAccess(from, agent) {
       );
       if (context.length) {
         detail.append(
-          node("p", "Session-level context loads", "context-label"),
+          node("p", "Session Context Loads", "context-label"),
         );
         groupFiles(context).forEach((file) =>
           detail.append(
             node(
               "p",
-              `${file.path} · ${file.events.length} load${file.events.length === 1 ? "" : "s"}`,
+              `${file.path} (${number.format(file.events.length)} ${file.events.length === 1 ? "Load" : "Loads"})`,
               "context-file",
             ),
           ),
@@ -520,21 +558,21 @@ function renderSkills(from, agent) {
       entry.inferred++;
       inferred++;
     }
-    const model = `${labels[row.agent] || row.agent} · ${row.model || "Unknown model"}`;
+    const model = `${row.model || "Unknown Model"} (${labels[row.agent] || row.agent})`;
     entry.models.set(model, (entry.models.get(model) || 0) + 1);
     const modelCounts = models.get(model) || { native: 0, inferred: 0, total: 0 };
     modelCounts[row.method === "native-invocation" ? "native" : "inferred"]++;
     modelCounts.total++;
     models.set(model, modelCounts);
   }
-  $("skill-summary").textContent = `${number.format(native + inferred)} recorded uses · ${number.format(native)} native invocation${native === 1 ? "" : "s"} · ${number.format(inferred)} observed`;
+  stats($("skill-summary"), [["Total", number.format(native + inferred)], ["Native", number.format(native)], ["Observed", number.format(inferred)]]);
   clear($("skill-rows"));
   const sortCounts = (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]);
   const ordered = [...entries].sort((a, b) =>
     (b[1].native + b[1].inferred) - (a[1].native + a[1].inferred) || a[0].localeCompare(b[0]));
   if (!ordered.length) {
     const row = node("tr");
-    const message = node("td", "No matching skill records.", "empty");
+    const message = node("td", "No Matching Skills", "empty");
     message.colSpan = 5;
     row.append(message);
     $("skill-rows").append(row);
@@ -544,7 +582,11 @@ function renderSkills(from, agent) {
     const modelCell = node("td", null, "skill-model-cell");
     if (entry.models.size) {
       for (const [model, count] of [...entry.models].sort(sortCounts))
-        modelCell.append(node("div", `${model} · ${number.format(count)}`));
+        {
+        const modelRow = node("div", null, "skill-model-row");
+        modelRow.append(node("span", model), node("strong", number.format(count)));
+        modelCell.append(modelRow);
+      }
     } else {
       modelCell.textContent = "—";
     }
@@ -554,7 +596,7 @@ function renderSkills(from, agent) {
   }
   list($("skill-models"), [...models].sort((a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0]))
     .map(([model, counts]) => [model, number.format(counts.total),
-      `${number.format(counts.native)} native · ${number.format(counts.inferred)} observed`]));
+      `${number.format(counts.native)} Native, ${number.format(counts.inferred)} Observed`]));
 }
 function render() {
   if (!data) return;
@@ -572,12 +614,12 @@ function render() {
   metric(
     "Ordinary Sessions",
     number.format(ordinary.length),
-    `${rows.length - ordinary.length} maintenance sessions excluded`,
+    `${number.format(rows.length - ordinary.length)} maintenance sessions excluded`,
   );
   metric(
     "Sessions With Lookups",
     ordinary.length ? pretty((used.length / ordinary.length) * 100, "%") : "—",
-    `${used.length} of ${ordinary.length} sessions`,
+    `${number.format(used.length)} of ${number.format(ordinary.length)} sessions`,
   );
   metric(
     "Median Lookup Time",
@@ -585,12 +627,13 @@ function render() {
     "Recorded lookup timing",
   );
   metric(
-    "Median Peak Context",
+    "Median Peak Context (Tokens)",
     pretty(median(ordinary.map((s) => s.peak_context_tokens))),
     "Tokens where reported",
   );
   $("scope").textContent =
-    `${dateTitle(from)} onward · ${agent === "all" ? "All agents" : labels[agent]} · Timing methods differ between agent adapters`;
+    `${dateTitle(from)} – ${dateTitle(day(Date.now()))}`;
+  $("scope").append(helpIcon("Timing methods differ between agent adapters."));
   renderChart(ordinary, from);
   renderIndexes();
   renderAccess(from, agent);
@@ -606,7 +649,7 @@ function render() {
         opened[key] = totals;
       });
     }
-    const model = `${labels[s.agent] || s.agent} · ${s.model || "Unknown"}`;
+    const model = `${s.model || "Unknown Model"} (${labels[s.agent] || s.agent})`;
     const row = models[model] || [0, 0];
     row[0]++;
     if (s.lookups > 0) row[1]++;
@@ -619,15 +662,15 @@ function render() {
       .slice(0, 8)
       .map(([key, totals]) => [
         key,
-        `${totals[0]} opens`,
-        `${totals[1]} sessions`,
+        `${number.format(totals[0])} Opens`,
+        `${number.format(totals[1])} Sessions`,
       ]),
   );
   list(
     $("models"),
     Object.entries(models)
       .sort((a, b) => b[1][0] - a[1][0])
-      .map(([key, v]) => [key, `${v[1]}/${v[0]}`, "With lookup / sessions"]),
+      .map(([key, v]) => [key, `${number.format(v[1])}/${number.format(v[0])}`, "With Lookup / Sessions"]),
   );
   renderChanges(from);
 }
@@ -638,8 +681,8 @@ async function refresh() {
     const response = await fetch("/api/metrics");
     if (!response.ok) throw Error("Could not read local metrics.");
     data = await response.json();
-    $("updated").textContent =
-      `${data.personal ? "Personal working copy" : "Public harness snapshot"} · Updated ${new Date(data.generated).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
+    $("updated").replaceChildren(timestamp(data.generated));
+    $("updated").prepend(helpIcon(data.personal ? "Last refreshed, personal working copy (UTC)" : "Last refreshed, public harness snapshot (UTC)", "clock"));
     $("error").hidden = true;
     render();
   } catch (error) {

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Marble · Memory &amp; Improvement</title>
+    <title>Marble | Memory &amp; Improvement</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/controls.css" />
     <link rel="stylesheet" href="/style.css" />
@@ -15,7 +15,7 @@
         ><img src="/favicon.svg" alt="" /><span>Marble</span></a
       >
       <div class="top-right">
-        <span class="local"><span></span> Local data</span
+        <span class="local"><span></span> Local Data</span
         ><button id="refresh" class="ds-icon-button ds-focus" aria-label="Refresh">
           <svg class="ds-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M13 6a5.1 5.1 0 1 0 .15 3.7M13 2.5V6H9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="ds-tooltip" aria-hidden="true">Refresh</span>
@@ -26,7 +26,7 @@
       <div class="heading">
         <div>
           <h1>Memory &amp; Improvement</h1>
-          <p id="updated" class="muted" role="status">Loading metrics…</p>
+          <p id="updated" class="muted" role="status">Loading Metrics…</p>
         </div>
         <div class="filters">
           <label
@@ -34,14 +34,14 @@
                 <svg class="ds-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="11" height="10" rx="1.5" fill="none" stroke="currentColor"/><path d="M5 2v4m6-4v4M3 7h10" stroke="currentColor" fill="none" stroke-linecap="round"/></svg>
                 <span class="ds-tooltip" aria-hidden="true">Period</span>
               </span><span class="ds-select"><select class="ds-field" id="period" aria-label="Period">
-              <option value="30">Last 30 days</option>
-              <option value="7">Last 7 days</option>
-              <option value="90">Last 90 days</option>
-              <option value="all">All time</option>
+              <option value="30">Last 30 Days</option>
+              <option value="7">Last 7 Days</option>
+              <option value="90">Last 90 Days</option>
+              <option value="all">All Time</option>
             </select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label
           ><label
             >Agent<span class="ds-select"><select class="ds-field" id="agent">
-              <option value="all">All agents</option>
+              <option value="all">All Agents</option>
               <option value="claude">Claude Code</option>
               <option value="codex">Codex</option>
             </select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label
@@ -59,29 +59,29 @@
         <div class="panel-head">
           <div>
             <h2 id="access-heading">Memory Access by Task</h2>
-            <p id="access-coverage" role="status">Native hook activity</p>
+            <p id="access-coverage" role="status">Native Hook Activity</p>
           </div>
           <div class="access-filters">
             <label
-              >File type<span class="ds-select"><select class="ds-field" id="access-kind">
-                <option value="all">All files</option>
+              >File Type<span class="ds-select"><select class="ds-field" id="access-kind">
+                <option value="all">All Files</option>
                 <option value="index">Indexes</option>
                 <option value="memory">Memories</option>
                 <option value="instruction">Instructions</option>
               </select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label
             >
             <label
-              >Find file<input
+              ><input aria-label="Find File"
                 class="ds-field"
                 id="access-search"
                 type="search"
-                placeholder="Search file names"
+                placeholder="Search File Names"
             /></label>
           </div>
         </div>
         <div class="access-grid">
           <div>
-            <h3>Accessed Files</h3>
+            <h3>Accessed Files <span class="help-anchor" data-help="Loads are native context events. Reads are direct file tools. Shell counts are inferred from explicit reader commands. Claude’s automatic project memory can load without an event. Codex exposes explicit tool accesses."></span></h3>
             <div class="access-table-wrap">
               <table class="access-table">
                 <thead>
@@ -96,16 +96,10 @@
                 <tbody id="access-files"></tbody>
               </table>
             </div>
-            <p class="caption">
-              Loads are native context events. Reads are direct file tools.
-              Shell counts are inferred from explicit reader commands. Claude's
-              automatic project memory can load without an event. Codex exposes
-              explicit tool accesses.
-            </p>
           </div>
           <div>
             <div class="access-task-heading">
-              <h3>Tasks &amp; Session Context</h3>
+              <h3>Tasks &amp; Session Context <span class="help-anchor" data-help="Startup and asynchronous context loads belong to the session. Tasks group prompt submissions by native turn ID where available."></span></h3>
               <button
                 type="button"
                 id="clear-access-file"
@@ -117,11 +111,6 @@
             </div>
             <p id="task-file-filter" class="muted" aria-live="polite"></p>
             <div id="access-tasks" class="access-tasks"></div>
-            <p class="caption">
-              Startup and asynchronous context loads belong to the session.
-              Tasks group prompt submissions by their native turn ID where
-              available.
-            </p>
           </div>
         </div>
       </section>
@@ -131,7 +120,7 @@
             <h2 id="skill-heading">Skill Usage</h2>
             <p id="skill-summary" role="status"></p>
           </div>
-          <label class="skill-search">Find Skill<input class="ds-field" id="skill-search" type="search" placeholder="Search skills" /></label>
+          <label class="skill-search"><input aria-label="Find Skill" class="ds-field" id="skill-search" type="search" placeholder="Search Skills" /></label>
         </div>
         <div class="skill-grid">
           <div>
@@ -146,9 +135,8 @@
             </div>
           </div>
           <div>
-            <h3>By Model</h3>
+            <h3>By Model <span class="help-anchor" data-help="Native invocations count successful skill calls. Observed uses infer activation from explicit SKILL.md reads, once per skill, turn, and model. Unobserved skills display zero."></span></h3>
             <div id="skill-models"></div>
-            <p class="caption">Native invocations count successful skill calls. Observed uses infer activation from explicit SKILL.md reads, once per skill, turn and model. Unobserved skills display zero.</p>
           </div>
         </div>
       </section>
@@ -157,11 +145,11 @@
           <div class="panel-head">
             <div>
               <h2>Memory Activity</h2>
-              <p>Sessions over time · UTC</p>
+              <p>Daily Sessions (UTC)</p>
             </div>
             <div class="legend">
-              <i class="key retrieved"></i>With lookup
-              <i class="key other"></i>Other sessions
+              <i class="key retrieved"></i>With Lookup
+              <i class="key other"></i>Other Sessions
             </div>
           </div>
           <div
@@ -171,40 +159,32 @@
             role="group"
           ></div>
           <div id="day-detail" class="detail" aria-live="polite">
-            Select any day to inspect its activity.
+            Select a Day
           </div>
         </section>
         <section class="panel budget">
           <div class="panel-head">
             <div>
-              <h2>Index Budget</h2>
-              <p>Active working copy · all agents</p>
+              <h2>Index Budget <span class="help-anchor" data-help="Claude’s native index loads up to 200 lines or 25 KB. A threshold should trigger an evaluation of a new layout."></span></h2>
+
             </div>
           </div>
           <div id="indexes"></div>
-          <p class="caption">
-            Claude's native index loads up to 200 lines or 25 KB. A threshold
-            should trigger an evaluation of a new layout.
-          </p>
         </section>
         <section class="panel">
           <div class="panel-head">
             <div>
-              <h2>Historical Memory Retrieval</h2>
-              <p>Transcript estimates for sessions without native tracking</p>
+              <h2>Historical Memory Retrieval <span class="help-anchor" data-help="Transcript estimates cover sessions without native tracking. A recorded lookup shows usage. Expected-entry evaluations measure recall."></span></h2>
+              <p>Transcript Estimates</p>
             </div>
           </div>
           <div id="entries"></div>
-          <p class="caption">
-            A recorded lookup shows usage. Expected-entry evaluations are needed
-            to measure recall.
-          </p>
         </section>
         <section class="panel">
           <div class="panel-head">
             <div>
               <h2>Model Activity</h2>
-              <p>Ordinary sessions by agent and model</p>
+
             </div>
           </div>
           <div id="models"></div>
@@ -214,16 +194,16 @@
         <div class="panel-head">
           <div>
             <h2>Improvement Evidence</h2>
-            <p>Evaluation ledger · all agents</p>
+
           </div>
           <label class="outcome-label"
             >Outcome<span class="ds-select"><select class="ds-field" id="outcome">
-              <option value="all">Any outcome</option>
-              <option>helped</option>
-              <option>did-not-help</option>
-              <option>inconclusive</option>
-              <option>recurred</option>
-              <option>pending</option>
+              <option value="all">Any Outcome</option>
+              <option value="helped">Helped</option>
+              <option value="did-not-help">Did Not Help</option>
+              <option value="inconclusive">Inconclusive</option>
+              <option value="recurred">Recurred</option>
+              <option value="pending">Pending</option>
             </select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label
           >
         </div>

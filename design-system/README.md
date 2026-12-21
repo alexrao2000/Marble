@@ -56,8 +56,28 @@ typography, and component styles.
   and setup controls in settings.
 - Use copy for information, navigation, actions, and status. Remove promotional
   subtitles and indicators that add no information. See [Interface copy](../memory/feedback_interface_copy.md).
-- Use title case for interface headings, titles, and short labels. Use X-Axis
-  and Y-Axis as display labels. Use sentence case for help and status messages.
+- Use Title Case for every authored interface label, including headings,
+  buttons, filters, options, and statuses. If a phrase sounds awkward in Title
+  Case, remove it or use a recognizable icon with an accessible name and a
+  tooltip for the useful explanation. Keep necessary instructions, errors,
+  user content and data in their natural formats. Use X-Axis and Y-Axis as
+  display labels.
+- Format dates, times, currencies, percentages, quantities, and durations
+  consistently for the user's locale and domain. Preserve units and meaningful
+  precision. Use layout, spacing, or icon/value pairs to separate metadata;
+  avoid chains of middle-dot separators.
+- Give visible names, excerpts, notes, and data their own semantic type and
+  surface treatment within the chosen theme. Use consistent typography, color,
+  and layout for equivalent fields throughout a collection. Decide how adjacent
+  roles complement one another: a record name can carry the visual emphasis,
+  a formatted date can use quieter tabular numerals, and a longer note can sit
+  in a related inset container. Preserve proper names, content, and data as
+  supplied. Use semantic colors consistently.
+- Establish meaningful visual depth with a background plane, raised task
+  surfaces, inset controls or data regions, and clear focus/selection layers.
+  Use restrained lighting, tonal contrast, shadows, or perspective when they
+  communicate hierarchy, interactivity, or an actual spatial relationship.
+  Preserve legibility and a coherent product-specific visual direction.
 - Keep titles, labels, help, and status distinct. Use a short label when space
   is tight. Let titles wrap where there is room. Keep compact labels and values
   on one line and clip cleanly.

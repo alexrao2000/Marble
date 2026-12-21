@@ -8,6 +8,21 @@ To run the demo, serve the repository root with `python3 -m http.server 4320 --b
 
 ## Compact metadata and icon actions
 
+Every authored visible UI label uses Title Case. A phrase that sounds awkward
+in Title Case is a prompt to simplify it, remove it, or put the explanation in
+the tooltip of a recognizable accessible icon. Keep essential labels, error
+messages, source content and exact data values legible in their natural forms.
+Group compact metadata by layout and alignment, avoiding repeated middle-dot
+separators. Use a consistent locale and domain-specific format for dates,
+times, percentages, currencies, counts, and durations.
+
+Treat related content as a group. A primary name, adjacent timestamp, note,
+and state can use distinct typography and surface treatments drawn from the
+same product theme. For example, a record list can pair medium-weight names
+with muted, tabular date values and use a consistent inset surface for longer
+notes. Reuse that hierarchy for every record. Choose a readable date format for
+the available space and precision, and retain the exact underlying timestamp.
+
 Use a recognizable symbol beside the value for repeated compact metadata. For
 familiar actions, use a button with an accessible action name and a tooltip
 inside the control. Keep visible text labels where an icon would be ambiguous

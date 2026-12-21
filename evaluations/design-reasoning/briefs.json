@@ -1,0 +1,45 @@
+[
+  {
+    "id": "kiln-cooperative",
+    "name": "Clayworks",
+    "brief": "A shared ceramics studio needs to coordinate kiln firings. Members submit pieces with firing temperature, shelf space and pickup deadline. The technician wants to spot compatible pieces, resolve a capacity conflict and schedule urgent items. The interface is used at the studio on a laptop and sometimes a phone. Build the technician's primary workspace.",
+    "constraints": ["Temperature compatibility and shelf capacity are hard constraints.", "Do not invent physical measurements or firing costs.", "Warm or cool brand colors are open; warning and success states must remain identifiable."],
+    "data": {
+      "kilns": [{"name":"Biscuit","capacity":12,"availability":["Mon 09:00","Wed 09:00"],"temperature":1000},{"name":"Cone 6","capacity":10,"availability":["Tue 10:00","Thu 10:00"],"temperature":1220}],
+      "pieces": [{"id":"P1","name":"Cobalt mugs","units":4,"temperature":1220,"deadline":"Wed","member":"Jo"},{"id":"P2","name":"Winged bowl","units":3,"temperature":1220,"deadline":"Thu","member":"Mina"},{"id":"P3","name":"Test tiles","units":2,"temperature":1000,"deadline":"Tue","member":"Rey"},{"id":"P4","name":"Large platter","units":6,"temperature":1220,"deadline":"Fri","member":"Ada"},{"id":"P5","name":"Seed pots","units":5,"temperature":1000,"deadline":"Thu","member":"Sol"}]
+    },
+    "tasks": ["Identify which pieces can share a firing at 1220°C.", "Allocate or inspect the earliest valid firing for Cobalt mugs.", "Make a capacity or incompatible-temperature conflict visible when assigning Large platter alongside other pieces."]
+  },
+  {
+    "id": "oral-history",
+    "name": "Voiced",
+    "brief": "An oral-history archivist prepares interview excerpts for a public collection. Editorial work involves connecting a transcript to timestamps, speaker consent, and source notes. One interview segment has revoked consent and other passages are cleared or awaiting review. The archivist must assemble a publishable excerpt and trace it back to source material. The prototype has text and timecodes; there is no audio file.",
+    "constraints": ["Revoked or pending passages must be excluded from a public excerpt.", "Do not pretend to play audio or invent speech.", "Keep timecodes and source notes inspectable."],
+    "data": {
+      "interview": "Market memories · 00:00–04:20",
+      "segments": [{"id":"S1","start":"00:00","end":"00:42","speaker":"Iris","consent":"cleared","text":"The market opened just after sunrise.","source":"Field notebook 12"},{"id":"S2","start":"00:42","end":"01:24","speaker":"Noah","consent":"revoked","text":"My family kept a private ledger.","source":"Consent form 8"},{"id":"S3","start":"01:24","end":"02:18","speaker":"Iris","consent":"cleared","text":"Neighbors used to trade recipes at the stalls.","source":"Photograph 16"},{"id":"S4","start":"02:18","end":"03:11","speaker":"Eli","consent":"pending","text":"The shop changed hands the following winter.","source":"Interview note 3"},{"id":"S5","start":"03:11","end":"04:20","speaker":"Iris","consent":"cleared","text":"When the bell rang everyone closed their baskets.","source":"Field notebook 14"}]
+    },
+    "tasks": ["Select a timecoded segment and inspect its speaker and source note.", "Assemble a public excerpt from cleared material.", "Attempt to include revoked or pending material and show the consent restriction."]
+  },
+  {
+    "id": "trail-stewardship",
+    "name": "Trailwarden",
+    "brief": "A volunteer trail steward plans a workday on an interconnected trail network after storms. Crew leads need to understand which route segments remain connected, the severity of obstacles and what work will restore access. Only graph connections and estimated walking lengths are supplied, not geographic coordinates. The primary workspace should let a crew lead investigate the impact of a closure and decide what to visit first.",
+    "constraints": ["Use actual supplied connections; avoid invented geography.", "Closed trail segments cannot be traveled in the route preview.", "Show severity by text as well as any color."],
+    "data": {
+      "junctions":["Visitor center","Creek fork","Lookout","Pine gate","Ridge camp"],
+      "segments":[{"id":"T1","from":"Visitor center","to":"Creek fork","km":1.2,"status":"open","issue":"None"},{"id":"T2","from":"Creek fork","to":"Lookout","km":0.7,"status":"closed","issue":"Bridge damaged"},{"id":"T3","from":"Creek fork","to":"Pine gate","km":1.6,"status":"caution","issue":"Fallen branches"},{"id":"T4","from":"Pine gate","to":"Lookout","km":1.1,"status":"open","issue":"None"},{"id":"T5","from":"Lookout","to":"Ridge camp","km":2.0,"status":"closed","issue":"Washout"}]
+    },
+    "tasks": ["Inspect the bridge closure and its connected junctions.", "Find a permitted alternate route from Visitor center to Lookout.", "Distinguish Ridge camp as currently unreachable from the visitor center."]
+  },
+  {
+    "id": "seed-library",
+    "name": "Seedline",
+    "brief": "A community seed library tracks varieties, donor lots, parent lots and germination results. Volunteers help gardeners choose seed for a season and trace seed lots back through their lineage. Stock is counted in packets and can be reserved. The working interface should support seasonal selection, provenance inspection, and local reservation.",
+    "constraints": ["Packet reservations cannot exceed the supplied stock.", "Parent relationships and viability percentages are factual; do not infer missing parentage.", "Use accessible labels for stock and viability."],
+    "data": {
+      "lots":[{"id":"B1","variety":"Blue lake bean","season":"Spring","parent":null,"donor":"Garden A","packets":8,"viability":94},{"id":"B2","variety":"Blue lake bean","season":"Spring","parent":"B1","donor":"Garden B","packets":3,"viability":82},{"id":"B3","variety":"Blue lake bean","season":"Spring","parent":"B2","donor":"Garden C","packets":0,"viability":76},{"id":"L1","variety":"Butter lettuce","season":"Autumn","parent":null,"donor":"Garden D","packets":12,"viability":91},{"id":"L2","variety":"Butter lettuce","season":"Autumn","parent":"L1","donor":"Garden A","packets":4,"viability":88},{"id":"S1","variety":"Sunflower","season":"Summer","parent":null,"donor":"Garden E","packets":6,"viability":96}]
+    },
+    "tasks": ["Find spring varieties and inspect B3's complete ancestry.", "Compare available stock with germination viability within one variety.", "Reserve up to the available packets and prevent an over-reservation."]
+  }
+]

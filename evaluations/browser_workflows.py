@@ -77,7 +77,7 @@ def assert_chevrons(page):
     return bounds
 
 
-def replay_marbledashboard(visual_dir=None, executable=None):
+def replay_marble_dashboard(visual_dir=None, executable=None):
     from playwright.sync_api import sync_playwright, expect
     report = {"cases": [], "chevrons": []}
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
@@ -86,7 +86,10 @@ def replay_marbledashboard(visual_dir=None, executable=None):
     try:
         with sync_playwright() as p:
             launch = {"headless": True, "args": ["--no-sandbox"]}
-            launch.update(executable_path=executable) if executable else launch.update(channel="chrome")
+            if executable:
+                launch["executable_path"] = executable
+            else:
+                launch["channel"] = "chrome"
             browser = p.chromium.launch(**launch)
             page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
             errors = []
@@ -174,7 +177,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.screenshots:
         args.screenshots.mkdir(exist_ok=True, parents=True)
-    result = replay_marbledashboard(args.screenshots, args.browser_executable)
+    result = replay_marble_dashboard(args.screenshots, args.browser_executable)
     text = json.dumps(result, indent=2)
     if args.report:
         args.report.write_text(text + "\n")

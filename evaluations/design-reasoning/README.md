@@ -73,6 +73,105 @@ review key outside the served directory and omit `--blind` after the review to
 reveal the agents and conditions. Generated previews are restricted to local
 HTML, inline scripts, styles, and data images.
 
+## Autonomous critique and revision
+
+Replay an agent's own previously rendered design without supplying user
+feedback. Each session receives the unchanged implementation, its original
+brief, and real screenshots. It writes a structured critique before changing
+the HTML. The runner freezes the design system and skills, preserves both
+versions, and records the native execution locally.
+
+Install Playwright in an isolated Python environment and use an installed
+Chromium browser (set `--browser-executable` if needed).
+
+```sh
+python3 -m venv .private/design-browser
+.private/design-browser/bin/python -m pip install playwright
+source .private/design-browser/bin/activate
+```
+
+For the two existing design briefs:
+
+```sh
+python3 evaluations/design-reasoning/self_critique.py \
+  --source .private/design-evaluations/contrast-2026-12-20 \
+  --out .private/design-evaluations/independent-critique \
+  --brief kiln-cooperative --brief oral-history --review
+```
+
+To include a real Alpha circuit workflow, start a source-only Alpha workbench
+with a new local fixture database. Supply its unchanged template, the Alpha
+browser regression script, and local workbench URL. The browser replay
+automatically captures the populated baseline; optionally pass an earlier
+frozen screenshot with `--alpha-screenshot`.
+
+```sh
+alpha ui --source-only --db /tmp/alpha-critique.sqlite --port 8781 --no-browser
+python3 evaluations/design-reasoning/self_critique.py \
+  --source .private/design-evaluations/contrast-2026-12-20 \
+  --out .private/design-evaluations/independent-harness-critique \
+  --brief kiln-cooperative --brief oral-history \
+  --alpha-template /path/to/Alpha/alpha/templates/workbench.html \
+  --alpha-test /path/to/Alpha/test/harness_browser.py \
+  --alpha-url http://127.0.0.1:8781/ --review
+```
+
+The original and revised versions are rendered at desktop and phone widths.
+Browser replays exercise the frozen task actions, including capacity and
+consent constraints and the real circuit/paired-evidence flow. The opposite
+native model receives the screenshot pair in deterministic blinded order,
+with the same product brief and no designer critique. It grades composition,
+task visibility, product fit, visual craft and legibility. A candidate is
+selected only when the session completed and wrote a valid critique before
+the final HTML edit, both task replays passed, no new overflow or unlabeled-control
+regression was observed, the blinded reviewer preferred the candidate, its
+total rating increased, and its task visibility and legibility did not
+degrade. This is a conservative local selection, not automatic publication.
+
+`--rounds 2` or `--rounds 3` repeats only accepted candidates, stopping when
+none remain. To continue a previously completed study, use
+`--continue-study PATH --out NEW_PATH --review`; optional `--brief` and
+`--agent` filters limit the next round. The selected version, full evidence,
+per-case JSON, and screenshot gallery are local under the chosen output.
+Review scores are subjective and cross-model agreement on a small development
+suite cannot establish general UI quality.
+
+The browser regressions derived from building the dashboard can also be
+replayed independently with `python3 evaluations/browser_workflows.py`.
+They use a synthetic in-memory fixture, exercise real controls, and check
+comparison, task drill-down, model and skill filters, evidence selection,
+persistent selections, phone viewport overflow and native chevron geometry.
+Keep assertions on observable behavior: a responsive design can reflow its
+circuit and still pass if all components remain reachable.
+
+### Development study, December 21, 2026
+
+The first autonomous cycle used each agent's own earlier kiln and oral-history
+prototypes, plus the same frozen Alpha scripted workbench. Neither designer
+received the user's aesthetic feedback. Both judges and designers saw the
+same product briefs. All six sessions produced structured critiques and changed
+their implementations. The corrected browser replays passed for all six.
+
+| Native Designer | Critiques | Replays Passed | Blind-Review Selections |
+| --- | ---: | ---: | ---: |
+| Claude Code (claude-opus-4-8) | 3/3 | 3/3 | 0/3 |
+| Codex (gpt-6.2-sol) | 3/3 | 3/3 | 3/3 |
+
+Codex's first workbench revision separated planned bypass states from saved
+results and compacted the experiment controls. A second independently reviewed
+cycle promoted the paired-case evidence beside the circuit and removed a
+long lower-page inspection flow. Both cycles passed the fixture replay.
+The second review preferred the revised screen (17/20 versus 15/20 on the
+five visual axes). The desktop replay recorded circuit, selected comparison
+and evidence summary co-visibility at 1440 by 1080.
+
+Claude's first workbench candidate added a useful delta visualization but
+lost the blind comparison after reducing the visible space for other values
+on phone width. One other candidate tied its baseline; another was less
+effective for phone navigation. For every rejected candidate, the baseline
+was retained. These small development cases and subjective model ratings
+support the gated loop without establishing a general model ranking.
+
 ## Review rubric
 
 - **Task completion (0–3):** Exercise each listed task using the rendered

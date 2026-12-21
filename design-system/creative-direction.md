@@ -66,6 +66,15 @@ visual character. Verify applicable interaction constraints again. Do this
 within the normal task budget, escalating to a more expensive replay only
 when the evidence warrants it.
 
+Check whether the same accent represents different simultaneous states,
+especially an intended future operation and inspection of a completed result.
+A distinctive accent can lose its effect when used as the fill of every
+primary region. Allocate contrast and surface depth to the actual working
+hierarchy, and distinguish selected evidence from configuration. A useful
+comparison should remain visible beside its source while the user changes
+selection. Verify this at a realistic viewport, even if the original passed
+its local control checks.
+
 ## Sample aesthetic choices
 
 User preferences, existing brand constraints, accessibility, interaction

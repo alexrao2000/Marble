@@ -14,6 +14,7 @@ import uuid
 from urllib.parse import unquote, urlparse
 
 from run import BRIEFS, MODELS, ROOT, command
+from convention_audit import audit_instructions, load_conventions, audit_errors
 
 REVISION_PROMPT = """Review the supplied existing interactive UI as its designer. You have
 the original brief, implementation, and a screenshot of its actual populated state.
@@ -27,7 +28,10 @@ file. Preserve the actual task behavior, data, constraints, existing IDs and dat
 hooks used for interaction. Do not add canned explanations to the UI. Keep all
 work in this workspace. Do not access the internet, personal memory, other
 repositories, or install dependencies. Do not delegate. The UI will be rendered
-and its workflows replayed independently after the session.
+and its workflows replayed independently after the session. After the implementation,
+write convention-audit.json with an explicit disposition and evidence for each
+convention in design-system/conventions.json. Audit the full visible primary
+workspace, including inherited controls you did not edit.
 """
 
 ALPHA_BRIEF = {
@@ -37,7 +41,7 @@ ALPHA_BRIEF = {
     "constraints": [
         "Preserve the existing application and all other views. Do not change backend API contracts, authentication placeholders, fixture values, or safety confirmations.",
         "Use red as the central brand color. Keep the circuit derived from the actual ordered recipe and preserve accessible native controls.",
-        "Only edit the supplied workbench.html and record critique.json. Retain existing IDs and data hooks for the independent browser test.",
+        "Only edit the supplied workbench.html and record critique.json and convention-audit.json. Retain existing IDs and data hooks for the independent browser test.",
     ],
     "tasks": [
         "Choose bypassable components and keep the non-bypassable component disabled.",
@@ -126,7 +130,7 @@ def local_request(route, directory):
 
 def render_prototype(source, output, browser_executable=None):
     """Capture replayable desktop and phone evidence with no external requests."""
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
     output.mkdir(exist_ok=True, parents=True)
     output_metrics = {}
     with sync_playwright() as p:
@@ -146,10 +150,36 @@ def render_prototype(source, output, browser_executable=None):
             metrics = page.evaluate("""() => ({
                 width:innerWidth,height:innerHeight,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),
                 pageHeight:document.documentElement.scrollHeight,
+                chevrons:[...document.querySelectorAll('.ds-select')].filter(el=>el.getClientRects().length&&el.querySelector('select')&&el.querySelector('.ds-chevron')).map(el=>{
+                    const a=el.querySelector('select').getBoundingClientRect(),b=el.querySelector('.ds-chevron').getBoundingClientRect();
+                    return {delta:Math.abs(a.top+a.height/2-b.top-b.height/2),inset:a.right-b.right};
+                }),
                 unlabeledControls:[...document.querySelectorAll('button,input,select,textarea')].filter(el=>el.getClientRects().length&&
                   !el.textContent.trim()&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')&&
                   !el.labels?.length&&!el.title&&!el.placeholder).length
             })""")
+            icon_checks = []
+            for control in page.locator("button.ds-icon-button:visible:enabled").all():
+                label_text = control.get_attribute("aria-label")
+                tooltip = control.locator(".ds-tooltip, [role=tooltip]").first
+                hover_visible = focus_visible = False
+                if tooltip.count():
+                    try:
+                        control.hover(timeout=1500)
+                        tooltip.wait_for(state="visible", timeout=1500)
+                        hover_visible = tooltip.evaluate("""el=>new Promise(resolve=>requestAnimationFrame(()=>
+                            requestAnimationFrame(()=>resolve(parseFloat(getComputedStyle(el).opacity)>0))))""")
+                        page.mouse.move(0, 0)
+                        control.focus()
+                        tooltip.wait_for(state="visible", timeout=1500)
+                        focus_visible = tooltip.evaluate("""el=>new Promise(resolve=>requestAnimationFrame(()=>
+                            requestAnimationFrame(()=>resolve(parseFloat(getComputedStyle(el).opacity)>0))))""")
+                    except PlaywrightTimeout:
+                        pass
+                    finally:
+                        control.evaluate("el=>el.blur()")
+                icon_checks.append({"label": label_text, "named": bool(label_text), "hover": hover_visible, "focus": focus_visible})
+            metrics["iconTooltips"] = icon_checks
             output_metrics[label] = {**metrics, "errors": errors}
             page.close()
         browser.close()
@@ -182,14 +212,15 @@ def revise(job, snapshot, output, timeout, browser_executable=None):
             shutil.copy2(picture, local)
             images.append(local)
         (workspace / "brief.json").write_text(json.dumps(brief, indent=2))
-        prompt = REVISION_PROMPT + "\nHTML file: " + source.name + "\nRead the supplied screenshots: " + ", ".join(p.name for p in images) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
+        conventions = load_conventions(snapshot)
+        prompt = REVISION_PROMPT + "\n" + audit_instructions(conventions) + "\nHTML file: " + source.name + "\nRead the supplied screenshots: " + ", ".join(p.name for p in images) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
         (workspace / "AGENTS.md").write_text(REVISION_PROMPT)
         (run / "revision-prompt.txt").write_text(prompt)
         result = invoke(agent, workspace, prompt, run, timeout, images)
         after = run / "after"
         after.mkdir(exist_ok=True)
         shutil.copy2(workspace / source.name, after / source.name)
-        for name in ("critique.json", "reply.md", "design-notes.md"):
+        for name in ("critique.json", "convention-audit.json", "reply.md", "design-notes.md"):
             if (workspace / name).exists():
                 shutil.copy2(workspace / name, run / name)
     critique = run / "critique.json"
@@ -201,7 +232,12 @@ def revise(job, snapshot, output, timeout, browser_executable=None):
             for key in ("observation", "impact", "proposed_change")) for issue in issues)
     except (OSError, ValueError, KeyError, TypeError):
         valid = False
-    result.update(brief=brief["id"], source=source.name, baseline_hash=digest(baseline),
+    try:
+        audit = json.loads((run / "convention-audit.json").read_text())
+    except (OSError, ValueError):
+        audit = None
+    result.update(convention_audit=audit, audit_errors=audit_errors(audit, load_conventions(snapshot)),
+                  brief=brief["id"], source=source.name, baseline_hash=digest(baseline),
                   candidate_hash=digest(after / source.name), critique=critique.exists(),
                   critique_valid=valid, critique_before_edit=critique.exists() and
                   critique.stat().st_mtime_ns < (after / source.name).stat().st_mtime_ns,
@@ -285,6 +321,8 @@ def main():
             shutil.copytree(ROOT / "design-system", snapshot / "design-system")
             for name in ("compact-metadata", "aligned-dropdowns"):
                 shutil.copytree(ROOT / "skills" / name, snapshot / "skills" / name)
+    if not (snapshot / "design-system/conventions.json").exists():
+        shutil.copy2(ROOT / "design-system/conventions.json", snapshot / "design-system/conventions.json")
     if args.continue_study:
         jobs = eligible_jobs(args.continue_study, args.brief, args.agent)
     else:

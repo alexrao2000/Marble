@@ -186,6 +186,22 @@ Design charts around the question, the record each mark represents, and the
 scope carried into the underlying records. See [Data views and drill-down](data-views.md)
 for dashboard layout, chart choices, scope, and links that restore an earlier result.
 
+## Convention review
+
+Use the [machine-readable conventions](conventions.json) before finalizing a
+substantial interface or accepting an autonomous revision. For each convention,
+record its applicability, the actual component or interaction examined, and
+whether it is satisfied. A deliberate exception requires a specific competing
+product need, evidence for that decision, and a review of the alternative.
+An unchecked or unexplained departure is unresolved. Assess the complete
+working surface, including inherited controls that remain visible.
+
+Visual preferences guide the implementation without forcing identical layouts.
+Evaluate each applicable convention individually before using a relative
+quality comparison to select a candidate. A designer records the rationale;
+an independent reviewer checks the rendered result. Use browser measurements
+for dropdown geometry and dimension stability where applicable.
+
 ## Loading states
 
 - For a dashboard that opens onto a themed backdrop, show the backdrop first.
@@ -200,6 +216,13 @@ for dashboard layout, chart choices, scope, and links that restore an earlier re
   request settles, and expose loading through the region’s busy state and a
   short status message. Keep the skeleton decorative and use static shapes
   when reduced motion is requested.
+- Reserve space for asynchronous content, including labels, visual results,
+  legends, state indicators, and repeated result slots within an existing
+  component. Loading, empty and populated states should share a stable footprint
+  at a given viewport. Measure the component's bounds and neighboring controls
+  before data arrives, once source data appears, while an operation runs, and
+  when results appear. An explicit expansion, new dataset with a different
+  structure, or viewport change can intentionally alter dimensions.
 - Verify a full reload at the preview URL the user will open. Delay data and
   visual assets independently to catch premature reveals. If several local
   previews are running, identify the build and dataset behind each URL.

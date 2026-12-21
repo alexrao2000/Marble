@@ -5,6 +5,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).parent / "design-reasoning"))
 from critique_review import accepted, AXES
+from convention_audit import load_conventions, convention_gate
 
 
 class CritiqueGateTests(unittest.TestCase):
@@ -15,6 +16,15 @@ class CritiqueGateTests(unittest.TestCase):
         self.candidate = {"passed": True, "browser": {"desktop": {"overflow": 0, "errors": [], "unlabeledControls": 0}}}
         self.judgment = {"preference": "candidate", "execution_status": "completed",
                          "baseline": dict.fromkeys(AXES, 2), "candidate": dict.fromkeys(AXES, 3)}
+        conventions = load_conventions()
+        self.revision["convention_audit"] = {
+            rule["id"]: {"status": "not_applicable" if rule.get("browser_check") else "pass",
+                         "evidence": "Representative test surface", "reason": "Static surface has no measured control"}
+            for rule in conventions
+        }
+        self.judgment["candidate_conventions"] = {
+            key: dict(value) for key, value in self.revision["convention_audit"].items()
+        }
 
     def test_accepts_only_a_completed_verified_improvement(self):
         self.assertTrue(accepted(self.revision, self.baseline, self.candidate, self.judgment))
@@ -44,6 +54,53 @@ class CritiqueGateTests(unittest.TestCase):
         self.baseline = {"passed": True, "desktop": {"overflow": 0, "comparisonCoVisible": True}, "phone": {"overflow": 0}}
         self.candidate = {"passed": True, "desktop": {"overflow": 0, "comparisonCoVisible": False}, "phone": {"overflow": 0}}
         self.assertFalse(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+
+    def test_relative_quality_cannot_override_missing_convention(self):
+        del self.revision["convention_audit"]["title_case"]
+        self.assertFalse(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+
+    def test_exception_requires_contextual_reason_and_independent_agreement(self):
+        entry = {"status": "exception", "evidence": "Explicit adapter consent", "reason": ""}
+        self.revision["convention_audit"]["concise_copy"] = entry
+        self.judgment["candidate_conventions"]["concise_copy"] = dict(entry)
+        self.assertFalse(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+        entry["reason"] = "The operation needs unambiguous confirmation."
+        self.assertFalse(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+        self.judgment["candidate_conventions"]["concise_copy"]["reason"] = entry["reason"]
+        self.assertTrue(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+
+    def test_dimension_regression_blocks_otherwise_preferred_candidate(self):
+        entry = {"status": "pass", "evidence": "Recipe bounds were measured"}
+        self.revision["convention_audit"]["dimension_stability"] = entry
+        self.judgment["candidate_conventions"]["dimension_stability"] = dict(entry)
+        self.candidate["layout_stability"] = [{"max_shift_px": 52}]
+        self.assertFalse(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+        self.candidate["layout_stability"] = [{"max_shift_px": 0}]
+        self.assertTrue(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+
+    def test_unmeasured_dimension_claim_cannot_pass(self):
+        entry = {"status": "pass", "evidence": "Final screenshot"}
+        self.revision["convention_audit"]["dimension_stability"] = entry
+        self.judgment["candidate_conventions"]["dimension_stability"] = dict(entry)
+        self.assertFalse(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+
+    def test_measured_transition_can_resolve_designer_uncertainty(self):
+        self.revision["convention_audit"]["dimension_stability"] = {
+            "status": "unverified", "evidence": "Reserved recipe slot", "reason": "Browser unavailable"}
+        self.judgment["candidate_conventions"]["dimension_stability"] = {
+            "status": "pass", "evidence": "Measured loading and settled bounds"}
+        self.candidate["layout_stability"] = [{"max_shift_px": 0}]
+        self.assertTrue(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+
+    def test_icon_tooltip_requires_hover_and_focus(self):
+        entry = {"status": "pass", "evidence": "Refresh control"}
+        self.revision["convention_audit"]["familiar_icon_actions"] = entry
+        self.judgment["candidate_conventions"]["familiar_icon_actions"] = dict(entry)
+        browser = self.candidate["browser"]["desktop"]
+        browser["iconTooltips"] = [{"named": True, "hover": True, "focus": False}]
+        self.assertFalse(accepted(self.revision, self.baseline, self.candidate, self.judgment))
+        browser["iconTooltips"][0]["focus"] = True
+        self.assertTrue(accepted(self.revision, self.baseline, self.candidate, self.judgment))
 
     def test_retains_baseline_when_judge_was_incomplete(self):
         self.judgment["execution_status"] = "timeout"

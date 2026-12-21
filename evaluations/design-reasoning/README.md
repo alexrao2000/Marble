@@ -78,8 +78,9 @@ HTML, inline scripts, styles, and data images.
 Replay an agent's own previously rendered design without supplying user
 feedback. Each session receives the unchanged implementation, its original
 brief, and real screenshots. It writes a structured critique before changing
-the HTML. The runner freezes the design system and skills, preserves both
-versions, and records the native execution locally.
+the HTML, then writes `convention-audit.json` with evidence for every rule in
+the frozen convention registry. The runner freezes the design system and
+skills, preserves both versions, and records the native execution locally.
 
 Install Playwright in an isolated Python environment and use an installed
 Chromium browser (set `--browser-executable` if needed).
@@ -126,7 +127,13 @@ selected only when the session completed and wrote a valid critique before
 the final HTML edit, both task replays passed, no new overflow or unlabeled-control
 regression was observed, the blinded reviewer preferred the candidate, its
 total rating increased, and its task visibility and legibility did not
-degrade. This is a conservative local selection, not automatic publication.
+degrade. The designer and independent reviewer must also account for every
+registered UI convention. A deliberate exception needs a product-specific
+reason and independent agreement. Required browser assertions must pass;
+for asynchronous surfaces, measure loading, populated, pending and final
+states to check that the component and neighboring controls stay in place.
+A larger visual score cannot override an unresolved convention or a failed
+browser assertion. Selection remains local until publication is authorized.
 
 `--rounds 2` or `--rounds 3` repeats only accepted candidates, stopping when
 none remain. To continue a previously completed study, use
@@ -164,6 +171,16 @@ long lower-page inspection flow. Both cycles passed the fixture replay.
 The second review preferred the revised screen (17/20 versus 15/20 on the
 five visual axes). The desktop replay recorded circuit, selected comparison
 and evidence summary co-visibility at 1440 by 1080.
+
+These initial rounds predated the per-convention gate. Both selected
+workbench revisions read the relevant design resources, but the review
+allowed high-level improvements to outweigh undocumented convention
+violations. The browser check also captured the completed state only. A
+subsequent delayed-response replay exposed substantial vertical movement in
+the circuit between its initial, populated and result states. The stronger
+gate requires evidence and reasons at the rule level, plus temporal browser
+measurements where applicable. The historical selections do not establish
+compliance with this newer gate.
 
 Claude's first workbench candidate added a useful delta visualization but
 lost the blind comparison after reducing the visible space for other values

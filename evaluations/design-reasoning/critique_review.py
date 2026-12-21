@@ -11,6 +11,7 @@ import sys
 import tempfile
 
 from self_critique import invoke, local_request, render_prototype, write_json
+from convention_audit import audit_instructions, convention_gate, load_conventions
 
 AXES = ("composition", "task_visibility", "product_fit", "visual_craft", "legibility")
 JUDGE_PROMPT = """You are independently reviewing two rendered implementations of the
@@ -24,7 +25,9 @@ state). 0 is poor, 2 is adequate, 4 is excellent. Favor genuine, coherent visual
 improvement. A superficial restyle or more visual clutter should not win.
 The screenshots show real rendered states; don't infer unobserved task behavior.
 Write judgment.json with keys A and B (each containing the five integer ratings),
-preference ("A", "B", or "tie"), and reason (one concrete comparative observation).
+preference ("A", "B", or "tie"), reason (one concrete comparative observation),
+and conventions (an object with keys A and B, each containing the convention
+audit described below). Consider each rendered surface on its own merits.
 Don't guess who created the design or which was revised. No other files are needed.
 """
 
@@ -147,7 +150,8 @@ def alpha_replay(template, output, args):
     return value
 
 
-def independent_judgment(run, brief, agent, timeout):
+def independent_judgment(run, brief, agent, timeout, conventions=None):
+    conventions = load_conventions() if conventions is None else conventions
     review = run / "review"
     review.mkdir(exist_ok=True)
     previous = run / "render-before"
@@ -168,7 +172,17 @@ def independent_judgment(run, brief, agent, timeout):
                     target = workspace / f"{label}-{name}"
                     shutil.copy2(directory / name, target)
                     pictures.append(target)
-        prompt = JUDGE_PROMPT + "\nRead the images " + ", ".join(p.name for p in pictures) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
+        measurements = {}
+        for label, directory in paths.items():
+            report = directory / "replay.json"
+            if report.exists():
+                result = json.loads(report.read_text())
+                measurements[label] = {key: result[key] for key in ("browser", "desktop", "phone", "chevrons", "layout_stability", "convention_checks") if key in result}
+        prompt = (JUDGE_PROMPT + "\n" + audit_instructions(conventions) +
+                  "\nCONVENTIONS\n" + json.dumps(conventions, indent=2) +
+                  "\nBROWSER EVIDENCE (same order as images)\n" + json.dumps(measurements, indent=2) +
+                  "\nRead the images " + ", ".join(p.name for p in pictures) +
+                  "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2))
         execution = invoke(judge, workspace, prompt, review, timeout, pictures, skills=False)
         path = workspace / "judgment.json"
         if not path.exists():
@@ -180,19 +194,25 @@ def independent_judgment(run, brief, agent, timeout):
                 assert all(type(judgment[label][axis]) is int and 0 <= judgment[label][axis] <= 4 for axis in AXES)
             assert judgment["preference"] in ("A", "B", "tie")
             assert isinstance(judgment["reason"], str)
+            assert isinstance(judgment.get("conventions"), dict)
         except (ValueError, KeyError, TypeError, AssertionError):
             return {**execution, "status": "unverified", "reason": "Invalid judgment schema."}
     baseline_label = "A" if candidate_label == "B" else "B"
     return {**execution, "execution_status": execution["status"], "status": "judged", "baseline": judgment[baseline_label], "candidate": judgment[candidate_label],
             "preference": "candidate" if judgment["preference"] == candidate_label else "baseline" if judgment["preference"] == baseline_label else "tie",
-            "reason": judgment["reason"]}
+            "reason": judgment["reason"],
+            "baseline_conventions": judgment.get("conventions", {}).get(baseline_label),
+            "candidate_conventions": judgment.get("conventions", {}).get(candidate_label)}
 
 
-def accepted(revision, baseline, candidate, judgment):
+def accepted(revision, baseline, candidate, judgment, conventions=None):
     if not (revision["changed"] and revision["critique"] and revision.get("critique_valid", True) and
             revision.get("critique_before_edit", True) and revision.get("status") == "completed" and baseline["passed"] and candidate["passed"]):
         return False
     if judgment.get("preference") != "candidate" or judgment.get("execution_status", "completed") != "completed":
+        return False
+    if not convention_gate(revision.get("convention_audit"), judgment.get("candidate_conventions"),
+                           candidate, conventions)["passed"]:
         return False
     scores_before, scores_after = judgment["baseline"], judgment["candidate"]
     if sum(scores_after.values()) <= sum(scores_before.values()):
@@ -244,6 +264,19 @@ def gallery(study, entries):
                 pass
         observations = "".join(f'<li>{html.escape(str(issue.get("observation", "")))}</li>' for issue in issues if isinstance(issue, dict))
         details = f'<details><summary>Self-Critique</summary><ul>{observations}</ul></details>' if observations else ""
+        gate = item.get("convention_gate")
+        if gate:
+            reasons = "".join(f"<li>{html.escape(reason)}</li>" for reason in gate["reasons"])
+            dispositions = []
+            for label, audit in (("Designer", item["revision"].get("convention_audit")),
+                                 ("Independent Review", verdict.get("candidate_conventions"))):
+                if not isinstance(audit, dict):
+                    continue
+                for ident, entry in audit.items():
+                    if isinstance(entry, dict) and entry.get("status") != "pass":
+                        message = f'{label} — {ident.replace("_", " ").title()} ({entry.get("status", "").replace("_", " ").title()}). {entry.get("evidence", "")} {entry.get("reason", "")}'
+                        dispositions.append(f"<li>{html.escape(message)}</li>")
+            details += f'<details><summary>Convention Review ({ "Pass" if gate["passed"] else "Unresolved" })</summary><ul>{reasons}{"".join(dispositions)}</ul></details>'
         groups.append(f'<article><h2>{html.escape(item["brief"].replace("-", " ").title())} <span class="agent">{html.escape(item["agent"].title())}</span></h2><div class="status">{states}{score_line}</div><div class="pair">{"".join(cards)}</div><p>{detail}</p>{details}</article>')
     style = """
     *{box-sizing:border-box}body{font:15px/1.5 system-ui;color:#202e3f;background:#e8edf4;margin:0}
@@ -264,6 +297,7 @@ def gallery(study, entries):
 def review_study(args):
     study = args.study.resolve()
     briefs = {row["id"]: row for row in json.loads((study / "study.json").read_text())["cases"]}
+    conventions = load_conventions(study / "snapshot")
     entries = []
     for path in sorted(study.glob("*/*/revision.json")):
         revision = json.loads(path.read_text())
@@ -291,14 +325,16 @@ def review_study(args):
         print(f"Replay {entry['brief']}/{entry['agent']}: {entry['baseline']['passed']} -> {entry['candidate']['passed']}", flush=True)
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {pool.submit(independent_judgment, study / item["brief"] / item["agent"],
-                   briefs[item["brief"]], item["agent"], args.timeout): item for item in entries}
+                   briefs[item["brief"]], item["agent"], args.timeout, conventions): item for item in entries}
         for future in as_completed(futures):
             item = futures[future]
             try:
                 item["judgment"] = future.result()
             except Exception as error:
                 item["judgment"] = {"status": "unverified", "reason": str(error)[:800]}
-            item["accepted"] = accepted(item["revision"], item["baseline"], item["candidate"], item["judgment"])
+            item["convention_gate"] = convention_gate(item["revision"].get("convention_audit"),
+                item["judgment"].get("candidate_conventions"), item["candidate"], conventions)
+            item["accepted"] = accepted(item["revision"], item["baseline"], item["candidate"], item["judgment"], conventions)
             selected = study / "selected" / item["brief"] / item["agent"]
             selected.mkdir(parents=True, exist_ok=True)
             phase = "after" if item["accepted"] else "before"

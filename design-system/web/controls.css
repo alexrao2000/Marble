@@ -27,6 +27,95 @@
   background: var(--ds-surface-raised);
 }
 
+.ds-select {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  color: inherit;
+}
+.ds-select > select {
+  box-sizing: border-box;
+  appearance: none;
+  inline-size: 100%;
+  padding-inline-end: calc(var(--ds-space-3) + 16px + var(--ds-space-2));
+  color: inherit;
+  cursor: pointer;
+}
+.ds-select > select:disabled { cursor: default; }
+.ds-chevron {
+  display: block;
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  pointer-events: none;
+}
+.ds-select > .ds-chevron {
+  position: absolute;
+  inset-inline-end: var(--ds-space-3);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+.ds-select:has(select:disabled) > .ds-chevron { opacity: .55; }
+
+.ds-icon {
+  display: block;
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+}
+.ds-icon-label, .ds-icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+.ds-icon-label { inline-size: 20px; block-size: 20px; }
+.ds-icon-button {
+  min-inline-size: var(--ds-control-height);
+  min-block-size: var(--ds-control-height);
+  padding: var(--ds-space-2);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-surface-raised);
+  cursor: pointer;
+}
+.ds-tooltip {
+  position: absolute;
+  z-index: var(--ds-menu-layer, 30);
+  inset-block-start: calc(100% + 4px);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+  width: max-content;
+  max-width: 180px;
+  padding: 4px 8px;
+  border: 1px solid var(--ds-line);
+  border-radius: 4px;
+  background: var(--ds-surface-raised);
+  color: var(--ds-ink);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+:is(.ds-icon-label, .ds-icon-button):is(:hover, :focus, :focus-within) > .ds-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+.ds-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .ds-choice {
   appearance: auto;
   flex: none;
@@ -85,6 +174,8 @@
 }
 
 @media (forced-colors: active) {
+  .ds-select > select { appearance: auto; }
+  .ds-select > .ds-chevron { display: none; }
   .ds-choice-row:has(> .ds-choice:focus-visible), .ds-choice-chip:has(> .ds-choice:focus-visible) {
     outline-color: Highlight;
   }

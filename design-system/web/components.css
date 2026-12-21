@@ -63,27 +63,21 @@
 
 .ds-search-native { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
 .ds-search-trigger.ds-field {
-  position: relative;
-  padding-inline-end: 2em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
   color: inherit;
   font: inherit;
   text-align: start;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap;
   cursor: pointer;
 }
 .ds-search-trigger:disabled { opacity: .55; cursor: default; }
-.ds-search-trigger::after {
-  content: "";
-  position: absolute;
-  inset-inline-end: 13px;
-  inset-block-start: 50%;
-  width: 7px;
-  height: 7px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-72%) rotate(45deg);
+.ds-search-trigger .ds-select-value {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ds-search-menu {
   box-sizing: border-box;

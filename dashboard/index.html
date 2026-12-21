@@ -16,7 +16,10 @@
       >
       <div class="top-right">
         <span class="local"><span></span> Local data</span
-        ><button id="refresh" class="ds-focus">Refresh</button>
+        ><button id="refresh" class="ds-icon-button ds-focus" aria-label="Refresh">
+          <svg class="ds-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M13 6a5.1 5.1 0 1 0 .15 3.7M13 2.5V6H9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="ds-tooltip" aria-hidden="true">Refresh</span>
+        </button>
       </div>
     </header>
     <main>
@@ -27,18 +30,21 @@
         </div>
         <div class="filters">
           <label
-            >Period<select class="ds-field" id="period">
+            ><span class="ds-icon-label" role="img" aria-label="Period" tabindex="0">
+                <svg class="ds-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="11" height="10" rx="1.5" fill="none" stroke="currentColor"/><path d="M5 2v4m6-4v4M3 7h10" stroke="currentColor" fill="none" stroke-linecap="round"/></svg>
+                <span class="ds-tooltip" aria-hidden="true">Period</span>
+              </span><span class="ds-select"><select class="ds-field" id="period" aria-label="Period">
               <option value="30">Last 30 days</option>
               <option value="7">Last 7 days</option>
               <option value="90">Last 90 days</option>
               <option value="all">All time</option>
-            </select></label
+            </select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label
           ><label
-            >Agent<select class="ds-field" id="agent">
+            >Agent<span class="ds-select"><select class="ds-field" id="agent">
               <option value="all">All agents</option>
               <option value="claude">Claude Code</option>
               <option value="codex">Codex</option>
-            </select></label
+            </select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label
           >
         </div>
       </div>
@@ -57,12 +63,12 @@
           </div>
           <div class="access-filters">
             <label
-              >File type<select class="ds-field" id="access-kind">
+              >File type<span class="ds-select"><select class="ds-field" id="access-kind">
                 <option value="all">All files</option>
                 <option value="index">Indexes</option>
                 <option value="memory">Memories</option>
                 <option value="instruction">Instructions</option>
-              </select></label
+              </select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label
             >
             <label
               >Find file<input
@@ -116,6 +122,33 @@
               Tasks group prompt submissions by their native turn ID where
               available.
             </p>
+          </div>
+        </div>
+      </section>
+      <section class="panel skill-panel" aria-labelledby="skill-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="skill-heading">Skill Usage</h2>
+            <p id="skill-summary" role="status"></p>
+          </div>
+          <label class="skill-search">Find Skill<input class="ds-field" id="skill-search" type="search" placeholder="Search skills" /></label>
+        </div>
+        <div class="skill-grid">
+          <div>
+            <h3>By Skill</h3>
+            <div class="access-table-wrap">
+              <table class="access-table skill-table">
+                <thead>
+                  <tr><th scope="col">Skill</th><th scope="col">Total</th><th scope="col" title="Successful native Skill tool calls">Native</th><th scope="col" title="Distinct observed skill reads by turn and model">Observed</th><th scope="col">By Model</th></tr>
+                </thead>
+                <tbody id="skill-rows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3>By Model</h3>
+            <div id="skill-models"></div>
+            <p class="caption">Native invocations count successful skill calls. Observed uses infer activation from explicit SKILL.md reads, once per skill, turn and model. Unobserved skills display zero.</p>
           </div>
         </div>
       </section>
@@ -184,14 +217,14 @@
             <p>Evaluation ledger · all agents</p>
           </div>
           <label class="outcome-label"
-            >Outcome<select class="ds-field" id="outcome">
+            >Outcome<span class="ds-select"><select class="ds-field" id="outcome">
               <option value="all">Any outcome</option>
               <option>helped</option>
               <option>did-not-help</option>
               <option>inconclusive</option>
               <option>recurred</option>
               <option>pending</option>
-            </select></label
+            </select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label
           >
         </div>
         <div id="outcomes" class="outcomes"></div>

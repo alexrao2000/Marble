@@ -86,10 +86,13 @@ def install_hook(path, agent):
     hooks = data.setdefault("hooks", {})
     summary_script = str(ROOT / "scripts/memory-use.py")
     access_script = str(ROOT / "scripts/marble_access.py")
+    reader_matcher = "Read|Grep|Bash|mcp__filesystem__read_file|mcp__filesystem__read_text_file"
+    if agent == "claude":
+        reader_matcher += "|Skill"
     specs = [("SessionStart", summary_script, "start", None, 10),
              ("SessionEnd", summary_script, "log", None, 3 if agent == "codex" else 10),
              ("UserPromptSubmit", access_script, None, None, 3),
-             ("PostToolUse", access_script, None, "Read|Grep|Bash|mcp__filesystem__read_file|mcp__filesystem__read_text_file", 3)]
+             ("PostToolUse", access_script, None, reader_matcher, 3)]
     if agent == "claude":
         specs.extend((("InstructionsLoaded", access_script, None, None, 3),
                       ("Stop", access_script, None, None, 3)))
@@ -117,7 +120,10 @@ def install_hook(path, agent):
 
 def install_skills(root, target, migrate):
     target.mkdir(parents=True, exist_ok=True)
-    sources = [ROOT / "skills/marble-init"] + [p for p in sorted((root / "skills").glob("*")) if (p / "SKILL.md").is_file()]
+    personal = [p for p in sorted((root / "skills").glob("*")) if (p / "SKILL.md").is_file()]
+    personal_names = {p.name for p in personal}
+    builtins = ("marble-init", "compact-metadata", "aligned-dropdowns")
+    sources = [ROOT / "skills" / name for name in builtins if name not in personal_names] + personal
     for source in sources:
         destination = target / source.name
         if destination.is_symlink() and destination.resolve() == source:

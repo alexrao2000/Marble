@@ -25,7 +25,9 @@ FILES = {"/": (ASSETS / "index.html", "text/html; charset=utf-8"),
 
 def data(root=None, log=LOG, access_log=ACCESS_LOG, title_index=None):
     root = root or state_root(required=False)
-    access = dashboard_events(access_log, title_index)
+    events = dashboard_events(access_log, title_index)
+    access = [row for row in events if row["event"] != "skill"]
+    skills = [row for row in events if row["event"] == "skill"]
     native_sessions = {row["session"] for row in access}
     maintenance = {}
     rows = []
@@ -37,7 +39,7 @@ def data(root=None, log=LOG, access_log=ACCESS_LOG, title_index=None):
                                                   "maintenance", "index_bytes", "index_measurement", "lookup_timing")}
         summary["native_tracking"] = session in native_sessions
         rows.append(summary)
-    for event in access:
+    for event in events:
         event["maintenance"] = maintenance.get(event["session"])
     changes = load_history(ROOT / "evaluations/history.jsonl")
     personal = root / "evidence/history.jsonl"
@@ -49,8 +51,10 @@ def data(root=None, log=LOG, access_log=ACCESS_LOG, title_index=None):
             index = budget(root / name)
             index["path"] = name
             indexes.append(index)
+    catalog = sorted({path.parent.name for base in (root, ROOT) for path in (base / "skills").glob("*/SKILL.md")})
     return {"generated": datetime.now(timezone.utc).isoformat(), "sessions": rows, "changes": changes,
-            "indexes": indexes, "access": access, "personal": root != ROOT}
+            "indexes": indexes, "access": access, "skills": skills, "skill_catalog": catalog,
+            "personal": root != ROOT}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -93,6 +97,7 @@ def main():
     args = parser.parse_args()
     if args.catch_up:
         subprocess.run([sys.executable, str(ROOT / "scripts/memory-use.py"), "catch-up"], check=True)
+        subprocess.run([sys.executable, str(ROOT / "scripts/marble_skill_use.py")], check=True)
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as http:
         print(f"Marble dashboard: http://127.0.0.1:{http.server_port}", flush=True)
         http.serve_forever()

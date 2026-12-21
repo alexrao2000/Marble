@@ -16,6 +16,8 @@ export function createSearchableSelect(select, { label, placeholder = 'Search op
   trigger.setAttribute('aria-haspopup', 'listbox');
   trigger.setAttribute('aria-expanded', 'false');
   trigger.setAttribute('aria-controls', `${id}-list`);
+  trigger.innerHTML = '<span class="ds-select-value"></span><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const triggerValue = trigger.querySelector('.ds-select-value');
 
   const menu = document.createElement('div');
   menu.className = 'ds-search-menu';
@@ -112,8 +114,8 @@ export function createSearchableSelect(select, { label, placeholder = 'Search op
   }
 
   function sync() {
-    trigger.textContent = select.selectedOptions[0]?.label ?? '';
-    trigger.setAttribute('aria-label', `${name()}${trigger.textContent ? `, ${trigger.textContent}` : ''}`);
+    triggerValue.textContent = select.selectedOptions[0]?.label ?? '';
+    trigger.setAttribute('aria-label', `${name()}${triggerValue.textContent ? `, ${triggerValue.textContent}` : ''}`);
     search.setAttribute('aria-label', `Search ${name()}`);
     trigger.disabled = select.matches(':disabled');
     trigger.setAttribute('aria-invalid', String(select.getAttribute('aria-invalid') === 'true'));

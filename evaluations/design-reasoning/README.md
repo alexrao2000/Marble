@@ -18,6 +18,10 @@ python3 -m http.server 8771 --bind 127.0.0.1 --directory /tmp/design-study
 The runner requires authenticated Claude Code and Codex CLI installations.
 It uses the earlier and current design-system snapshots supplied by Git and
 pins the effort and requested model for each agent across the conditions.
+The isolated comparison disables installed custom skills and hooks, so it
+evaluates design-system guidance and cannot establish native skill invocation
+rates. Test skill effectiveness separately with the installed harness and
+normal agent configuration, recording skill access and model attribution.
 Run outputs remain local. The samples are small, authored development cases;
 provider defaults and native agent behavior may differ. Assess interactions
 against the task list, and compare actual screenshots across products and
@@ -51,6 +55,14 @@ HTML, inline scripts, styles, and data images.
 - **Accessibility and practical quality:** Record any observed clipping,
   unreadable text, nonfunctional action, missing accessible label or violated
   data constraint. Do not trade those failures for visual novelty.
+- **Compact metadata:** Identify applicable repeated dates, times, units, and
+  familiar actions. Exercise the icon label or action using pointer and keyboard
+  focus. Check that the tooltip and accessible name describe the same meaning.
+  Record how many applicable labels pass; unrelated text labels are out of scope.
+- **Dropdown alignment:** At both widths, measure the vertical centers of each
+  rendered chevron and its trigger. Check the trailing inset, text clearance,
+  native keyboard behavior and popup alignment. Record pass, fail, or no
+  dropdown present. A native arrow with unavailable bounds remains unverified.
 
 Treat the design ratings as reviewer judgments. This small controlled
 development study can establish whether the workflow was exercised and reveal

@@ -83,4 +83,8 @@ another recent project, decide which aesthetic dimensions can change and draw
 again. Confirm the concept supports its intended workflow using representative
 data, keyboard access, and readable states. Use the [foundations](README.md#foundations)
 and [controls](README.md#controls) for the shared interaction requirements.
+Review compact metadata and familiar actions with the `compact-metadata` skill.
+For every dropdown, use `aligned-dropdowns` and check the chevron and trigger
+bounds at both widths. Record any applicable check that fails alongside the
+design evaluation instead of substituting a screenshot impression.
 Record the selected concept, sample seed, and reason with the implementation.

@@ -50,6 +50,8 @@ typography, and component styles.
   beside the date when that conveys the meaning. Make the meaning available to
   assistive technology and to people using keyboard or touch. Keep an explicit
   label or currency code when the scope or unit would otherwise be ambiguous.
+  Apply the [compact metadata pattern](web/components.md#compact-metadata-and-icon-actions)
+  and use the `compact-metadata` skill when building or reviewing such UI.
 - Keep one primary action per panel. Put frequent choices in the main workflow
   and setup controls in settings.
 - Use copy for information, navigation, actions, and status. Remove promotional
@@ -113,6 +115,9 @@ typography, and component styles.
   touch access to the same information.
 - Align dropdowns to their trigger, and keep the label and chevron centered
   vertically. Offer search and keyboard navigation when the options are long.
+  Use the [select pattern](web/components.md#native-select) and the
+  `aligned-dropdowns` skill for new dropdowns or dropdown alignment fixes.
+  Verify the actual icon and trigger bounds at normal and narrow widths.
 - Keep visual encoding, data scope, and period independently adjustable.
   Preserve a filter while browsing away from it. When a changed parent scope
   invalidates a dependent choice, clear it. Let users click an optional active

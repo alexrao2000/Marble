@@ -345,6 +345,13 @@ def main(argv=None):
             record = with_snapshot((summarize_codex if args.agent == "codex" else summarize)(path, root))
             if record:
                 append(LOG, record)
+            # Native session completion also captures skill reads that were
+            # executed through the desktop's nested tool interface.
+            from marble_skill_use import record_transcript
+            try:
+                record_transcript(path, "codex" if args.agent == "codex" else "claude")
+            except (OSError, ValueError, TypeError) as error:
+                print(f"Marble skill usage skipped ({type(error).__name__})", file=sys.stderr)
         return 0
     added = 0
     if args.agent in ("claude", "all"):

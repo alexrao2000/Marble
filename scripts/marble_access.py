@@ -47,7 +47,7 @@ def submit(payload, agent, session, log, active):
     # Claude provides a submission boundary; Codex additionally supplies its native turn ID.
     path = active_path(active, agent, session)
     previous = read_json(path, {})
-    turn = payload.get("turn_id") if agent == "codex" else None
+    turn = payload.get("turn_id") if agent == "codex" else payload.get("prompt_id")
     if turn and previous.get("task") == turn:
         return
     task = turn or uuid4().hex
@@ -56,7 +56,8 @@ def submit(payload, agent, session, log, active):
               "project": Path(payload.get("cwd") or "unknown").name,
               "title": title_of(payload) or previous.get("title"), "model": payload.get("model")}
     append_jsonl(log, record)
-    write_json(path, {"task": task, "number": record["number"], "title": record["title"], "open": True})
+    write_json(path, {"task": task, "number": record["number"], "title": record["title"],
+                      "model": record["model"], "open": True})
 
 
 def stop(agent, session, active):
@@ -212,6 +213,57 @@ def observed_paths(payload):
     return [], None
 
 
+def valid_skill(name):
+    return name if isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", name) else None
+
+
+def skill_path(path):
+    # An actual skill entrypoint identifies the skill. A search result or a
+    # reference to the word SKILL.md does not establish that it was loaded.
+    if path.name == "SKILL.md" and "skills" in path.parts[:-2]:
+        return valid_skill(path.parent.name)
+    return None
+
+
+def skill_record(agent, session, task, skill, method, tool_id, model, at=None):
+    identity = f"{agent}:{session}:{tool_id}:skill:{skill}" if tool_id else uuid4().hex
+    return {**event_header(agent, session, "skill"), "id": digest(identity),
+            "at": at or now(), "task": task, "skill": skill, "method": method,
+            "model": model if isinstance(model, str) and model != "<synthetic>" else None}
+
+
+def tool_model(payload, agent, session, active):
+    """Read the nearest native model metadata for a skill call, never its contents."""
+    if isinstance(payload.get("model"), str):
+        return payload["model"]
+    path = payload.get("transcript_path")
+    try:
+        if path:
+            with open(path, "rb") as stream:
+                stream.seek(0, 2)
+                size = stream.tell()
+                stream.seek(max(0, size - 4 * 1024 * 1024))
+                lines = stream.read().splitlines()
+            for line in reversed(lines):
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if agent == "claude" and payload.get("tool_use_id") and event.get("type") == "assistant":
+                    message = event.get("message") or {}
+                    if any(block.get("id") == payload.get("tool_use_id")
+                           for block in message.get("content", []) if isinstance(block, dict)):
+                        return message.get("model")
+                if agent == "codex" and payload.get("turn_id") and event.get("type") == "turn_context":
+                    context = event.get("payload") or {}
+                    if context.get("turn_id") == payload.get("turn_id"):
+                        return context.get("model")
+    except (OSError, TypeError, AttributeError):
+        pass
+    state = read_json(active_path(active, agent, session), {})
+    return state.get("model") if state.get("open") else None
+
+
 def record_accesses(payload, agent, session, root, log, active):
     event = payload.get("hook_event_name")
     if event == "InstructionsLoaded":
@@ -222,6 +274,18 @@ def record_accesses(payload, agent, session, root, log, active):
         paths, method = observed_paths(payload)
         task = task_for(payload, agent, session, active)
     tool_id = payload.get("tool_use_id")
+    if event == "PostToolUse" and successful(payload):
+        native = valid_skill((payload.get("tool_input") or {}).get("skill")) if (
+            agent == "claude" and payload.get("tool_name") == "Skill"
+            and isinstance(payload.get("tool_input"), dict)) else None
+        skills = {name for path in paths if (name := skill_path(path))}
+        if native or skills:
+            model = tool_model(payload, agent, session, active)
+            if native:
+                append_jsonl(log, skill_record(agent, session, task, native, "native-invocation", tool_id, model))
+            else:
+                for name in sorted(skills):
+                    append_jsonl(log, skill_record(agent, session, task, name, "skill-read", tool_id, model))
     for occurrence, path in enumerate(paths):
         resource = classify(path, root, payload)
         if resource is None:
@@ -265,16 +329,38 @@ def read_events(log=LOG):
             for line in stream:
                 try:
                     row = json.loads(line)
-                    if (row.get("event") in ("task", "access") and row.get("agent") in ("claude", "codex")
+                    if (row.get("event") in ("task", "access", "skill") and row.get("agent") in ("claude", "codex")
                             and all(isinstance(row.get(key), str) for key in ("id", "at", "session"))):
                         if row["event"] == "task" and not isinstance(row.get("task"), str):
                             continue
                         if row["event"] == "access" and not all(isinstance(row.get(key), str) for key in ("path", "scope", "kind", "method")):
                             continue
+                        if row["event"] == "skill" and (not valid_skill(row.get("skill")) or
+                                row.get("method") not in ("native-invocation", "skill-read")):
+                            continue
                         events[row["id"]] = row
                 except (ValueError, KeyError, AttributeError):
                     continue
     return sorted(events.values(), key=lambda row: row["at"])
+
+
+def skill_activations(rows):
+    """Count explicit native invocations and at most one inferred load per turn/model/skill."""
+    skills = [row for row in rows if row["event"] == "skill"]
+    def group(row):
+        return (row["agent"], row["session"], row.get("task") or row["id"],
+                row.get("model"), row["skill"])
+    native = {group(row) for row in skills if row["method"] == "native-invocation"}
+    seen = set()
+    result = []
+    for row in skills:
+        key = group(row)
+        if row["method"] == "skill-read":
+            if key in native or key in seen:
+                continue
+            seen.add(key)
+        result.append(row)
+    return result
 
 
 def codex_titles(sessions, index=None):
@@ -295,11 +381,13 @@ def codex_titles(sessions, index=None):
 
 def dashboard_events(log=LOG, title_index=None):
     rows = read_events(log)
+    rows = sorted([row for row in rows if row["event"] != "skill"] + skill_activations(rows),
+                  key=lambda row: row["at"])
     titles = codex_titles({row["session"] for row in rows if row["agent"] == "codex"}, title_index)
     # Keep native IDs local. Short pseudonyms let the browser join events belonging to the same turn.
     for row in rows:
         native_session = row["session"]
-        if row["agent"] == "codex" and not row.get("title"):
+        if row["agent"] == "codex" and row["event"] != "skill" and not row.get("title"):
             row["title"] = titles.get(native_session)
         row["session"] = digest(row["agent"] + ":" + native_session)[:12]
         if row.get("task"):

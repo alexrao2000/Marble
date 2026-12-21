@@ -83,6 +83,8 @@ Open `http://127.0.0.1:8765` for activity by agent, lookup frequency, index budg
 
 The [telemetry module](scripts/marble_telemetry.py) provides shared local JSONL storage for agent adapters. The [native access adapter](scripts/marble_access.py) records per-event task attribution, file scope and version hash into `.private/memory-access.jsonl`. The dashboard displays distinct file loads, direct reads, inferred shell reads, and the tasks that made them. Native session titles are shown when available; uncategorized submissions use their project and turn number. Native Codex session titles are read from its local session index on demand. Raw prompts, shell commands, tool responses, and memory contents are discarded before recording.
 
+The Skill Usage view counts observed skill activations by skill and model. Claude's successful native `Skill` calls count per invocation. Successful explicit `SKILL.md` reads count as inferred activations, deduplicated per skill, task and model and reconciled with native calls. Codex explicit reads provide inferred evidence when native skill invocation events are unavailable. Model attribution uses the native tool or turn context when available. Unknown models and unobserved implicit loads limit coverage. The agent and period filters also apply to skill metrics. Run `python3 scripts/marble_skill_use.py --days 30` to recover recent evidence from local transcripts and merge it into the existing native access log.
+
 The adapters use the [Claude Code hooks reference](https://code.claude.com/docs/en/hooks) and [Codex hooks reference](https://learn.chatgpt.com/docs/hooks).
 
 | Native signal | Claude Code | Codex |

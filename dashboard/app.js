@@ -52,6 +52,7 @@ function startDay() {
       ...data.sessions.map((s) => s.started),
       ...data.changes.map((c) => c.date),
       ...(data.access || []).map((event) => event.at),
+      ...(data.skills || []).map((event) => event.at),
     ]
       .filter(Boolean)
       .sort();
@@ -497,6 +498,64 @@ function renderAccess(from, agent) {
     $("access-tasks").append(item);
   }
 }
+function renderSkills(from, agent) {
+  const query = $("skill-search").value.trim().toLowerCase();
+  const entries = new Map();
+  const matches = (skill) => !query || skill.toLowerCase().includes(query);
+  const makeEntry = () => ({ native: 0, inferred: 0, models: new Map() });
+  for (const skill of data.skill_catalog || []) {
+    if (matches(skill)) entries.set(skill, makeEntry());
+  }
+  const models = new Map();
+  let native = 0, inferred = 0;
+  for (const row of data.skills || []) {
+    if (!row.at || day(row.at) < from || (agent !== "all" && row.agent !== agent) || !matches(row.skill))
+      continue;
+    const entry = entries.get(row.skill) || makeEntry();
+    entries.set(row.skill, entry);
+    if (row.method === "native-invocation") {
+      entry.native++;
+      native++;
+    } else {
+      entry.inferred++;
+      inferred++;
+    }
+    const model = `${labels[row.agent] || row.agent} · ${row.model || "Unknown model"}`;
+    entry.models.set(model, (entry.models.get(model) || 0) + 1);
+    const modelCounts = models.get(model) || { native: 0, inferred: 0, total: 0 };
+    modelCounts[row.method === "native-invocation" ? "native" : "inferred"]++;
+    modelCounts.total++;
+    models.set(model, modelCounts);
+  }
+  $("skill-summary").textContent = `${number.format(native + inferred)} recorded uses · ${number.format(native)} native invocation${native === 1 ? "" : "s"} · ${number.format(inferred)} observed`;
+  clear($("skill-rows"));
+  const sortCounts = (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]);
+  const ordered = [...entries].sort((a, b) =>
+    (b[1].native + b[1].inferred) - (a[1].native + a[1].inferred) || a[0].localeCompare(b[0]));
+  if (!ordered.length) {
+    const row = node("tr");
+    const message = node("td", "No matching skill records.", "empty");
+    message.colSpan = 5;
+    row.append(message);
+    $("skill-rows").append(row);
+  }
+  for (const [skill, entry] of ordered) {
+    const row = node("tr");
+    const modelCell = node("td", null, "skill-model-cell");
+    if (entry.models.size) {
+      for (const [model, count] of [...entry.models].sort(sortCounts))
+        modelCell.append(node("div", `${model} · ${number.format(count)}`));
+    } else {
+      modelCell.textContent = "—";
+    }
+    row.append(node("td", skill), node("td", number.format(entry.native + entry.inferred)),
+      node("td", number.format(entry.native)), node("td", number.format(entry.inferred)), modelCell);
+    $("skill-rows").append(row);
+  }
+  list($("skill-models"), [...models].sort((a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0]))
+    .map(([model, counts]) => [model, number.format(counts.total),
+      `${number.format(counts.native)} native · ${number.format(counts.inferred)} observed`]));
+}
 function render() {
   if (!data) return;
   const from = startDay(),
@@ -535,6 +594,7 @@ function render() {
   renderChart(ordinary, from);
   renderIndexes();
   renderAccess(from, agent);
+  renderSkills(from, agent);
   const opened = {},
     models = {};
   ordinary.forEach((s) => {
@@ -613,6 +673,9 @@ $("clear-access-file").addEventListener("click", () => {
     (item) => item.dataset.fileKey === previous,
   );
   (button || $("access-search")).focus();
+});
+$("skill-search").addEventListener("input", () => {
+  if (data) renderSkills(startDay(), $("agent").value);
 });
 $("refresh").addEventListener("click", refresh);
 refresh();

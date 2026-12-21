@@ -6,6 +6,59 @@ The components use native JavaScript modules and CSS. Copy the files you use int
 
 To run the demo, serve the repository root with `python3 -m http.server 4320 --bind 127.0.0.1` and open [the component gallery](http://127.0.0.1:4320/design-system/web/demo/).
 
+## Compact metadata and icon actions
+
+Use a recognizable symbol beside the value for repeated compact metadata. For
+familiar actions, use a button with an accessible action name and a tooltip
+inside the control. Keep visible text labels where an icon would be ambiguous
+or the action has a consequential result. Meaningful units, scopes and safety
+states remain visible.
+
+```html
+<span class="ds-icon-label" role="img" aria-label="Pickup deadline" tabindex="0">
+  <svg class="ds-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <rect x="2.5" y="4" width="11" height="10" rx="1.5" fill="none" stroke="currentColor"/>
+    <path d="M5 2v4m6-4v4M3 7h10" stroke="currentColor" fill="none" stroke-linecap="round"/>
+  </svg>
+  <span class="ds-tooltip" aria-hidden="true">Pickup deadline</span>
+</span>
+<time datetime="2026-05-12">May 12</time>
+```
+
+The accessible name supplies the label to assistive technology. The duplicate
+visual tooltip becomes visible on focus or hover. For an action use the same
+icon and tooltip inside `button.ds-icon-button.ds-focus` with the actual action
+name. Verify recognizable meaning with the tooltip hidden, focus and hover
+behavior, and label visibility on a narrow screen. Use a noninteractive icon
+for read-only metadata.
+
+## Native select
+
+Keep the native control for ordinary single-choice fields. Put it in a relative
+wrapper and render a 16-pixel chevron centered vertically at the logical end.
+The extra end padding reserves space for the chevron even with long options.
+The native select keeps its options, label, focus and keyboard behavior.
+
+```html
+<label for="period">Period</label>
+<div class="ds-select">
+  <select class="ds-field" id="period">
+    <option>Last 30 days</option>
+    <option>All time</option>
+  </select>
+  <svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+```
+
+At desktop and phone widths, compare the select and chevron's actual bounding
+rectangles. Their vertical centers should differ by at most one CSS pixel, the
+icon should stay inside the control with a consistent logical end inset, and
+the option label should have enough reserved space to avoid overlap. The
+searchable select uses the same fixed-size chevron in a flex row.
+
 ## Chat popover
 
 `createChatPopover(panel, { launcher, minWidth = 300, minHeight = 280, margin = 16 })` takes a labeled panel and a launcher button. Give the panel a heading referenced by `aria-labelledby`. Mark the move surface with `data-chat-drag` and a close button with `data-chat-close`. Use a body-level panel so an ancestor's overflow or transform does not clip the fixed position. The panel works with scrolling content and stays interactive alongside the surrounding page.

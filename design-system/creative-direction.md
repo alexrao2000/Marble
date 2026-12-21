@@ -75,6 +75,24 @@ comparison should remain visible beside its source while the user changes
 selection. Verify this at a realistic viewport, even if the original passed
 its local control checks.
 
+Before the first implementation pass, record a short decision summary that
+links each consequential observation to a proposed treatment and a way to
+check it. Include the primary task and its adjacent context, what information
+can be combined or disclosed, the large-area depth and lighting relationships,
+and the semantic roles of the text (identity, measurement, action, metadata,
+instruction or source content). Decide how each role should look across the
+whole screen. Remove redundant words or move useful secondary explanations to
+contextual help. Compare competing compositions at this stage, using a quick
+sketch or structural description when sufficient. Implement the chosen
+composition coherently in one pass, then replay and critique the actual
+result. Retain evidence-based decisions and failed hypotheses as concise
+records for the next iteration.
+
+When a relevant earlier decision record already exists, check its premises
+against the current product and reuse the applicable decisions. Read only
+the guidance needed to resolve remaining uncertainties, then move into the
+implementation. Revisit a decision when its evidence or the task changes.
+
 ## Sample aesthetic choices
 
 User preferences, existing brand constraints, accessibility, interaction

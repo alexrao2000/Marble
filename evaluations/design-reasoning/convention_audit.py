@@ -20,7 +20,10 @@ def audit_instructions(conventions, surfaces=()):
         "(required for every status other than pass; exceptions must describe the competing product "
         "need and why the usual convention is less appropriate). A general design score cannot "
         "substitute for a disposition. Never claim hover, keyboard, or asynchronous transitions "
-        "were verified from a still screenshot."
+        "were verified from a still screenshot. For surface depth, identify the rendered "
+        "relationships between the main working regions and their supporting plane or recesses. "
+        "For metadata hierarchy, cite adjacent text roles and how their treatment distinguishes "
+        "them. A list of CSS properties or polished individual controls is insufficient evidence."
     )
     if surfaces:
         instructions += (" Also include a surface_audits object keyed by " + ", ".join(surfaces) +

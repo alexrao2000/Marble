@@ -75,6 +75,40 @@ HTML, inline scripts, styles, and data images.
 
 ## Autonomous critique and revision
 
+### Historical dashboard shortcut study
+
+`shortcut_study.py` captures the first dashboard and a current revision using
+one synthetic fixture. It measures initial co-visibility, direct access to
+improvements, document height, overflow, and three common tasks. Later
+instrumentation capabilities are outside this historical comparison. Supply
+an existing prototype to evaluate it on the identical common tasks:
+
+```sh
+python3 evaluations/design-reasoning/shortcut_study.py \
+  --out .private/design-evaluations/historical-shortcut \
+  --candidate direct /path/to/frozen/dashboard-source
+```
+
+With `--run-agents`, the conventions-only and reasoning-first conditions use
+the same native designer, frozen source and guidance, screenshot and timeout.
+The latter records observations, predicted structural changes, and verification
+conditions before editing. The result records changed files and native
+completion status independently of browser success. A timeout on an unchanged
+baseline may pass the shared browser tasks; it does not establish improvement.
+The held-out current UI is rendered as a reference and is not supplied to
+either designer. Direct follow-through may reuse a completed decision record,
+but a comparison of time savings requires instrumenting the authoring time of
+that follow-through as well as native execution time. Browser success alone
+cannot establish subjective visual compliance.
+
+To test a native handoff that bypasses repeated discovery, supply
+`--decision-record /path/to/decision-record.json` with a fresh output directory
+and the same `--guidance-ref` and `--timeout`. The native designer receives the
+explicit decisions, relevant convention registry, and frozen source directly;
+it still has to implement and replay the actual UI. This is a separate
+condition because its input and available time differ from the initial
+problem-solving pass.
+
 Replay an agent's own previously rendered design without supplying user
 feedback. Each session receives the unchanged implementation, its original
 brief, and real screenshots. It writes a structured critique before changing

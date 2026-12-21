@@ -84,6 +84,16 @@ typography, and component styles.
   Use restrained lighting, tonal contrast, shadows, or perspective when they
   communicate hierarchy, interactivity, or an actual spatial relationship.
   Preserve legibility and a coherent product-specific visual direction.
+
+  Define the relationships of the large working regions first. Choose a
+  consistent direction of light and identify the supporting plane, primary
+  working surface, secondary controls, recessed evidence, and active or
+  selected elements where they apply. Give each role an intentional material,
+  edge treatment, light-facing and shadow-facing contrast. Small bevels on
+  icons or buttons alone cannot establish a spatial hierarchy. Check the full
+  rendered screen at its normal size and at a reduced overview scale: the
+  primary surface, supporting regions and recesses should still be distinct.
+  Deliberately explain any large region whose flat treatment serves the task.
 - Keep titles, labels, help, and status distinct. Use a short label when space
   is tight. Let titles wrap where there is room. Keep compact labels and values
   on one line and clip cleanly.

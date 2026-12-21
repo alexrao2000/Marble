@@ -702,6 +702,154 @@ summary:focus-visible {
   }
 }
 
+/* Group session identity above the compact roles of its recorded access columns. */
+.access-map {
+  margin: 0 0 28px;
+  padding: 16px 0 20px;
+  border-block: 1px solid var(--line);
+}
+.access-map-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.access-map-heading h3 { margin: 0; }
+.access-map-wrap {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.access-map-wrap:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.access-map-table {
+  --map-file-width: 185px;
+  --map-data-width: 112px;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: calc(var(--map-file-width) + var(--map-columns) * var(--map-data-width));
+  table-layout: fixed;
+  font-size: 12px;
+}
+.access-map-file-col { width: var(--map-file-width); }
+.access-map-data-col { width: var(--map-data-width); }
+.access-map-table th,
+.access-map-table td {
+  padding: 9px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.access-map-table thead th {
+  color: var(--ink);
+  font-weight: 550;
+  vertical-align: top;
+}
+.access-map-table .access-map-session {
+  text-align: left;
+  padding: 12px 13px 9px;
+  border-inline-end: 1px solid var(--line);
+  background: linear-gradient(155deg, #f8fbff, #e1ebfa);
+}
+.access-map-session-label.help-icon {
+  display: block;
+  color: var(--ink);
+  margin: 0;
+  font-weight: 650;
+  cursor: help;
+}
+.access-map-session-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  font-size: 13px;
+  line-height: 1.35;
+  min-height: 2.7em;
+}
+.access-map-session .timestamp {
+  display: block;
+  font-size: 10px;
+  margin-top: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.access-map-table .access-map-role {
+  font-size: 11px;
+  padding: 6px 5px;
+  vertical-align: top;
+  background: #eef4fd;
+  color: var(--muted);
+}
+.access-map-role .ds-icon-label {
+  display: inline-flex;
+  vertical-align: middle;
+  color: var(--accent);
+}
+.access-map-turn { display: inline-block; vertical-align: middle; white-space: nowrap; }
+.access-map-alternate-name.help-icon {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 10px;
+}
+.access-map-table .session-end { border-inline-end: 1px solid var(--line); }
+.access-map-table .access-map-file {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--panel);
+  text-align: left;
+  padding: 9px 11px;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  z-index: 1;
+  border-inline-end: 1px solid var(--line);
+  font-weight: 550;
+}
+.access-map-table thead .access-map-file { vertical-align: bottom; }
+.access-map-file-name.help-icon {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  margin: 0;
+  font-weight: 600;
+}
+.access-map-file-directory {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.access-map-cell {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 34px;
+  padding: 4px 8px;
+  background: var(--accent-light);
+  border: 1px solid #a9bde2;
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  border-radius: 4px;
+}
+.access-map-cell:hover,
+.access-map-cell:focus-visible { background: var(--accent); color: white; }
+.access-map-zero { color: var(--muted); font-variant-numeric: tabular-nums; }
+.access-map-table .help-icon .ds-tooltip { overflow-wrap: break-word; }
+@media (max-width: 460px) {
+  .access-map-table { --map-file-width: 128px; --map-data-width: 100px; }
+}
+
 .skill-panel { margin-bottom: 16px; }
 .skill-panel h3 { font-size: 14px; margin: 0 0 10px; font-weight: 650; }
 .skill-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; }

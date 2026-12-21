@@ -34,6 +34,15 @@ python3 evaluations/design-reasoning/skill_study.py --previous .private/design-e
 python3 -m http.server 8776 --bind 127.0.0.1 --directory /tmp/design-skills-review
 ```
 
+For a focused test of visual distinction, add `--contrast` and repeat `--brief`
+for the selected products. This gives both models the same seeded, nonrepeating
+large-area family draw while retaining the product-specific composition task.
+Build a matched comparison with `contrast_gallery.py --previous STUDY --study
+REPLAY --out GALLERY`. Capture each prototype at the same desktop viewport into
+`GALLERY/shots/AGENT-BRIEF-GENERATION.jpg`, then regenerate the gallery. Add
+review notes in `REPLAY/contrast-review.json`. Compare the whole-screen pairs
+at thumbnail scale; keep the earlier study frozen.
+
 The runner freezes the guide and two skills into the study directory and
 installs project-local copies using the native Claude and Codex mechanisms.
 Native sessions provide successful skill calls and explicit file-read evidence.
@@ -75,9 +84,14 @@ HTML, inline scripts, styles, and data images.
   domain relationship and directly supports a listed decision.
 - **Visual distinction:** Compare product pairs within each agent and
   condition, after rendering at the same viewport. Count a pair as distinctly
-  designed when several dimensions differ (composition, typography, palette,
-  shape or surface treatment), including an obvious layout or treatment
-  difference. Report the reviewed pairs and qualitative evidence.
+  designed only if the overall thumbnail silhouette and dominant working
+  surfaces differ convincingly when viewed without product titles or accents.
+  Compare the primary interaction's placement, size and shape, major content
+  region arrangement, and large-area surface tone. Typography, color and
+  decorative accents can reinforce a distinct composition. Compare whole
+  screens at a fixed desktop viewport and report the reviewed pairs and
+  qualitative evidence. A component-level compliance score cannot establish
+  product-level visual distinction.
 - **Sampler use:** A candidate should preserve its input design brief and
   sampled profile. Inspect output and native execution evidence, and check
   that the chosen direction retains the recorded constraints.
@@ -104,6 +118,11 @@ HTML, inline scripts, styles, and data images.
 - **Content hierarchy:** Review how related names, dates, values, and prose are
   distinguished by typography, color, and grouping. Check the consistency of
   equivalent fields across records and whether the treatment fits the theme.
+  Test short and long identities together. Shared identity should appear once
+  across related columns or rows, headings have aligned starting edges and
+  bounded readable wrapping, child roles remain distinguishable, and full
+  identities are available on focus or hover. Verify narrow-screen scrolling
+  stays within the comparison.
 - **Dropdown alignment:** At both widths, measure the vertical centers of each
   rendered chevron and its trigger. Check the trailing inset, text clearance,
   native keyboard behavior and popup alignment. Record pass, fail, or no

@@ -73,6 +73,12 @@ typography, and component styles.
   a formatted date can use quieter tabular numerals, and a longer note can sit
   in a related inset container. Preserve proper names, content, and data as
   supplied. Use semantic colors consistently.
+- Group repeated labels by their shared entity. Give the identity a single
+  heading and distinguish its related roles using a short label, an icon with
+  an accessible tooltip, or a quiet metadata line. Size columns for realistic
+  content and keep readable alignment at narrow widths. Use bounded wrapping
+  and expose full text on focus or hover, with internal scrolling when a
+  comparison needs more space. Avoid narrow stacks of words and repeated names.
 - Establish meaningful visual depth with a background plane, raised task
   surfaces, inset controls or data regions, and clear focus/selection layers.
   Use restrained lighting, tonal contrast, shadows, or perspective when they

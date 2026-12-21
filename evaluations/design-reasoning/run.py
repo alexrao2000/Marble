@@ -65,7 +65,7 @@ def command(agent, workspace, skills=False, session_id=None):
     ]
 
 
-def run_one(brief, agent, condition, output, timeout, snapshot=None):
+def run_one(brief, agent, condition, output, timeout, snapshot=None, family=None):
     run = output / brief["id"] / agent / condition
     run.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="marble-design-study-") as temp:
@@ -79,7 +79,13 @@ def run_one(brief, agent, condition, output, timeout, snapshot=None):
             archive_design_system(REVISIONS[condition], workspace)
         (workspace / "AGENTS.md").write_text(INSTRUCTIONS)
         (workspace / "brief.json.input").write_text(json.dumps(brief, indent=2))
-        prompt = INSTRUCTIONS + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
+        prompt = INSTRUCTIONS
+        if family:
+            prompt += (f"\nThe shared reproducible visual-family draw for this product is {family}. "
+                       "Use it as the dominant screen treatment unless it conflicts with a supplied constraint. "
+                       "Document any evidence-based rejection. Reason about the primary working surface and the "
+                       "whole-screen composition before arranging components. Record the composition and family in design-notes.md.\n")
+        prompt += "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
         (run / "prompt.txt").write_text(prompt)
         session_id = str(uuid.uuid4()) if agent == "claude" and skills else None
         started = time.monotonic()
@@ -121,7 +127,7 @@ def run_one(brief, agent, condition, output, timeout, snapshot=None):
         result = {"brief": brief["id"], "agent": agent, "condition": condition,
                   "requested_model": MODELS[agent], "effort": "medium",
                   "revision": "frozen working snapshot" if skills else REVISIONS[condition], "status": status, "exit_code": exit_code,
-                  "skills_enabled": skills,
+                  "skills_enabled": skills, "visual_family_draw": family,
                   "seconds": round(time.monotonic() - started, 1),
                   "prototype": (run / "index.html").exists(),
                   "notes": (run / "design-notes.md").exists(),
@@ -137,9 +143,12 @@ def main():
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--timeout", type=int, default=600)
     parser.add_argument("--skills", action="store_true", help="Run the four matched briefs with native project skills and current frozen guidance")
+    parser.add_argument("--contrast", action="store_true", help="Use a reproducible, nonrepeating draw of large-area visual families for the skill study")
     args = parser.parse_args()
     if args.workers < 1 or args.timeout < 1:
         parser.error("Workers and timeout must be positive.")
+    if args.contrast and not args.skills:
+        parser.error("Contrast draws require the current skills snapshot.")
     briefs = json.loads(BRIEFS.read_text())
     if args.brief:
         briefs = [brief for brief in briefs if brief["id"] in args.brief]
@@ -155,12 +164,21 @@ def main():
             shutil.copytree(ROOT / "design-system", snapshot / "design-system")
             for name in ("compact-metadata", "aligned-dropdowns"):
                 shutil.copytree(ROOT / "skills" / name, snapshot / "skills" / name)
+    families = {}
+    if args.contrast:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("frozen_direction", snapshot / "design-system/direction.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        families = module.sample_families([brief["id"] for brief in briefs], "marble-contrast-2026-12-20",
+                                         ("light-chromatic", "dark-chromatic", "split-contrast", "dark-neutral"))
+        print(f"Visual family draw: {families}", flush=True)
     jobs = [(brief, agent, condition) for brief in briefs for agent in MODELS for condition in conditions]
     random.Random(717).shuffle(jobs)
     jobs = [job for job in jobs if not (output / job[0]["id"] / job[1] / job[2] / "result.json").exists()]
     print(f"Running {len(jobs)} isolated native sessions.", flush=True)
     with ThreadPoolExecutor(max_workers=args.workers) as executor:
-        futures = [executor.submit(run_one, *job, output, args.timeout, snapshot) for job in jobs]
+        futures = [executor.submit(run_one, *job, output, args.timeout, snapshot, families.get(job[0]["id"])) for job in jobs]
         for future in as_completed(futures):
             result = future.result()
             print(json.dumps(result), flush=True)

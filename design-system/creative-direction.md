@@ -20,6 +20,16 @@ designers can use the same workflow.
 4. Select a concept on its usefulness, feasibility, accessibility, and cost.
    A conventional list or table is a valid choice when that best serves the task.
 
+Before styling, sketch the whole screen at thumbnail scale. Name the one
+dominant working surface, its placement and approximate screen area, the
+secondary controls, and the principal interaction. Derive the composition
+from the work: a spatial task can have a full-screen network with attached
+inspection controls; editing can use a focused reading canvas with contextual
+tools; physical allocation can use a manipulable rack. Compare at least two
+different arrangements, including the default panel layout if appropriate.
+Choose the one that makes the product's work most immediately recognizable.
+The title and logo alone cannot supply the product identity.
+
 ## Sample aesthetic choices
 
 User preferences, existing brand constraints, accessibility, interaction
@@ -28,6 +38,22 @@ fixed requirements. Within them, consider several visual treatments of each
 concept. Deliberately vary the palette, typography, surface treatment, shape,
 and density. These choices should provide coherent alternatives and can be
 sampled reproducibly.
+
+Screen large-area visual families against the actual constraints before you
+sample colors and texture. The native `sample_families` function can make a
+repeatable draw across product identities from light-chromatic, dark-chromatic,
+split-contrast, dark-neutral, and light-neutral families. A family describes
+the dominant fields and surfaces across the screen, not the accent color.
+For a single new product, pass its identity in a one-element list. For a cohort
+of unrelated products, make one draw for the cohort so families do not repeat
+until needed. Exclude unsuitable families for actual brand, readability, or
+environment constraints. The draw is a starting treatment to interpret through
+the product's own material, typography and interaction. Record why a family
+was rejected if it conflicts with evidence or the user's constraints.
+Choose the composition through product reasoning; sample the compatible visual
+treatment. Routine changes retain the existing visual identity.
+
+For a reproducible draw, run `python3 design-system/direction.py --seed PROJECT-IDENTITY --product PROJECT-IDENTITY`. Repeat `--product` for a cohort and `--family` to supply the screened family choices.
 
 Prepare a JSON brief with an intent, constraints, and at least two directions.
 The direction's reason and interaction describe the reasoning above. Its
@@ -77,10 +103,15 @@ Never put the sampler in the rendered application's update or reload path.
 
 ## Check the result
 
-Compare the rendered candidates at desktop and phone widths. Look at layout,
-silhouette, typography, palette, and surfaces together. If the result looks like
-another recent project, decide which aesthetic dimensions can change and draw
-again. Confirm the concept supports its intended workflow using representative
+Compare the rendered candidates at desktop and phone widths. Review a contact
+sheet of whole-screen desktop views with names and brand marks covered. At
+thumbnail scale look for a recognizable focal artifact, different arrangements
+of working regions, and distinctly treated large-area surfaces. A recolored
+header, changed accent, swapped font, or a different chart inside the same
+panel arrangement supplies little evidence of a different design. If unrelated
+products converge on a similar silhouette and dominant surface family,
+reconsider the composition and sampled visual treatment before handing them off.
+Confirm the concept supports its intended workflow using representative
 data, keyboard access, and readable states. Use the [foundations](README.md#foundations)
 and [controls](README.md#controls) for the shared interaction requirements.
 Review visible labels, compact metadata, formatted values, and familiar actions

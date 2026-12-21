@@ -42,32 +42,43 @@ function metadata(...values) {
   }
   return line;
 }
+function tooltipAnchor(anchor, text) {
+  anchor.tabIndex = 0;
+  anchor.classList.add("help-icon");
+  const tooltip = node("span", text, "ds-tooltip");
+  tooltip.setAttribute("aria-hidden", "true");
+  anchor.append(tooltip);
+  function positionTooltip() {
+    const bounds = anchor.getBoundingClientRect();
+    const tip = tooltip.getBoundingClientRect();
+    const left = Math.max(8, Math.min(bounds.left + (bounds.width - tip.width) / 2,
+      document.documentElement.clientWidth - tip.width - 8));
+    const top = bounds.bottom + tip.height + 8 <= window.innerHeight
+      ? bounds.bottom + 4 : Math.max(8, bounds.top - tip.height - 4);
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+  }
+  anchor.addEventListener("mouseenter", positionTooltip);
+  anchor.addEventListener("focus", positionTooltip);
+  return anchor;
+}
 function helpIcon(text, glyph = "info") {
-  const icon = node("span", null, "ds-icon-label help-icon");
+  const icon = node("span", null, "ds-icon-label");
   icon.setAttribute("role", "img");
   icon.setAttribute("aria-label", text);
-  icon.tabIndex = 0;
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "ds-icon");
   svg.setAttribute("viewBox", "0 0 16 16");
   svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = glyph === "clock" ? '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor"/><path d="M8 4v4l3 2" fill="none" stroke="currentColor" stroke-linecap="round"/>' : '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.8" r=".8" fill="currentColor"/>';
-  const tooltip = node("span", text, "ds-tooltip");
-  tooltip.setAttribute("aria-hidden", "true");
-  icon.append(svg, tooltip);
-  function positionTooltip() {
-    const anchor = icon.getBoundingClientRect();
-    const bounds = tooltip.getBoundingClientRect();
-    const left = Math.max(8, Math.min(anchor.left + (anchor.width - bounds.width) / 2,
-      document.documentElement.clientWidth - bounds.width - 8));
-    const top = anchor.bottom + bounds.height + 8 <= window.innerHeight
-      ? anchor.bottom + 4 : Math.max(8, anchor.top - bounds.height - 4);
-    tooltip.style.left = `${left}px`;
-    tooltip.style.top = `${top}px`;
-  }
-  icon.addEventListener("mouseenter", positionTooltip);
-  icon.addEventListener("focus", positionTooltip);
-  return icon;
+  const glyphs = {
+    clock: '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor"/><path d="M8 4v4l3 2" fill="none" stroke="currentColor" stroke-linecap="round"/>',
+    task: '<path d="M3 2.5h10v8H7l-3 3v-3H3z" fill="none" stroke="currentColor" stroke-linejoin="round"/><path d="M5.5 5.5h5m-5 2.3h3.5" stroke="currentColor" stroke-linecap="round"/>',
+    context: '<path d="m8 2 6 3.5L8 9 2 5.5 8 2zm6 6.5L8 12 2 8.5m12 3L8 15 2 11.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>',
+    info: '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.8" r=".8" fill="currentColor"/>',
+  };
+  svg.innerHTML = glyphs[glyph] || glyphs.info;
+  icon.append(svg);
+  return tooltipAnchor(icon, text);
 }
 function stats(container, values) {
   container.classList.add("inline-stats");
@@ -368,6 +379,149 @@ function filterTaskGroups(rows, accesses) {
   }
   return [...groups.values()].sort((a, b) => b.at.localeCompare(a.at));
 }
+function taskGroupKey(group) {
+  return group.task || `${group.context ? "context" : "unattributed"}:${group.session}`;
+}
+function accessGroupRole(group) {
+  if (group.context) return "Session Context";
+  if (group.unattributed) return "Unattributed Access";
+  return group.number ? `Turn ${number.format(group.number)}` : "Task";
+}
+function groupMapSessions(groups) {
+  const sessions = new Map();
+  for (const group of groups.slice(0, 8)) {
+    const key = group.session || taskGroupKey(group);
+    if (!sessions.has(key)) sessions.set(key, []);
+    sessions.get(key).push(group);
+  }
+  return [...sessions.values()].map((columns) => {
+    const title = columns.find((group) => group.title)?.title ||
+      columns.find((group) => group.project)?.project || "Untitled Session";
+    return {title, at: columns[0].at, columns};
+  });
+}
+function renderAccessMap(files, groups, from, agent) {
+  const host = $("access-map");
+  const scrollLeft = host.scrollLeft;
+  clear(host);
+  const sessions = groupMapSessions(groups);
+  const recent = sessions.flatMap((session) => session.columns);
+  const counts = recent.map((group) => {
+    const byFile = new Map();
+    for (const event of group.events) {
+      const key = fileKey(event);
+      byFile.set(key, (byFile.get(key) || 0) + 1);
+    }
+    return byFile;
+  });
+  const matching = files.filter((file) => counts.some((column) => column.has(file.key)));
+  const visible = matching.slice(0, 12);
+  $("access-map-scope").textContent = recent.length
+    ? `${number.format(visible.length)}/${number.format(matching.length)} Files, ${number.format(recent.length)} Task Groups`
+    : "";
+  if (!visible.length) {
+    empty(host, "No Matching Files");
+    return;
+  }
+  const table = node("table", null, "access-map-table");
+  table.setAttribute("aria-labelledby", "access-map-heading");
+  table.style.setProperty("--map-columns", recent.length);
+  const fileGroup = node("colgroup");
+  fileGroup.append(node("col", null, "access-map-file-col"));
+  table.append(fileGroup);
+  const head = node("thead");
+  const sessionRow = node("tr", null, "access-map-sessions");
+  const roleRow = node("tr", null, "access-map-roles");
+  const columnHeaders = [];
+  const fileHeader = node("th", "File", "access-map-file");
+  fileHeader.scope = "col";
+  fileHeader.rowSpan = 2;
+  sessionRow.append(fileHeader);
+  for (const [sessionIndex, session] of sessions.entries()) {
+    const columnGroup = node("colgroup");
+    for (const _ of session.columns) columnGroup.append(node("col", null, "access-map-data-col"));
+    table.append(columnGroup);
+    const heading = node("th", null, "access-map-session");
+    heading.scope = "colgroup";
+    heading.colSpan = session.columns.length;
+    heading.id = `access-map-session-${sessionIndex}`;
+    const name = node("span", null, "access-map-session-label");
+    name.append(node("span", session.title, "access-map-session-name"));
+    heading.append(tooltipAnchor(name, session.title), timestamp(session.at));
+    sessionRow.append(heading);
+    for (const [index, group] of session.columns.entries()) {
+      const role = accessGroupRole(group);
+      const kind = group.context ? "context" : group.unattributed ? "info" : "task";
+      const column = node("th", null, "access-map-role");
+      column.scope = "col";
+      column.id = `${heading.id}-role-${index}`;
+      column.classList.toggle("session-end", index === session.columns.length - 1);
+      columnHeaders.push({session: heading.id, role: column.id,
+        end: index === session.columns.length - 1});
+      const description = `${role}, ${group.title || session.title}, ${eventTime(group.at)}`;
+      const icon = helpIcon(description, kind);
+      if (group.context || group.unattributed) {
+        column.append(icon);
+      } else {
+        column.append(icon, node("span", role, "access-map-turn"));
+        if (group.title && group.title !== session.title) {
+          const alternative = node("span", group.title, "access-map-alternate-name");
+          column.append(tooltipAnchor(alternative, group.title));
+        }
+      }
+      roleRow.append(column);
+    }
+  }
+  head.append(sessionRow, roleRow);
+  const body = node("tbody");
+  for (const [fileIndex, file] of visible.entries()) {
+    const row = node("tr");
+    const name = node("th", null, "access-map-file");
+    name.scope = "row";
+    name.id = `access-map-file-${fileIndex}`;
+    const parts = file.path.split("/");
+    const filename = parts.pop();
+    const label = node("span", filename, "access-map-file-name");
+    label.setAttribute("role", "group");
+    label.setAttribute("aria-label", file.path);
+    name.append(tooltipAnchor(label, `${file.path}\n${titleCase(file.scope)} ${titleCase(file.kind)}`));
+    if (parts.length) name.append(node("span", parts.join("/") + "/", "access-map-file-directory"));
+    row.append(name);
+    for (const [index, group] of recent.entries()) {
+      const count = counts[index].get(file.key) || 0;
+      const cell = node("td");
+      const column = columnHeaders[index];
+      cell.classList.toggle("session-end", column.end);
+      cell.setAttribute("headers", `${name.id} ${column.session} ${column.role}`);
+      if (count) {
+        const button = node("button", number.format(count), "access-map-cell ds-focus");
+        button.type = "button";
+        const title = group.title || group.project || "Untitled Session";
+        const amount = `${number.format(count)} access${count === 1 ? "" : "es"}`;
+        button.setAttribute("aria-label", `${file.path}, ${title}, ${accessGroupRole(group)}, ${amount}`);
+        button.title = `Inspect ${amount}`;
+        button.addEventListener("click", () => {
+          selectedAccessFile = file.key;
+          renderAccess(from, agent);
+          const detail = [...$("access-tasks").querySelectorAll("details")]
+            .find((item) => item.dataset.key === taskGroupKey(group));
+          if (detail) {
+            detail.open = true;
+            detail.querySelector("summary").focus();
+          }
+        });
+        cell.append(button);
+      } else {
+        cell.append(node("span", "0", "access-map-zero"));
+      }
+      row.append(cell);
+    }
+    body.append(row);
+  }
+  table.append(head, body);
+  host.append(table);
+  host.scrollLeft = scrollLeft;
+}
 function renderAccess(from, agent) {
   const rows = accessScope(from, agent);
   const accesses = rows.filter((row) => row.event === "access");
@@ -442,7 +596,9 @@ function renderAccess(from, agent) {
   $("task-file-filter").textContent = selected
     ? selected.path
     : "";
-  const groups = filterTaskGroups(rows, scopedEvents).filter((group) => {
+  const allGroups = filterTaskGroups(rows, scopedEvents);
+  renderAccessMap(files, allGroups, from, agent);
+  const groups = allGroups.filter((group) => {
     if (selected)
       return group.events.some((event) => fileKey(event) === selected.key);
     return (type === "all" && !query) || group.events.length;

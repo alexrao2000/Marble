@@ -78,6 +78,14 @@
   launchers clear of the actions. Format amounts with a familiar currency
   symbol and make the currency explicit when the symbol is shared or values
   are converted. Label the scope once when several figures share it.
+- In dense comparisons, identify the shared entity and the roles of its
+  values. Group related axes under a single readable entity heading, then
+  distinguish child roles with concise labels or accessible icons and put
+  dates or other qualifiers on a quieter line. Keep headings aligned even
+  when names vary in length. Give a group enough real width for its primary
+  identity, bound multiline labels deliberately, and expose the full name on
+  hover or keyboard focus. Keep scroll inside the comparison when all groups
+  cannot fit. Compare short and long names together before accepting it.
 - Use the same filters for a mark and the records it opens. A company search
   can select the company across the chosen range. A click on one daily point
   should open that company’s records for the matching day. Keep display

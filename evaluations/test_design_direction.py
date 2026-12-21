@@ -47,3 +47,13 @@ class DesignDirectionTest(unittest.TestCase):
         self.brief["directions"][0]["choices"]["interaction"] = ["random interaction"]
         with self.assertRaisesRegex(ValueError, "aesthetic axes"):
             direction.sample(self.brief, "product")
+
+    def test_visual_families_are_screened_and_distinct_before_repeating(self):
+        products = ["workshop", "archive", "network"]
+        families = ["dark-neutral", "split-contrast", "light-chromatic"]
+        result = direction.sample_families(products, "cohort", families)
+        self.assertEqual(result, direction.sample_families(list(reversed(products)), "cohort", families))
+        self.assertEqual(set(result.values()), set(families))
+        self.assertEqual(len(set(result.values())), len(products))
+        with self.assertRaises(ValueError):
+            direction.sample_families(products, "cohort", ["arbitrary-theme"])

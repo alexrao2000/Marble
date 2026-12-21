@@ -1,16 +1,17 @@
 :root {
   color-scheme: light;
-  --ink: #1f2829;
-  --muted: #687777;
-  --paper: #f5f5f0;
-  --panel: #fff;
-  --line: #dfe4dd;
-  --jade: #27685d;
-  --jade-light: #dcece5;
+  --ink: #172e51;
+  --muted: #51637e;
+  --paper: #eef3fa;
+  --panel: #fcfdff;
+  --line: #cbd6e6;
+  --accent: #315aaf;
+  --success: #397346;
+  --accent-light: #e0e9fc;
   --gold: #b78936;
   --red: #a64d47;
-  --ds-focus: #27685d;
-  --ds-line: #d8dfd8;
+  --ds-focus: #315aaf;
+  --ds-line: #aabbd5;
   --ds-ink: var(--ink);
 }
 * {
@@ -68,7 +69,7 @@ body {
   display: inline-block;
   width: 7px;
   height: 7px;
-  background: var(--jade);
+  background: var(--accent);
   border-radius: 50%;
   margin-right: 5px;
 }
@@ -85,7 +86,7 @@ button {
   background: var(--panel);
 }
 button:hover {
-  background: #eef4ef;
+  background: #e7eefb;
 }
 main {
   max-width: 1368px;
@@ -103,7 +104,7 @@ main {
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 1.7px;
-  color: var(--jade);
+  color: var(--accent);
   margin: 0 0 6px;
 }
 h1 {
@@ -204,10 +205,10 @@ h2 {
   display: inline-block;
 }
 .retrieved {
-  background: var(--jade);
+  background: var(--accent);
 }
 .other {
-  background: #dbe4df;
+  background: #c8d5e8;
 }
 .chart {
   display: flex;
@@ -244,7 +245,7 @@ h2 {
   background: #faf3e4;
 }
 .bar:hover {
-  background: #eef5f1;
+  background: #e7eefb;
 }
 .axis {
   display: flex;
@@ -284,14 +285,14 @@ h2 {
 .meter {
   height: 7px;
   border-radius: 12px;
-  background: #e6ece8;
+  background: #dce5f2;
   overflow: hidden;
   margin: 7px 0 4px;
 }
 .meter span {
   display: block;
   height: 100%;
-  background: var(--jade);
+  background: var(--accent);
   border-radius: 12px;
 }
 .meter.warn span {
@@ -307,7 +308,7 @@ h2 {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid #eef0ed;
+  border-bottom: 1px solid #e3e9f3;
   font-size: 12px;
 }
 .list-row:last-child {
@@ -340,14 +341,14 @@ h2 {
   align-items: center;
   gap: 7px;
   border-radius: 8px;
-  background: #f1f4f1;
+  background: #e7eefb;
   border: 1px solid transparent;
   color: var(--muted);
   padding: 8px 12px;
   font-size: 12px;
 }
 .outcome.selected {
-  border-color: var(--jade);
+  border-color: var(--accent);
   color: var(--ink);
 }
 .outcome b {
@@ -358,10 +359,10 @@ h2 {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #a5afaa;
+  background: #9eacc0;
 }
 .helped .dot {
-  background: var(--jade);
+  background: var(--success);
 }
 .did-not-help .dot,
 .recurred .dot {
@@ -435,7 +436,7 @@ h2 {
 }
 .top a:focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--jade);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 @media (max-width: 860px) {
@@ -578,7 +579,7 @@ summary:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 .access-table tr.selected {
-  background: var(--jade-light);
+  background: var(--accent-light);
 }
 .access-file {
   text-align: left;
@@ -591,7 +592,7 @@ summary:focus-visible {
   border-radius: 4px;
 }
 .access-file[aria-pressed="true"] {
-  color: var(--jade);
+  color: var(--accent);
   font-weight: 650;
 }
 .access-table .empty {
@@ -638,16 +639,16 @@ summary:focus-visible {
   overflow-wrap: anywhere;
 }
 .access-task[open] summary {
-  color: var(--jade);
+  color: var(--accent);
 }
 .access-task-title {
   min-width: 0;
 }
 .access-total {
   font-size: 11px;
-  color: var(--jade);
+  color: var(--accent);
   white-space: nowrap;
-  background: var(--jade-light);
+  background: var(--accent-light);
   padding: 3px 7px;
   border-radius: 6px;
 }

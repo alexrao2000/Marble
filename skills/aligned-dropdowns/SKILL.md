@@ -1,6 +1,6 @@
 ---
 name: aligned-dropdowns
-description: Implement and verify aligned dropdowns, native selects, searchable selects, and chevron indicators in application interfaces. Use when a view contains dropdown filters or when a select trigger or arrow appears misaligned.
+description: Implement, edit and verify aligned dropdowns, native selects, searchable selects, and chevron indicators in application interfaces. Use when building or changing a view with dropdown filters or when a select trigger or arrow appears misaligned.
 ---
 
 Apply Marble's [native select pattern](../../design-system/web/components.md#native-select) and searchable select when appropriate. Use the public harness path in the Marble loader if following the relative link from an installed skill.

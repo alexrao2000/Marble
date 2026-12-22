@@ -87,8 +87,11 @@ choosing a disclosure, ask what the user is trying to accomplish and whether
 moving the surrounding page benefits that task. Occasional use can justify
 hiding a surface. Prefer a popover or modal dialog to reveal hidden components
 without occupying permanent space or moving the existing layout. Reserve a
-region when detail needs to stay alongside the primary work. Require a concrete
-workflow benefit to justify inserting content into the page flow.
+region when detail needs to stay alongside the primary work. Distinguish
+actions that intentionally allocate working space (resizing, docking or
+collapsing a pane) from actions that reveal or change its contents. Reflow is
+part of the former action. Require a concrete workflow benefit to justify
+moving surrounding content during the latter.
 Choose the control icon from its semantic action and the direction of any
 actual movement. Identify which landmarks must stay fixed, and measure them
 when the control opens, changes, and closes. Agree on a readable arrangement

@@ -21,6 +21,8 @@ python3 scripts/marble.py install-agents --agent both
 
 Add whichever of `preferences observations skills configuration` you want to `init --inherit`, or start with empty personal indexes. The [initialization skill](skills/marble-init/SKILL.md) guides the process. Use `install-agents --skills` to link imported skills. It preserves unrelated configuration. `--migrate-legacy` replaces the old Marble loader and leaves a local backup.
 
+The built-in [UI skill](skills/marble-ui/SKILL.md) routes visual and interaction changes to design guidance, relevant indexed feedback, and specialist skills. It covers focused edits of existing interfaces as well as new designs.
+
 The personal working copy is a separate Git repository containing data. The public harness provides commands and distributable packages. The local configuration at `~/.config/marble/config.json` records the state path and approved synchronization destination. Set `MARBLE_CONFIG` to select another configuration file. Install the harness independently from the private state on each device.
 
 ### Optional private synchronization

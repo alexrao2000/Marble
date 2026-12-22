@@ -28,6 +28,24 @@ class SkillUsageTest(unittest.TestCase):
         access.ingest({"session_id": "chat", "cwd": str(self.root), "hook_event_name": event, **fields},
                       agent, self.root, self.log, self.active)
 
+    def test_existing_ui_memory_read_requires_successful_tool_result(self):
+        sys.path.insert(0, str(ROOT / "evaluations/design-reasoning"))
+        from existing_ui_study import MEMORY, memory_read
+        stream = self.root / "native.jsonl"
+        item = {"type": "command_execution", "command": f"/bin/zsh -lc 'cat memory/{MEMORY}'", "exit_code": 1}
+        stream.write_text(json.dumps({"type": "item.completed", "item": item}) + "\n")
+        self.assertFalse(memory_read("codex", stream, self.root))
+        item["exit_code"] = 0
+        stream.write_text(json.dumps({"type": "item.completed", "item": item}) + "\n")
+        self.assertTrue(memory_read("codex", stream, self.root))
+        calls = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "read", "name": "Read", "input": {"file_path": f"memory/{MEMORY}"}}]}},
+                 {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "read", "is_error": True}]}}]
+        stream.write_text("\n".join(map(json.dumps, calls)) + "\n")
+        self.assertFalse(memory_read("claude", stream, self.root))
+        calls[-1]["message"]["content"][0]["is_error"] = False
+        stream.write_text("\n".join(map(json.dumps, calls)) + "\n")
+        self.assertTrue(memory_read("claude", stream, self.root))
+
     def test_native_invocations_and_observed_reads_are_distinct(self):
         self.hook("claude", "UserPromptSubmit", model="model-a", prompt_id="task")
         for tool_id in ("call1", "call1", "call2"):

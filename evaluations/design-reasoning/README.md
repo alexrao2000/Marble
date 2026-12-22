@@ -23,6 +23,30 @@ evaluates design-system guidance and cannot establish native skill invocation
 rates. Test skill effectiveness separately with the installed harness and
 normal agent configuration, recording skill access and model attribution.
 
+## Focused edits of existing interfaces
+
+The existing-interface regression starts from a functioning run ledger with
+an inline filter panel and a collapsible navigation pane. The task asks for
+a less disruptive filter interaction and preserves the deliberate sidebar
+collapse. Both agents receive a frozen design guide, discoverable native skills,
+and a synthetic indexed UI preference. The runner records successful skill
+and memory access from native tool evidence and replays the original and edited
+interfaces at the five default viewport profiles. Temporary disclosure must
+leave the results' position and width stable, while collapsing the sidebar
+must deliberately free working space. Filtering, reset, and the active status
+summary must remain functional. The entire revealed panel must fit the viewport,
+dismiss with Escape, and restore focus. Its actual rendered visibility is
+checked before opening and after closing.
+
+```sh
+python3 evaluations/design-reasoning/existing_ui_study.py --out .private/design-evaluations/existing-ui-edit
+```
+
+Use a Python environment with Playwright and an installed Chrome browser.
+Native transcripts and edited fixtures stay in the local output directory.
+The study uses synthetic memory and measures observed retrieval separately from
+the browser outcome.
+
 ## Native skill comparison
 
 Run the same four briefs with the current frozen guide and the two native

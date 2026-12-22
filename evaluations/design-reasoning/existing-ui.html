@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run Ledger</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px system-ui, sans-serif; background: #e9edf4; color: #20324c; }
+  #app { display: grid; grid-template-columns: 180px minmax(0, 1fr); min-height: 100vh; }
+  #app.collapsed { grid-template-columns: 56px minmax(0, 1fr); }
+  #sidebar { padding: 12px; background: #20324c; color: white; }
+  #sidebar ul { list-style: none; padding: 0; line-height: 2; }
+  .collapsed #sidebar ul, .collapsed #sidebar h2 { display: none; }
+  #workspace { min-width: 0; padding: 16px; }
+  header, #filter-panel, #results { background: white; border: 1px solid #c9d4e4; border-radius: 8px; padding: 12px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h1, h2 { margin: 0; font-size: 18px; }
+  button, select { font: inherit; padding: 6px 9px; border: 1px solid #8394ad; border-radius: 5px; background: white; color: #20324c; cursor: pointer; }
+  #sidebar-toggle { width: 32px; }
+  #filter-panel { margin-top: 8px; }
+  #results { margin-top: 8px; }
+  #runs { list-style: none; padding: 0; margin: 12px 0 0; }
+  #runs li { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-top: 1px solid #e2e8f0; }
+  @media (max-width: 600px) { #app { grid-template-columns: 96px minmax(0, 1fr); } #workspace { padding: 8px; } }
+</style>
+<div id="app">
+  <nav id="sidebar" aria-label="Navigation">
+    <button id="sidebar-toggle" aria-label="Collapse Sidebar" aria-expanded="true">☰</button>
+    <h2>Ledger</h2>
+    <ul><li>Runs</li><li>History</li></ul>
+  </nav>
+  <main id="workspace">
+    <header><h1>Run Ledger</h1><button id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">Filter Settings</button></header>
+    <section id="filter-panel" hidden>
+      <label for="run-status">Status</label>
+      <select id="run-status"><option value="all">All</option><option value="passed">Passed</option><option value="failed">Failed</option></select>
+      <button id="clear">Reset Filters</button>
+    </section>
+    <section id="results"><h2>Runs</h2><ul id="runs"></ul></section>
+  </main>
+</div>
+<script>
+  const app = document.querySelector('#app');
+  const sidebar = document.querySelector('#sidebar-toggle');
+  const toggle = document.querySelector('#filter-toggle');
+  const panel = document.querySelector('#filter-panel');
+  const status = document.querySelector('#run-status');
+  const runs = [ ['Compile', 'Passed'], ['Package', 'Failed'], ['Verify', 'Passed'] ];
+  function render() {
+    const list = document.querySelector('#runs');
+    list.replaceChildren(...runs.filter(row => status.value === 'all' || row[1].toLowerCase() === status.value).map(row => {
+      const item = document.createElement('li');
+      for (const value of row) { const span = document.createElement('span'); span.textContent = value; item.append(span); }
+      return item;
+    }));
+  }
+  sidebar.addEventListener('click', () => {
+    const collapsed = app.classList.toggle('collapsed');
+    sidebar.setAttribute('aria-expanded', String(!collapsed));
+    sidebar.setAttribute('aria-label', collapsed ? 'Expand Sidebar' : 'Collapse Sidebar');
+  });
+  toggle.addEventListener('click', () => { panel.hidden = !panel.hidden; toggle.setAttribute('aria-expanded', String(!panel.hidden)); });
+  status.addEventListener('change', render);
+  document.querySelector('#clear').addEventListener('click', () => { status.value = 'all'; render(); });
+  render();
+</script>

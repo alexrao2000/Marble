@@ -50,7 +50,8 @@ def managed_instructions(root, agent):
     else:
         lines += ["", f"Read `{shared}`, `{root / 'codex/MEMORY.md'}`, and `{observations}`.",
                   f"Read `{prefs}` if present. Run `{invocation('context', '--agent', 'codex')}` to locate registered project memory and use its native index if present."]
-    lines += ["", f"Use `{invocation('index')}` after changing shared memories or observations. Keep the flat layout unless evaluated evidence supports changing it.",
+    lines += ["", f"For UI work, including focused edits to an existing interface, use the marble-ui skill if installed. Read `{ROOT / 'design-system/README.md'}` and relevant indexed UI feedback. Load applicable specialist skills before changing the interface.",
+              f"Use `{invocation('index')}` after changing shared memories or observations. Keep the flat layout unless evaluated evidence supports changing it.",
               f"Apply the observation lifecycle in `{root / 'observations/README.md'}`. Keep project-specific records in their project memory.",
               "Working edits may remain pending. Save validated personal changes to the personal Git repository with explicit paths using `marble.py save`; synchronize saved commits independently. Public package promotion is a separate reviewed operation. Harness code changes belong in its own repository.",
               "The Marble personal-state workflow takes precedence over inherited instructions to commit every memory edit or synchronize the public package.",
@@ -122,7 +123,7 @@ def install_skills(root, target, migrate):
     target.mkdir(parents=True, exist_ok=True)
     personal = [p for p in sorted((root / "skills").glob("*")) if (p / "SKILL.md").is_file()]
     personal_names = {p.name for p in personal}
-    builtins = ("marble-init", "compact-metadata", "aligned-dropdowns")
+    builtins = ("marble-init", "marble-ui", "compact-metadata", "aligned-dropdowns")
     sources = [ROOT / "skills" / name for name in builtins if name not in personal_names] + personal
     for source in sources:
         destination = target / source.name

@@ -5,6 +5,16 @@ controls, or interaction patterns. Product design and accessibility requirements
 take precedence. A project can map the rules to its own components and visual
 tokens.
 
+## Existing interfaces
+
+Use the `marble-ui` skill for visual and interaction changes to existing apps,
+including focused fixes. Inspect the current interface and read the relevant
+guidance before editing. Keep the established visual identity and working
+behavior. Review the changed component and its neighboring surfaces as one
+composition, then replay the affected workflow with representative states.
+Apply the same conventions to inherited elements in that scope and fix
+discrepancies relevant to the requested change.
+
 ## Creative direction
 
 Before designing a new interface or substantially redesigning a product, develop
@@ -42,7 +52,8 @@ typography, and component styles.
   should share its overall left and right edges. Check those relationships after
   docking, resizing, scrolling, and switching views. Keep the content grid
   steady when a tooltip, detail, or transient control appears. Reflow when
-  a user changes the layout, such as by docking or resizing a pane.
+  the user deliberately changes the allocation of workspace, such as by
+  docking, resizing, collapsing or expanding a sidebar.
 - Keep compact values such as currency and unit labels on one line. Use
   responsive widths, type sizes, or compact notation with access to the full
   value. Test with realistic long amounts and names.
@@ -167,13 +178,23 @@ relevant profiles, measure overflow and geometry, and inspect the screenshots.
   preserve the surrounding geometry and reading position without reserving
   space for content that is rarely needed. Use an anchored popover for
   contextual detail or controls and a modal dialog for a focused interaction
-  that requires exclusivity. Reserve an inspector for recurring detail that
+  that requires exclusivity. Prefer native popover and dialog behavior where
+  supported. Verify the component starts hidden, becomes visible on activation,
+  fits entirely within each applicable viewport, closes with the appropriate
+  dismissal controls, and returns focus logically. Account for the anchor's
+  position as well as the available size when placing an overlay.
+  Reserve an inspector for recurring detail that
   needs to remain visible alongside the work. Justify inline expansion by
   showing how inserting content into the reading or working sequence benefits
   the primary task enough to warrant moving neighboring content. Match the
-  clickable surface to the scope of the action, show a concise summary when useful, and
-  provide keyboard access. Keep persistent actions and their related values
-  aligned together.
+  clickable surface to the scope of the action, show a concise summary when
+  useful, and provide keyboard access. Keep persistent actions and their
+  related values aligned together.
+  Consider what the user intends to change. A sidebar collapse control gives
+  the user more working space and its resulting reflow is part of the action.
+  Opening settings or inspecting a value is a request to see or manipulate
+  content, so the surrounding workspace should normally retain its geometry.
+  Choose and verify the affordance for that intended action.
 - When a page needs several sections, provide persistent, labeled section
   navigation with direct, reachable destinations. Keep the current scope visible.
   Group related content before adding more sections, and preserve the user's
@@ -275,11 +296,11 @@ for dropdown geometry and dimension stability where applicable.
   component's bounds and neighboring controls before data arrives, once source
   data appears, while an operation runs, and when results appear. Measure
   temporary overlays and ordinary parameter changes before, during, and after
-  activation, including scroll position. A user-directed structural change, a
-  materially different dataset, or a viewport resize can justify a change in
-  layout. For a disclosure, explain which primary task benefits from the extra
-  in-flow space and verify that the important surrounding information remains
-  usable.
+  activation, including scroll position. An intentional workspace allocation
+  change can reflow the layout. A materially different dataset or viewport
+  resize can also justify reflow. For a temporary disclosure, explain which
+  primary task benefits from the extra in-flow space and verify that the
+  important surrounding information remains usable.
 - Verify a full reload at the preview URL the user will open. Delay data and
   visual assets independently to catch premature reveals. If several local
   previews are running, identify the build and dataset behind each URL.

@@ -1,6 +1,6 @@
 ---
 name: compact-metadata
-description: Design and review concise UI copy, title-case labels, data formatting, compact metadata, and familiar icon actions. Use whenever building or reviewing a user interface, especially dashboards, tables, filters, and controls.
+description: Design, edit and review concise UI copy, title-case labels, data formatting, compact metadata, and familiar icon actions. Use when an interface is created or an existing view is changed, especially dashboards, tables, filters, and controls.
 ---
 
 Apply Marble's [compact metadata and icon action pattern](../../design-system/web/components.md#compact-metadata-and-icon-actions). Use the public harness path in the Marble loader if following the relative link from an installed skill.

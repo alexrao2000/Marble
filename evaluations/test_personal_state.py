@@ -110,6 +110,10 @@ class PersonalStateTest(unittest.TestCase):
         self.command("install-agents", "--agent", "both")
         self.command("install-agents", "--agent", "both")
         self.assertIn("Existing instruction", (claude / "CLAUDE.md").read_text())
+        for loader in (claude / "CLAUDE.md", self.base / "codex/AGENTS.md"):
+            guidance = loader.read_text()
+            self.assertIn("including focused edits to an existing interface", guidance)
+            self.assertIn("use the marble-ui skill", guidance)
         self.assertEqual((claude / "CLAUDE.md").read_text().count("<!-- marble:begin -->"), 1)
         settings = json.loads((claude / "settings.json").read_text())
         self.assertEqual(settings["theme"], "dark")
@@ -129,6 +133,15 @@ class PersonalStateTest(unittest.TestCase):
         first = self.state / "projects/one/memory/MEMORY.md"
         self.command("index")
         self.assertEqual(first.read_text(), "Project one\n")
+
+    def test_native_skill_install_includes_ui_edit_workflow(self):
+        from marble_adapters import install_skills
+        self.initialize()
+        target = self.base / "agent-skills"
+        install_skills(self.state, target, False)
+        for name in ("marble-ui", "compact-metadata", "aligned-dropdowns"):
+            self.assertTrue((target / name / "SKILL.md").is_file())
+        self.assertIn("focused visual or interaction fixes", (target / "marble-ui/SKILL.md").read_text())
 
     def test_automatic_save_requires_opt_in_and_exact_evidence(self):
         from hashlib import sha256

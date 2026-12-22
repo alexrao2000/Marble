@@ -217,8 +217,11 @@ def revise(job, snapshot, output, timeout, browser_executable=None):
             images.append(local)
         (workspace / "brief.json").write_text(json.dumps(brief, indent=2))
         conventions = load_conventions(snapshot)
-        prompt = REVISION_PROMPT + "\n" + audit_instructions(conventions, brief.get("review_surfaces", ())) + "\nHTML file: " + source.name + "\nRead the supplied screenshots: " + ", ".join(p.name for p in images) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
-        (workspace / "AGENTS.md").write_text(REVISION_PROMPT)
+        guidance = REVISION_PROMPT
+        if (snapshot / "skills/marble-ui/SKILL.md").is_file():
+            guidance += "Use the marble-ui skill and its applicable specialist skills for this existing interface.\n"
+        prompt = guidance + "\n" + audit_instructions(conventions, brief.get("review_surfaces", ())) + "\nHTML file: " + source.name + "\nRead the supplied screenshots: " + ", ".join(p.name for p in images) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
+        (workspace / "AGENTS.md").write_text(guidance)
         (run / "revision-prompt.txt").write_text(prompt)
         result = invoke(agent, workspace, prompt, run, timeout, images)
         after = run / "after"
@@ -324,7 +327,7 @@ def main():
             shutil.copytree(args.continue_study / "snapshot", snapshot)
         else:
             shutil.copytree(ROOT / "design-system", snapshot / "design-system")
-            for name in ("compact-metadata", "aligned-dropdowns"):
+            for name in ("marble-ui", "compact-metadata", "aligned-dropdowns"):
                 shutil.copytree(ROOT / "skills" / name, snapshot / "skills" / name)
     if not (snapshot / "design-system/conventions.json").exists():
         shutil.copy2(ROOT / "design-system/conventions.json", snapshot / "design-system/conventions.json")

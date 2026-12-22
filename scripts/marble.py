@@ -286,6 +286,8 @@ def main(argv=None):
     check.add_argument("--before")
     check.add_argument("--after")
     check.add_argument("--date")
+    entry = commands.add_parser("read-entry", help="Read a personal memory entry with an exact retrieval version receipt")
+    entry.add_argument("path")
     publication = commands.add_parser("promote")
     publication.add_argument("package", choices=PACKAGES)
     publication.add_argument("--confirm-reviewed", action="store_true")
@@ -310,6 +312,8 @@ def main(argv=None):
             print(f"Personal state: {root}\n" + git_output(root, "status", "--short", "--branch"))
         elif args.command == "sync":
             sync(root)
+            from marble_retrieval import schedule_recovery
+            schedule_recovery()
         elif args.command == "save":
             if args.automatic:
                 from marble_policy import validate_automatic_save
@@ -321,6 +325,9 @@ def main(argv=None):
             event = record_check(root / "evidence/history.jsonl", args.change, args.activity,
                                  args.result, args.evidence, args.before, args.after, args.date)
             print(json.dumps(event))
+        elif args.command == "read-entry":
+            from marble_retrieval import read_entry
+            read_entry(root, args.path)
         elif args.command == "index":
             build_indexes(root, args.check)
             result = {"indexes": [budget(root / name) for name in INDEXES]}

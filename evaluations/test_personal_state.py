@@ -49,6 +49,17 @@ class PersonalStateTest(unittest.TestCase):
         p.write_text(f"---\nname: {slug}\ndescription: Test {slug}\ntype: feedback\n---\nNote.\n")
         return p
 
+    def test_read_entry_cli_reports_exact_version_and_rejects_other_files(self):
+        from hashlib import sha256
+        self.initialize()
+        file=self.memory("trial")
+        result=self.command("read-entry", "memory/trial.md")
+        header, body=result.stdout.split("\n",1)
+        receipt=json.loads(header.removeprefix("Marble retrieval: "))
+        self.assertEqual(receipt["sha256"],sha256(file.read_bytes()).hexdigest())
+        self.assertEqual(body,file.read_text())
+        self.command("read-entry",".marble-state.json",success=False)
+
     def test_record_check_cli_distinguishes_activity_and_validates(self):
         self.initialize()
         ledger = self.state / "evidence/history.jsonl"

@@ -108,6 +108,20 @@ The adapters use the [Claude Code hooks reference](https://code.claude.com/docs/
 
 A context load belongs to session context, because it can occur before a task or asynchronously. An explicit successful file tool counts once per invocation. Shell access is an estimate from explicit Markdown operands in recognized reader commands; arbitrary shell code, implicit searches and unsuccessful calls are outside its coverage. Claude's automatically loaded native project memory may be present in context without firing `InstructionsLoaded`. Codex has its own generated memory stores, `memories/` and `memories_v2/`, whose explicit Markdown reads are tracked separately when they occur. Automatic memory injection remains an unobserved path. Native memory generation settings and stores are preserved. Retrieval effectiveness still requires expected-entry evaluation. The prior transcript summaries remain available for sessions without native access telemetry, and native totals are computed independently.
 
+Codex also has a conservative local transcript-recovery path. Normal Marble
+synchronization schedules an incremental recent-transcript scan in the
+background, and `python3 scripts/marble_retrieval.py catch-up --days 7` can
+catch up explicitly. `python3 scripts/marble_retrieval.py report` joins native
+and recovered **distinct task-file exposures** without double-counting their
+overlap. Recovered observations require completed, confirmed literal reads;
+ambiguous wrapper results are skipped. Historical file contents, hashes, and
+sizes stay unknown unless an instrumented retrieval emitted an exact revision
+receipt. For a trial or other entry whose revision matters, the agent can use
+`python3 scripts/marble.py read-entry memory/ENTRY.md` instead of a raw file
+read. This prints the entry and a concise version receipt, allowing the
+fallback to tie a confirmed read to that specific revision. The local recovery log is separate from native telemetry.
+Neither source alone establishes that a loaded instruction affected behavior.
+
 Use `install-agents --agent both` to install or refresh the hooks; existing unrelated hooks are preserved. New Codex hook definitions require the user's native review and trust. View current access events alongside session summaries and evaluation evidence in the local dashboard.
 
 ## Harness development

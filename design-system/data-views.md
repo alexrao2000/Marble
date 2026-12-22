@@ -62,8 +62,9 @@ often it is used and whether it must be compared with another value.
   units, populations, or meanings. Expand context at the point of use.
 - Give detailed lists, charts, and inspectors a purposeful hierarchy. Choose
   the [detail surface](README.md#information-architecture) by its role in the
-  task: an inspector for persistent comparisons, inline disclosure for content
-  that belongs in the reading sequence, and an overlay for temporary controls.
+  task: an inspector for persistent comparisons, an overlay for occasionally
+  needed detail or controls, and inline disclosure when inserting content in
+  the reading sequence meaningfully helps the task.
   Keep the active comparison in place. A long workspace with independent
   sections needs a persistent or readily accessible way to jump between them;
   each destination keeps its scope and selection understandable.

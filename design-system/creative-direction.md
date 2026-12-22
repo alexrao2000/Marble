@@ -84,8 +84,10 @@ instruction or source content). For a geometry-sensitive view, specify the
 working region's viewport budget, which frequent controls and evidence must be
 visible together, and how comparable states reserve the same footprint. Before
 choosing a disclosure, ask what the user is trying to accomplish and whether
-moving the surrounding page benefits that task. Treat occasional configuration
-as temporary interaction unless the revealed content is part of the main work.
+moving the surrounding page benefits that task. Occasional use can justify
+hiding a surface. Default to revealing it in a popover, dialog, or reserved
+region so the existing working layout stays stable. Require a concrete
+workflow benefit to justify inserting content into the page flow.
 Choose the control icon from its semantic action and the direction of any
 actual movement. Identify which landmarks must stay fixed, and measure them
 when the control opens, changes, and closes. Agree on a readable arrangement

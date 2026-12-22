@@ -162,15 +162,16 @@ relevant profiles, measure overflow and geometry, and inspect the screenshots.
 - Use page navigation or page-level tabs for independently useful workflows.
   Use component-level tabs for alternative views of one subject when simultaneous
   comparison is unnecessary. Keep comparison partners and frequently used controls
-  visible together. Decide whether revealing detail serves the primary task or
-  is temporary configuration. Use an anchored popover for compact temporary
-  controls, a dialog for a focused interaction that requires exclusivity, or a
-  reserved inspector for recurring detail. Preserve the surrounding geometry
-  and the current reading position. Inline expansion is appropriate when the
-  additional content belongs in the reading or working sequence and its
-  presence justifies the space it consumes. Match the clickable surface to the
-  scope of the action, show a concise summary when useful, and provide keyboard
-  access. Keep persistent actions and their related values aligned together.
+  visible together. Infrequently needed content can be hidden by default.
+  Revealing it should normally preserve the surrounding geometry and reading
+  position. Use an anchored popover for compact contextual detail or controls,
+  a dialog for a focused interaction that requires exclusivity, or a reserved
+  inspector for recurring detail. Justify inline expansion by showing how
+  inserting content into the reading or working sequence benefits the primary
+  task enough to warrant moving neighboring content. Match the clickable
+  surface to the scope of the action, show a concise summary when useful, and
+  provide keyboard access. Keep persistent actions and their related values
+  aligned together.
 - When a page needs several sections, provide persistent, labeled section
   navigation with direct, reachable destinations. Keep the current scope visible.
   Group related content before adding more sections, and preserve the user's

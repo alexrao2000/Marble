@@ -47,6 +47,23 @@ Native transcripts and edited fixtures stay in the local output directory.
 The study uses synthetic memory and measures observed retrieval separately from
 the browser outcome.
 
+### State transition motion
+
+The motion replay observes running animations across rendered frames while a
+user switches workbench tabs. It samples all five viewport profiles with both
+normal and reduced motion, and distinguishes animation of the incoming content
+from a change confined to the tab button. It reports one result for each view.
+
+```sh
+python3 evaluations/design-reasoning/motion_replay.py \
+  --template /path/to/workbench.html --url http://127.0.0.1:8781/ \
+  --report .private/design-evaluations/workbench-motion.json
+```
+
+New studies with the motion convention apply its browser evidence in the
+convention gate. Matched prototype evaluations probe their representative
+selection transitions. Older frozen registries retain their original scores.
+
 ## Native skill comparison
 
 Run the same four briefs with the current frozen guide and the two native

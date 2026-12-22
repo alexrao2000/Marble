@@ -48,6 +48,18 @@ class DecisionFirstEvidenceTests(unittest.TestCase):
         self.assertNotIn("dropdown_alignment", browser_conventions(report))
         self.assertEqual(compliance(report, self.audit, self.conventions)["rules"]["dropdown_alignment"], "unverified")
 
+    def test_motion_requires_observed_state_transition_at_each_viewport(self):
+        from copy import deepcopy
+        desktop = deepcopy(self.device)
+        phone = deepcopy(self.device)
+        report = {"devices": {"desktop": desktop, "phone": phone}}
+        self.assertEqual(compliance(report, self.audit, self.conventions)["rules"]["state_transition_motion"], "unverified")
+        desktop["state_transition_motion"] = {"passed": True}
+        phone["state_transition_motion"] = {"passed": False}
+        self.assertEqual(compliance(report, self.audit, self.conventions)["rules"]["state_transition_motion"], "fail")
+        phone["state_transition_motion"]["passed"] = True
+        self.assertEqual(compliance(report, self.audit, self.conventions)["rules"]["state_transition_motion"], "pass")
+
     def test_repaired_pair_needs_fresh_final_review(self):
         from types import SimpleNamespace
         from unittest.mock import patch

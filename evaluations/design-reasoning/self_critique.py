@@ -29,7 +29,12 @@ file. Preserve the actual task behavior, data, constraints, existing IDs and dat
 hooks used for interaction. Do not add canned explanations to the UI. Keep all
 work in this workspace. Do not access the internet, personal memory, other
 repositories, or install dependencies. Do not delegate. The UI will be rendered
-and its workflows replayed independently after the session. After the implementation,
+and its workflows replayed independently after the session. The supplied screenshots
+are the browser captures of the existing running fixture. Use those as render
+evidence, write the critique promptly, and focus the available time on the highest
+impact changes. The independent replay supplies runtime verification, so do not
+construct a substitute render or mock application in this isolated workspace.
+After the implementation,
 write convention-audit.json with an explicit disposition and evidence for each
 convention in design-system/conventions.json. Audit the complete declared
 scope, including each named workspace and inherited controls you did not edit.
@@ -115,9 +120,27 @@ def invoke(agent, workspace, prompt, output, timeout, images=(), skills=True):
                 status = "failed"
     except subprocess.TimeoutExpired:
         status = "timeout"
+    stream = output / "native-output.jsonl"
+    if skills:
+        if agent == "claude":
+            transcripts = (Path.home() / ".claude/projects").glob(f"*/{session}.jsonl")
+        else:
+            thread = None
+            for line in stream.open(encoding="utf-8"):
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if event.get("type") == "thread.started":
+                    thread = event.get("thread_id")
+                    break
+            transcripts = (Path.home() / ".codex/sessions").glob(f"*/*/*/*{thread}.jsonl") if thread else ()
+        trace = next(iter(transcripts), None)
+        if trace:
+            shutil.copy2(trace, output / "native-transcript.jsonl")
     return {"agent": agent, "requested_model": MODELS[agent], "status": status,
             "exit_code": exit_code, "seconds": round(time.monotonic() - started, 1),
-            **native_metadata(agent, output / "native-output.jsonl")}
+            **native_metadata(agent, stream)}
 
 
 def local_request(route, directory):
@@ -220,6 +243,10 @@ def revise(job, snapshot, output, timeout, browser_executable=None):
         guidance = REVISION_PROMPT
         if (snapshot / "skills/marble-ui/SKILL.md").is_file():
             guidance += "Use the marble-ui skill and its applicable specialist skills for this existing interface.\n"
+        if (snapshot / "memory/MEMORY.md").is_file():
+            shutil.copytree(snapshot / "memory", workspace / "memory")
+            guidance = guidance.replace("personal memory, other", "unsupplied personal memory, other")
+            guidance += "Read the supplied memory/MEMORY.md and applicable indexed UI memories.\n"
         prompt = guidance + "\n" + audit_instructions(conventions, brief.get("review_surfaces", ())) + "\nHTML file: " + source.name + "\nRead the supplied screenshots: " + ", ".join(p.name for p in images) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
         (workspace / "AGENTS.md").write_text(guidance)
         (run / "revision-prompt.txt").write_text(prompt)

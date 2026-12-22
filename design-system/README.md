@@ -127,9 +127,15 @@ typography, and component styles.
 - Give interactive backdrops enough exposed area to use. Anchor object controls
   to the object and keep their visibility in sync with it. Make decorative
   effects optional while keeping core controls available.
-- Animate controls and panels when they move. Use brief transitions for
-  layout changes and smoothly scroll to a destination when a control takes
-  the user to another part of the page. Respect reduced-motion settings.
+- Animate meaningful state changes with brief, coherent motion. This includes
+  switching tabs and views, revealing and dismissing panels, selecting related
+  content, and intentionally resizing or collapsing subsystems of the layout.
+  Let motion communicate where content came from, what changed, and what
+  remains selected. Preserve the surrounding geometry during content
+  transitions and smoothly scroll to a destination when a control takes the
+  user elsewhere. Make interactions available promptly and respect reduced
+  motion. Replay the change in the running interface to inspect motion during
+  the transition as well as its start and settled state.
 - For a manipulable 3D backdrop, let the object itself respond to the gesture
   and allow the full intended range of movement. Pause ambient motion during
   manipulation and resume it after the object settles. Keep contextual markers
@@ -315,10 +321,12 @@ for dropdown geometry and dimension stability where applicable.
   independent of automatic restoration and reveal the selected tab when the
   navigation can scroll.
 - Draw active indicators without shifting labels or reserving a blank icon slot.
-  A brief, directional slide can show movement between adjacent views. Animate
-  the indicator independently of layout and skip both motions with reduced
-  motion enabled. When tabs reveal from the top, slide them out and back along
-  the same edge. Keep the brand and essential controls available. Make the
+  Animate tab changes by default, including the incoming content and selected
+  indicator. Choose a brief directional transition for ordered adjacent views
+  or a subtle fade or reveal for independent views. Keep the tab strip and
+  unrelated controls steady. Skip motion with reduced motion enabled. When
+  tabs reveal from the top, slide them out and back along the same edge. Keep
+  the brand and essential controls available. Make the
   tabs accessible by keyboard and touch, and test the hidden state during
   drag and scroll. A hidden strip should stay hidden during elastic
   overscroll and should reveal on focus or deliberate activation. An active

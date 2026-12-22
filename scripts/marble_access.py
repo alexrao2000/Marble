@@ -136,7 +136,7 @@ def classify(path, root, payload):
 
 
 def shell_paths(command, cwd):
-    """Recognize explicit Markdown operands of simple reader commands. Never execute or expand a command."""
+    """Recognize literal Markdown operands of simple reader commands without executing them."""
     try:
         lexer = shlex.shlex(command, posix=True, punctuation_chars=";\n&|<>()")
         lexer.whitespace = " \t\r"
@@ -178,7 +178,15 @@ def shell_paths(command, cwd):
             files = operands[1:]  # First non-option is the search expression for basic commands.
         for value in files:
             if value.endswith(".md") and not value.startswith("-") and not any(ch in value for ch in "$`*?[]"):
-                paths.append((cwd / Path(value).expanduser()).resolve())
+                # A simple unquoted comma list denotes multiple explicit reads.
+                # Keep quoted braces and other shell expansion forms uninterpreted.
+                braces = re.fullmatch(r"([^{}]*)\{([A-Za-z0-9_.:-]+(?:,[A-Za-z0-9_.:-]+)+)\}([^{}]*)", value)
+                if braces and re.search(r"(?<!\S)" + re.escape(value) + r"(?=\s|$|[;|&])", command):
+                    prefix, options, suffix = braces.groups()
+                    operands = [prefix + option + suffix for option in options.split(",")]
+                else:
+                    operands = [value]
+                paths.extend((cwd / Path(operand).expanduser()).resolve() for operand in operands)
     return paths
 
 

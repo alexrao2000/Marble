@@ -41,7 +41,7 @@ def capture_trace(agent, session, stream):
     return next(iter(paths), None)
 
 
-def memory_read(agent, stream, workspace):
+def memory_read(agent, stream, workspace, memory_name=MEMORY):
     """Require successful native read evidence for the supplied memory entry."""
     pending = set()
     for row in responses(stream):
@@ -51,7 +51,7 @@ def memory_read(agent, stream, workspace):
                     continue
                 if block.get("type") == "tool_use":
                     paths, _ = observed_paths({"tool_name": block.get("name"), "tool_input": block.get("input"), "cwd": str(workspace)})
-                    if any(path.name == MEMORY for path in paths):
+                    if any(path.name == memory_name for path in paths):
                         pending.add(block.get("id"))
                 if block.get("type") == "tool_result" and block.get("tool_use_id") in pending and not block.get("is_error"):
                     return True
@@ -65,7 +65,7 @@ def memory_read(agent, stream, workspace):
                     continue
                 if len(args) == 3 and Path(args[0]).name in ("sh", "bash", "zsh") and args[1] in ("-c", "-lc"):
                     command_text = args[2]
-                if any(path.name == MEMORY for path in shell_paths(command_text, workspace)):
+                if any(path.name == memory_name for path in shell_paths(command_text, workspace)):
                     return True
     return False
 

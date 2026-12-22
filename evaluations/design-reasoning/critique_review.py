@@ -175,11 +175,26 @@ def alpha_replay(template, output, args):
                                                for device, measurements in devices.items()}}
             value["surface_reports"] = surfaces
         write_json(report, value)
+    if getattr(args, "motion_checks", False) and value["passed"]:
+        from motion_replay import alpha_tab_motion
+        motion = alpha_tab_motion(template, args.alpha_url, args.browser_executable)
+        value["motion"] = motion
+        value.setdefault("convention_checks", {})["state_transition_motion"] = motion["passed"]
+        for name, passed in motion["surfaces"].items():
+            surface = value.get("surface_reports", {}).get(name)
+            if surface is not None:
+                surface.setdefault("convention_checks", {})["state_transition_motion"] = passed
+        write_json(report, value)
     return value
 
 
 def independent_judgment(run, brief, agent, timeout, conventions=None):
     conventions = load_conventions() if conventions is None else conventions
+    revision_path = run / "revision.json"
+    if revision_path.is_file():
+        revision = json.loads(revision_path.read_text())
+        if revision.get("status") != "completed" or not revision.get("changed"):
+            return {"status": "unverified", "reason": "No completed, changed candidate to compare."}
     review = run / "review"
     review.mkdir(exist_ok=True)
     previous = run / "render-before"
@@ -209,7 +224,7 @@ def independent_judgment(run, brief, agent, timeout, conventions=None):
             report = directory / "replay.json"
             if report.exists():
                 result = json.loads(report.read_text())
-                measurements[label] = {key: result[key] for key in ("browser", "desktop", "phone", "chevrons", "layout_stability", "convention_checks", "surface_reports") if key in result}
+                measurements[label] = {key: result[key] for key in ("browser", "desktop", "phone", "chevrons", "layout_stability", "convention_checks", "surface_reports", "motion") if key in result}
         surfaces = sorted({name for result in measurements.values() for name in result.get("surface_reports", {})})
         prompt = (JUDGE_PROMPT + "\n" + audit_instructions(conventions, surfaces) +
                   "\nCONVENTIONS\n" + json.dumps(conventions, indent=2) +
@@ -331,6 +346,7 @@ def review_study(args):
     study = args.study.resolve()
     briefs = {row["id"]: row for row in json.loads((study / "study.json").read_text())["cases"]}
     conventions = load_conventions(study / "snapshot")
+    args.motion_checks = any(rule["id"] == "state_transition_motion" for rule in conventions)
     entries = []
     for path in sorted(study.glob("*/*/revision.json")):
         revision = json.loads(path.read_text())

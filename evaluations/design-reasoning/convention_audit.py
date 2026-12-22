@@ -25,6 +25,9 @@ def audit_instructions(conventions, surfaces=()):
         "For metadata hierarchy, cite adjacent text roles and how their treatment distinguishes "
         "them. A list of CSS properties or polished individual controls is insufficient evidence."
     )
+    if any(row["id"] == "state_transition_motion" for row in conventions):
+        instructions += (" For motion, inspect the transition itself, including normal and reduced motion, "
+                         "and cite the changed view or control and its intermediate state. A still image cannot verify motion.")
     if surfaces:
         instructions += (" Also include a surface_audits object keyed by " + ", ".join(surfaces) +
                          ". Each surface entry is a complete convention audit for that view. "

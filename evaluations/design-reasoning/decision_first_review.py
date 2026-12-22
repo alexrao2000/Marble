@@ -243,7 +243,7 @@ def native_select_keyboard(page):
         return {"measured": False, "reason": str(error)[:250]}
 
 
-def browser_review(source, destination, brief, browser_executable=None, extended_checks=False, viewports=LEGACY_VIEWPORTS):
+def browser_review(source, destination, brief, browser_executable=None, extended_checks=False, viewports=LEGACY_VIEWPORTS, motion_checks=False):
     from playwright.sync_api import expect, sync_playwright
     destination.mkdir(parents=True, exist_ok=True)
     result = {"devices": {}, "repair_findings": [], "prototype": source.is_file(), "expected_viewports": len(viewports)}
@@ -288,6 +288,9 @@ def browser_review(source, destination, brief, browser_executable=None, extended
                 page.evaluate("window.scrollTo(0,0)")
                 page.screenshot(path=str(destination / f"{name}-state.png"), animations="disabled", timeout=10000)
                 results = {**layout, **extended, "iconTooltips": [icon], "layout_stability": geometry, "tasks": tasks, "task_failures": failures, "page_errors": errors}
+                if motion_checks:
+                    from motion_replay import prototype_state_motion
+                    results["state_transition_motion"] = prototype_state_motion(browser, source, brief["id"], {"width": width, "height": height})
                 result["devices"][name] = results
             except Exception as error:
                 result["devices"][name] = {"failure": str(error)[:400], "page_errors": errors}
@@ -319,6 +322,9 @@ def browser_review(source, destination, brief, browser_executable=None, extended
         geometry = device["layout_stability"]
         if not geometry["measured"] or geometry.get("max_shift_px", 0)>1:
             findings.append(f"{name}: comparable-record selection has unverified or unstable region geometry ({geometry.get('max_shift_px','unmeasured')}px).")
+        motion = device.get("state_transition_motion")
+        if motion and not motion["passed"]:
+            findings.append(f"{name}: selection transition did not pass normal and reduced-motion checks: {motion['modes']}.")
     result["passed"] = not findings and len(result["devices"]) == len(viewports)
     result["replay_seconds"] = round(time.monotonic()-start, 2)
     write_json(destination / "browser.json", result)
@@ -341,6 +347,9 @@ def browser_conventions(report):
     measures = [d["layout_stability"] for d in devices]
     if all(row["measured"] for row in measures):
         check["dimension_stability"] = all(row["max_shift_px"]<=1 for row in measures)
+    motion = [device.get("state_transition_motion") for device in devices]
+    if all(item is not None for item in motion):
+        check["state_transition_motion"] = all(item["passed"] for item in motion)
     context = report.get("devices", {}).get("desktop", {}).get("task_context")
     if context is not None and not context["passed"]:
         check["information_navigation"] = False
@@ -392,6 +401,7 @@ def compact_report(report):
                                "task_failures": d.get("task_failures", []), "chevrons": d.get("chevrons"),
                                "reset": d.get("iconTooltips"), "layout_stability": d.get("layout_stability"),
                                "task_context": d.get("task_context"), "native_keyboard": d.get("native_keyboard"),
+                               **({"state_transition_motion": d["state_transition_motion"]} if "state_transition_motion" in d else {}),
                                "errors": d.get("page_errors", [])} for name, d in report.get("devices", {}).items()}}
 
 
@@ -447,7 +457,7 @@ def collect_browsers(args, jobs, phase):
         directory = folder / "browser"
         source = folder / "index.html"
         report_path = directory / "browser.json"
-        report = json.loads(report_path.read_text()) if report_path.exists() else browser_review(source, directory, brief, args.browser_executable, getattr(args, "extended_checks", False), getattr(args, "viewports", LEGACY_VIEWPORTS))
+        report = json.loads(report_path.read_text()) if report_path.exists() else browser_review(source, directory, brief, args.browser_executable, getattr(args, "extended_checks", False), getattr(args, "viewports", LEGACY_VIEWPORTS), getattr(args, "motion_checks", False))
         return (brief["id"], agent, condition), {"directory": str(directory), "report": report}
     available = [job for job in jobs if (args.out / job[0]["id"] / job[1] / job[2] / phase / "result.json").exists()]
     with ThreadPoolExecutor(max_workers=min(3,args.workers)) as executor:
@@ -734,6 +744,7 @@ def summarize(args, config, jobs, initial, final, initial_reviews, final_reviews
 def finish_study(args, config, jobs):
     from decision_first_study import LEGACY_PROTOCOLS, run_native
     conditions = config.get("conditions", ("direct", "reasoning-first"))
+    args.motion_checks = any(rule["id"] == "state_transition_motion" for rule in config.get("conventions", ()))
     initial = collect_browsers(args,jobs,"initial")
     # When a pair lacks a prototype, its deterministic problems are already
     # known. Start those repairs while the independent reviewer sees the

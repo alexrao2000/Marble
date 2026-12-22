@@ -66,6 +66,14 @@ class SkillUsageTest(unittest.TestCase):
         self.assertNotIn(str(self.skill), self.log.read_text())
         self.assertNotIn("private contents", self.log.read_text())
 
+    def test_literal_brace_list_counts_each_skill_read(self):
+        command = "cat .agents/skills/{marble-ui,aligned-dropdowns,compact-metadata}/SKILL.md"
+        paths = access.shell_paths(command, self.root)
+        self.assertEqual({access.skill_path(path) for path in paths},
+                         {"marble-ui", "aligned-dropdowns", "compact-metadata"})
+        quoted = access.shell_paths("cat '.agents/skills/{marble-ui,compact-metadata}/SKILL.md'", self.root)
+        self.assertEqual([access.skill_path(path) for path in quoted], [None])
+
     def test_claude_transcript_model_and_native_dedup(self):
         path = self.root / "claude.jsonl"
         def event(kind, content, **fields):

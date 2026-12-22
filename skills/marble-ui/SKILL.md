@@ -1,6 +1,6 @@
 ---
 name: marble-ui
-description: Apply Marble's interface reasoning and personal UI conventions when building, editing, debugging, or reviewing an existing web or app UI. Use for focused visual or interaction fixes as well as new screens and redesigns.
+description: Apply Marble's interface reasoning and personal UI conventions when building, editing, debugging, or reviewing an existing web or app UI. Use for focused visual or interaction fixes, including motion, as well as new screens and redesigns.
 ---
 
 Read the [Marble design system](../../design-system/README.md) using the public harness path from the Marble loader if the skill is installed elsewhere. Read applicable UI feedback from the personal memory index when available. Use the existing interface, project memory, and actual user request to set the scope.
@@ -12,3 +12,5 @@ Load `compact-metadata` when labels, values, copy, icon actions, or neighboring 
 When geometry can change, identify whether the user is allocating workspace or interacting with content. Preserve the surrounding workspace for temporary disclosure and data changes. Prefer native popovers and dialogs where suitable. Check actual visibility before opening, after opening, and after dismissal, including Escape and focus restoration. Verify that the open overlay fits within each applicable viewport, accounting for both its size and anchor position. For intentional resizing, docking, or collapsing a pane, verify that the new allocation matches the action and keeps the surrounding layout usable.
 
 Replay the relevant workflow on the running UI with representative data and states at applicable viewport profiles. Check the actual effect of the loaded conventions, including inherited elements in the affected scope. Fix relevant discrepancies and record concrete checks or contextual exceptions.
+
+For stateful views, inspect motion through the transition, including tab and view switches, overlay entry and dismissal, selections and deliberate layout changes. Favor brief, coherent transitions that communicate the state change. Verify normal and reduced-motion behavior in the running interface.

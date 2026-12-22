@@ -144,3 +144,12 @@ class DecisionFirstEvidenceTests(unittest.TestCase):
         self.assertFalse(strict_ui_acceptance({"passed": True}, None, score))
         score["counts"]["fail"] = 1
         self.assertFalse(strict_ui_acceptance({"passed": True}, self.audit, score))
+
+    def test_new_disclosure_protocol_preserves_historical_prompt(self):
+        from decision_first_study import condition_prompt, LEGACY_PROTOCOLS
+        brief = {"id": "synthetic"}
+        new = condition_prompt(brief, "convention-first", [])
+        old = condition_prompt(brief, "convention-first", [], protocols=LEGACY_PROTOCOLS)
+        self.assertIn("anchored overlay", new)
+        self.assertIn("preserves the primary workspace, evidence and scroll position", new)
+        self.assertIn("give substantial disclosures a clearly clickable full heading", old)

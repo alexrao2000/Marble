@@ -82,10 +82,14 @@ can be combined or disclosed, the large-area depth and lighting relationships,
 and the semantic roles of the text (identity, measurement, action, metadata,
 instruction or source content). For a geometry-sensitive view, specify the
 working region's viewport budget, which frequent controls and evidence must be
-visible together, and how comparable states reserve the same footprint. Describe
-intentional disclosure separately from ordinary state changes. Agree on a
-readable arrangement before assigning colors, and make the size and placement
-of each interactive surface communicate the scope of its effect.
+visible together, and how comparable states reserve the same footprint. Before
+choosing a disclosure, ask what the user is trying to accomplish and whether
+moving the surrounding page benefits that task. Treat occasional configuration
+as temporary interaction unless the revealed content is part of the main work.
+Choose the control icon from its semantic action and the direction of any
+actual movement. Identify which landmarks must stay fixed, and measure them
+when the control opens, changes, and closes. Agree on a readable arrangement
+before assigning colors.
 
 Decide how each text role should look across the whole screen. Remove redundant
 words or move useful secondary explanations to contextual help. Inspect the

@@ -732,7 +732,7 @@ def summarize(args, config, jobs, initial, final, initial_reviews, final_reviews
 
 
 def finish_study(args, config, jobs):
-    from decision_first_study import run_native
+    from decision_first_study import LEGACY_PROTOCOLS, run_native
     conditions = config.get("conditions", ("direct", "reasoning-first"))
     initial = collect_browsers(args,jobs,"initial")
     # When a pair lacks a prototype, its deterministic problems are already
@@ -744,13 +744,13 @@ def finish_study(args, config, jobs):
     if args.phase in ("repair","all"):
         early = {key:value for key,value in repairs_needed(initial,{},jobs).items() if (key[0],key[1]) in incomplete}
         with ThreadPoolExecutor(max_workers=max(1,args.workers-1)) as executor:
-            futures = [executor.submit(run_native, brief, agent, condition, args.out, config["repair_timeout"], config["conventions"], "repair", early[(brief["id"],agent,condition)], config.get("viewports"))
+            futures = [executor.submit(run_native, brief, agent, condition, args.out, config["repair_timeout"], config["conventions"], "repair", early[(brief["id"],agent,condition)], config.get("viewports"), config.get("protocols", LEGACY_PROTOCOLS))
                        for brief,agent,condition in jobs if (brief["id"],agent,condition) in early]
             initial_reviews = visual_reviews(args,config,initial,"initial")
             for future in as_completed(futures):future.result()
         needed = {key:value for key,value in repairs_needed(initial,initial_reviews,jobs).items() if key not in early}
         with ThreadPoolExecutor(max_workers=args.workers) as executor:
-            futures = [executor.submit(run_native, brief, agent, condition, args.out, config["repair_timeout"], config["conventions"], "repair", needed[(brief["id"],agent,condition)], config.get("viewports"))
+            futures = [executor.submit(run_native, brief, agent, condition, args.out, config["repair_timeout"], config["conventions"], "repair", needed[(brief["id"],agent,condition)], config.get("viewports"), config.get("protocols", LEGACY_PROTOCOLS))
                        for brief,agent,condition in jobs if (brief["id"],agent,condition) in needed]
             for future in as_completed(futures):future.result()
     else:

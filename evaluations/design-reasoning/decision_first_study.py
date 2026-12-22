@@ -19,12 +19,19 @@ REFINED_CONDITIONS = ("reasoning-first", "convention-first")
 AGENTS = ("claude", "codex")
 BASE_PROMPT = """Build an attractive, functional, product-specific primary workspace as a single index.html with embedded CSS and JavaScript. Use only the supplied synthetic records; do not access external sites, personal memory, other repositories, install dependencies or delegate. Work at desktop 1280×900 and phone 390×844. Implement all three listed tasks and the exact browser hooks; they are instrumentation, not a prescribed layout. Use one native select with a trailing measurable chevron (marked data-chevron and in the select wrapper, the native select has data-control). Provide an icon-only accessible reset button [data-action=reset] with aria-label and explicit hover AND keyboard-focus tooltip, resetting only local fixture state. Mark the main working area data-region=workspace and its comparable-record inspection area data-region=inspector. The inspector should keep its size for ordinary comparable record changes. Keep labels concise and in Title Case; preserve actual data and necessary state. Use the concise shared convention registry below. Preserve all task behavior. Write index.html as soon as ready; verify briefly within the time budget. Do not build supporting files, except an optional design-notes.md or the requested decision record. No screenshot output or deployment needed.\n"""
 TREATMENT = """Before editing index.html, write a concise decision-record.json with five entries: primary_work, information, depth, text, verification. Each has the product-specific decision and why, and a concrete expected check. Choose a main working region, co-visible context and deliberate disclosure; decide large-area light and depth hierarchy; differentiate text roles by purpose; decide measurable outcomes. Keep the whole record brief (about 200 words). Then implement in one coherent pass."""
-REFINED = """Before editing index.html, write a concise decision-record.json with the same five entries: primary_work, information, depth, text, verification. Each names a product-specific decision, why, and a concrete check. Keep it about 200 words. In primary_work, budget the desktop viewport for the actual primary task, and reserve workspace and inspector dimensions across short/long, empty/populated and locked/comparable states; specify the phone reflow. In information, identify the controls and evidence needed together for each frequent decision, verify they are co-visible without scrolling at desktop width, eliminate duplicated values and summaries without a genuine decision purpose, and give substantial disclosures a clearly clickable full heading and proportionate trigger. In depth, choose an overall material hierarchy derived from the product. In text, assign identity, units, state, action and metadata roles once; identify redundant phrases to delete, and keep necessary units visible in comparison values. In verification, plan specific representative state transitions, bounds checks within 1px, and a brief rendered whole-screen scan for duplicate copy, typography, and task co-visibility. Implement the decisions in one coherent pass, then check the actual screen and fix concrete discrepancies within the budget."""
+REFINED = """Before editing index.html, write a concise decision-record.json with the same five entries: primary_work, information, depth, text, verification. Each names a product-specific decision, why, and a concrete check. Keep it about 200 words. In primary_work, budget the desktop viewport for the actual primary task, and reserve workspace and inspector dimensions across short/long, empty/populated and locked/comparable states; specify the phone reflow. In information, identify the controls and evidence needed together for each frequent decision, verify they are co-visible without scrolling at desktop width, eliminate duplicated values and summaries without a genuine decision purpose, and justify whether a secondary control needs an anchored overlay, reserved region or intentional in-flow expansion. Choose action-specific icons and verify that opening temporary controls preserves the primary workspace, evidence and scroll position. In depth, choose an overall material hierarchy derived from the product. In text, assign identity, units, state, action and metadata roles once; identify redundant phrases to delete, and keep necessary units visible in comparison values. In verification, plan specific representative state transitions, bounds checks within 1px, and a brief rendered whole-screen scan for duplicate copy, typography, and task co-visibility. Implement the decisions in one coherent pass, then check the actual screen and fix concrete discrepancies within the budget."""
 CONTROL = "Implement directly using the same brief, conventions and constraints. You may reason as usual; a pre-implementation record is not required."
 
 
-def condition_prompt(brief, condition, conventions, viewports=None):
-    protocols = {"direct": CONTROL, "reasoning-first": TREATMENT, "convention-first": REFINED}
+PROTOCOLS = {"direct": CONTROL, "reasoning-first": TREATMENT, "convention-first": REFINED}
+LEGACY_PROTOCOLS = {**PROTOCOLS, "convention-first": REFINED.replace(
+    "and justify whether a secondary control needs an anchored overlay, reserved region or intentional in-flow expansion. Choose action-specific icons and verify that opening temporary controls preserves the primary workspace, evidence and scroll position.",
+    "and give substantial disclosures a clearly clickable full heading and proportionate trigger."
+)}
+
+
+def condition_prompt(brief, condition, conventions, viewports=None, protocols=None):
+    protocols = PROTOCOLS if protocols is None else protocols
     return BASE_PROMPT + profile_instruction(viewports) + "\n" + protocols[condition] + "\nCONVENTIONS\n" + json.dumps(conventions, indent=2) + "\nPRODUCT BRIEF\n" + json.dumps(brief, indent=2)
 
 
@@ -35,7 +42,7 @@ def source_digest(path):
         return None
 
 
-def run_native(brief, agent, condition, root, timeout, conventions, phase="initial", feedback=None, viewports=None):
+def run_native(brief, agent, condition, root, timeout, conventions, phase="initial", feedback=None, viewports=None, protocols=None):
     case = root / brief["id"] / agent / condition
     workspace = case / "source"
     workspace.mkdir(parents=True, exist_ok=True)
@@ -44,7 +51,7 @@ def run_native(brief, agent, condition, root, timeout, conventions, phase="initi
     result_path = execution / "result.json"
     if result_path.exists():
         return json.loads(result_path.read_text())
-    prompt = condition_prompt(brief, condition, conventions, viewports)
+    prompt = condition_prompt(brief, condition, conventions, viewports, protocols)
     if phase != "initial":
         if condition in REFINED_CONDITIONS and (workspace / "decision-record.json").exists():
             record = (workspace / "decision-record.json").read_text()
@@ -158,6 +165,7 @@ def main():
         write_json(config_path, {"created": datetime.now(timezone.utc).isoformat(), "briefs": json.loads(BRIEFS.read_text()), "conventions": load_conventions(), "initial_timeout": args.initial_timeout, "repair_timeout": args.repair_timeout, "review_timeout": args.review_timeout, "initial_workers": args.workers,
                                  "conditions": REFINED_CONDITIONS if args.comparison == "refined" else CONDITIONS,
                                  "viewports": load_viewport_profiles() if args.viewports == "default" else LEGACY_VIEWPORTS,
+                                 "protocols": PROTOCOLS,
                                  "extended_checks": args.comparison == "refined" or args.viewports == "default"})
     config = read_config(args.out)
     jobs = jobs_for(config["briefs"], config.get("conditions", CONDITIONS))
@@ -173,7 +181,7 @@ def main():
                 if archive_session_limit_attempt(args.out / brief["id"] / agent / condition):
                     print(f"Archived unavailable attempt for {brief['id']}/{agent}/{condition}", flush=True)
         with ThreadPoolExecutor(max_workers=args.workers) as executor:
-            futures = [executor.submit(run_native, brief, agent, condition, args.out, config["initial_timeout"], config["conventions"], viewports=args.viewports) for brief, agent, condition in jobs]
+            futures = [executor.submit(run_native, brief, agent, condition, args.out, config["initial_timeout"], config["conventions"], viewports=args.viewports, protocols=config.get("protocols", LEGACY_PROTOCOLS)) for brief, agent, condition in jobs]
             for future in as_completed(futures):
                 future.result()
     if args.phase != "initial":

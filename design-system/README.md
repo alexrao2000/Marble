@@ -162,13 +162,15 @@ relevant profiles, measure overflow and geometry, and inspect the screenshots.
 - Use page navigation or page-level tabs for independently useful workflows.
   Use component-level tabs for alternative views of one subject when simultaneous
   comparison is unnecessary. Keep comparison partners and frequently used controls
-  visible together, and use a local disclosure for occasional detail. Match a
-  disclosure's perceived scope to the content it reveals. For a substantial
-  settings area, use a clearly interactive heading across that area with a
-  visible trailing indicator, a concise closed-state summary where useful,
-  and keyboard access. Keep persistent actions and their related values
-  aligned as a recognizable group. Verify that adding the disclosure does
-  not push complementary information out of its intended working viewport.
+  visible together. Decide whether revealing detail serves the primary task or
+  is temporary configuration. Use an anchored popover for compact temporary
+  controls, a dialog for a focused interaction that requires exclusivity, or a
+  reserved inspector for recurring detail. Preserve the surrounding geometry
+  and the current reading position. Inline expansion is appropriate when the
+  additional content belongs in the reading or working sequence and its
+  presence justifies the space it consumes. Match the clickable surface to the
+  scope of the action, show a concise summary when useful, and provide keyboard
+  access. Keep persistent actions and their related values aligned together.
 - When a page needs several sections, provide persistent, labeled section
   navigation with direct, reachable destinations. Keep the current scope visible.
   Group related content before adding more sections, and preserve the user's
@@ -197,8 +199,12 @@ workflow review and comparison checks.
   closing. Put the control beside what it changes. Give it an accessible name
   and a tooltip on hover or focus. Use text when an icon would leave the action
   unclear or the user needs to review a consequence. Use static status
-  styling for labels with no action. Reserve close and disclosure icons for
-  controls that actually close or reveal something.
+  styling for labels with no action. Choose an icon based on the intended
+  action and its spatial meaning. A settings or sliders icon identifies a
+  configuration action; a chevron identifies inline disclosure when its
+  orientation corresponds to the revealed area; a directional arrow indicates
+  movement or navigation. The clickable area and icon should communicate the
+  same operation.
 - Place tooltips where they can be read without covering the value, axis
   labels, or adjacent controls they explain. Keep a tooltip for truncated
   text conditional on clipping. Let the pointer move from a trigger to its
@@ -262,10 +268,15 @@ for dropdown geometry and dimension stability where applicable.
 - Reserve space for asynchronous content, including labels, visual results,
   legends, state indicators, and repeated result slots within an existing
   component. Loading, empty and populated states, and comparable record
-  selections should share a stable footprint at a given viewport. Measure the component's bounds and neighboring controls
-  before data arrives, once source data appears, while an operation runs, and
-  when results appear. An explicit expansion, new dataset with a different
-  structure, or viewport change can intentionally alter dimensions.
+  selections should share a stable footprint at a given viewport. Measure the
+  component's bounds and neighboring controls before data arrives, once source
+  data appears, while an operation runs, and when results appear. Measure
+  temporary overlays and ordinary parameter changes before, during, and after
+  activation, including scroll position. A user-directed structural change, a
+  materially different dataset, or a viewport resize can justify a change in
+  layout. For a disclosure, explain which primary task benefits from the extra
+  in-flow space and verify that the important surrounding information remains
+  usable.
 - Verify a full reload at the preview URL the user will open. Delay data and
   visual assets independently to catch premature reveals. If several local
   previews are running, identify the build and dataset behind each URL.

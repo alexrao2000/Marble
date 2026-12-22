@@ -1101,6 +1101,7 @@ body {
   border: 1px solid #b8cbdc;
   box-shadow: 0 9px 22px #36577026, inset 0 1px #fff;
   overflow: hidden;
+  overflow-anchor: none;
 }
 .stage-view {
   height: 100%;
@@ -1108,6 +1109,11 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes workbench-reveal { from { opacity: .72; } to { opacity: 1; } }
+  .stage-view:not([hidden]), .lens-view:not([hidden]) { animation: workbench-reveal 150ms ease-out; }
+  .focus-card, .lens { transition: color 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out; }
 }
 .stage-head {
   display: flex;

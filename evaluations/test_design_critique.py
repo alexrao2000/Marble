@@ -120,6 +120,19 @@ class CritiqueGateTests(unittest.TestCase):
         self.judgment["execution_status"] = "timeout"
         self.assertFalse(accepted(self.revision, self.baseline, self.candidate, self.judgment))
 
+    def test_staged_motion_context_provides_observations_without_verdicts(self):
+        import json
+        import tempfile
+        from staged_review import motion_observations
+
+        with tempfile.TemporaryDirectory() as folder:
+            baseline = Path(folder)
+            profiles = {"phone": {"no-preference": {"animated": False}, "reduce": {"animated": False}}}
+            (baseline / "replay.json").write_text(json.dumps({"motion": {"passed": False, "profiles": profiles}}))
+            (baseline / "evidence-motion.json").write_text(json.dumps({"passed": False, "profiles": profiles}))
+            observed = json.loads(motion_observations(baseline).split("BROWSER MOTION OBSERVATIONS\n", 1)[1])
+            self.assertEqual(observed, {"tab_switches": profiles, "evidence_selection": profiles})
+
 
 if __name__ == "__main__":
     unittest.main()

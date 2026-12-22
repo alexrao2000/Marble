@@ -967,9 +967,6 @@ for (const button of document.querySelectorAll("[data-view]")) {
   button.addEventListener("click", () => {
     showView(button.dataset.view);
     history.replaceState(null, "", viewDestinations[button.dataset.view]);
-    if (window.matchMedia("(max-width: 820px)").matches) {
-      $(button.getAttribute("aria-controls")).querySelector("h2").scrollIntoView({block: "start"});
-    }
   });
 }
 for (const button of document.querySelectorAll("[data-lens]")) {

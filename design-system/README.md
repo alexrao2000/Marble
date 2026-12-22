@@ -290,6 +290,9 @@ for dropdown geometry and dimension stability where applicable.
 - When the design calls for a skeleton, match the loaded layout, spacing, and
   breakpoints so headings, controls, and neighboring content keep their
   position. Reuse shared placeholder styles for repeated cards, rows, and charts.
+  Derive reserved geometry from the same responsive dimensions and layout rules
+  as the loaded elements. Recheck both states whenever a component changes size
+  or reflows at a breakpoint.
 - Keep existing results visible while refreshing the same view. Give progress,
   empty results, and errors distinct states. Remove the skeleton when the
   request settles, and expose loading through the region’s busy state and a
@@ -320,6 +323,10 @@ for dropdown geometry and dimension stability where applicable.
 - Restore the selected tab and its panel together. Keep keyboard focus
   independent of automatic restoration and reveal the selected tab when the
   navigation can scroll.
+- Selecting a tab changes its working view in place. Preserve the user's
+  document position and keep the tab control accessible. Arrange the view and
+  its tab strip close enough for selection changes to be apparent. Reserve
+  deliberate page scrolling for an explicit navigation to a section or anchor.
 - Draw active indicators without shifting labels or reserving a blank icon slot.
   Animate tab changes by default, including the incoming content and selected
   indicator. Choose a brief directional transition for ordered adjacent views

@@ -64,6 +64,31 @@ New studies with the motion convention apply its browser evidence in the
 convention gate. Matched prototype evaluations probe their representative
 selection transitions. Older frozen registries retain their original scores.
 
+The staged workbench study first gives each native agent a focused set of actual
+captures, measured motion observations, and a frozen design guide and UI memory.
+The motion observations describe the recorded behavior without a pass/fail
+judgment. The critique must identify
+issues without implementation source. A second session receives the agent's own
+critique and the original template, implements improvements, and leaves an audit.
+The runner independently replays the original and candidate against the existing
+fixture backend. It records native skill and memory retrieval per stage and
+measures both tab transitions and selected-evidence motion. Use a source-only
+fixture database and keep the native output in the private study directory.
+
+```sh
+python3 evaluations/design-reasoning/staged_review.py \
+  --out .private/design-evaluations/workbench-staged \
+  --alpha-template /path/to/workbench.html \
+  --alpha-test /path/to/test/harness_browser.py \
+  --alpha-workbench-test /path/to/test/workbench_browser.py \
+  --alpha-url http://127.0.0.1:8781/
+```
+
+Optionally supply one relevant UI feedback entry with `--ui-memory`. The
+`--route-first` diagnostic explicitly activates the visible workbench's
+applicable specialist skills early and prioritizes a concise critique. Keep its
+results separate from unprompted specialist selection.
+
 ## Native skill comparison
 
 Run the same four briefs with the current frozen guide and the two native

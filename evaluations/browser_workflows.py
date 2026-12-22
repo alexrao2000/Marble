@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import sys
 import threading
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -149,24 +150,51 @@ def replay_marble_dashboard(visual_dir=None, executable=None):
             report["cases"].append("maintenance, file-kind, empty search and agent filters")
 
             report["responsive_viewports"] = []
+            report["tab_scroll"] = []
             profiles = json.loads((ROOT / "design-system/viewports.json").read_text())["profiles"]
             for profile in profiles:
                 if profile["id"] == "desktop":
                     continue  # The full desktop workflow above already covers this viewport.
                 page.set_viewport_size({"width": profile["width"], "height": profile["height"]})
-                page.locator('[data-view="skills"]').click()
-                expect(page.locator("#skill-heading")).to_be_in_viewport()
+                for view in ("skills", "memory", "improvements"):
+                    button = page.locator(f'[data-view="{view}"]')
+                    button.scroll_into_view_if_needed()
+                    before = page.evaluate("scrollY")
+                    button.click()
+                    expect(button).to_have_attribute("aria-pressed", "true")
+                    expect(page.locator(f"#{view}-view")).to_be_visible()
+                    scroll = page.evaluate("({y:scrollY, maximum:Math.max(0,document.documentElement.scrollHeight-innerHeight)})")
+                    expected = min(before, scroll["maximum"])
+                    assert abs(scroll["y"] - expected) <= 1, (profile, view, before, scroll)
+                    report["tab_scroll"].append({"viewport": profile["id"], "view": view, "before": before, "after": scroll["y"], "expected": expected})
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), profile
+                    report["chevrons"].extend(assert_chevrons(page))
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), profile
-                page.locator('[data-view="memory"]').click()
-                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), profile
-                report["chevrons"].extend(assert_chevrons(page))
-                page.locator('[data-view="improvements"]').click()
-                report["chevrons"].extend(assert_chevrons(page))
                 report["responsive_viewports"].append(profile["id"])
                 if visual_dir:
                     page.screenshot(path=str(visual_dir / f"marble-{profile['id']}.png"), animations="disabled")
             assert not errors, errors
-            report["cases"].append("docked-pane and phone navigation, contained overflow, dropdown geometry and no browser errors")
+            report["cases"].append("docked-pane and phone tab selection preserves scroll, contained overflow, dropdown geometry and no browser errors")
+            sys.path.insert(0, str(ROOT / "evaluations/design-reasoning"))
+            from motion_replay import measure_transition
+            report["tab_motion"] = {}
+            for reduced in ("no-preference", "reduce"):
+                for width, height in ((600, 760), (390, 844)):
+                    motion_page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=reduced)
+                    motion_page.goto(url)
+                    expect(motion_page.locator("#dock-memory-total")).to_have_text("6")
+                    motion_page.evaluate('window.scrollTo(0, Math.max(1, document.querySelector(".focus-rail").getBoundingClientRect().top+scrollY - 300))')
+                    button = motion_page.locator('[data-view="skills"]')
+                    button.scroll_into_view_if_needed()
+                    before = motion_page.evaluate("scrollY")
+                    assert before > 0, (width, before)
+                    outcome = measure_transition(motion_page, button.click, "#skills-view")
+                    assert outcome["animated"] == (reduced == "no-preference"), (reduced, outcome)
+                    scroll = motion_page.evaluate("({y:scrollY, maximum:Math.max(0,document.documentElement.scrollHeight-innerHeight)})")
+                    assert abs(scroll["y"] - min(before, scroll["maximum"])) <= 1, (width, before, scroll)
+                    report["tab_motion"][f"{reduced}-{width}"] = {**outcome, "scroll_before": before, "scroll_after": scroll["y"]}
+                    motion_page.close()
+            report["cases"].append("tab content animates in normal motion and remains immediate under reduced motion")
             browser.close()
     finally:
         server.shutdown()

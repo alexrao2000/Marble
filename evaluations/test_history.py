@@ -7,7 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from evaluation_history import evaluation_report, load_history
+from evaluation_history import evaluation_report, load_history, record_check
 
 
 def change(identifier, origin, day="2026-12-01", issue="interaction"):
@@ -58,6 +58,38 @@ class EvaluationHistoryTest(unittest.TestCase):
     def test_rejects_check_against_an_unrecorded_fix(self):
         with self.assertRaisesRegex(ValueError, "unknown change"):
             self.load_events(check("replay", "missing", "recurred"))
+
+    def test_evidence_activity_is_separate_from_outcome(self):
+        report = evaluation_report(self.load_events(
+            change("trial", "user-feedback"),
+            check("ordinary-observation", "trial", "inconclusive", activity="ordinary"),
+            check("development-inspection", "trial", "inconclusive", activity="development"),
+            check("controlled-replay", "trial", "helped", activity="replay",
+                  before="Failed", after="Passed"),
+            check("historical-note", "trial", "inconclusive"),
+        ))
+        self.assertEqual(report["evidence_activity_counts"],
+                         {"ordinary": 1, "development": 1, "replay": 1, "unknown": 1})
+        with self.assertRaisesRegex(ValueError, "invalid evidence activity"):
+            self.load_events(change("trial", "user-feedback"),
+                             check("bad-context", "trial", "inconclusive", activity="accepted"))
+
+    def test_record_check_validates_without_mutating_rejected_record(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "history.jsonl"
+            initial = json.dumps(change("trial", "user-feedback")) + "\n"
+            path.write_text(initial)
+            for args in [("trial", "ordinary", "positive"),
+                         ("trial", "ordinary", "helped"),
+                         ("missing", "ordinary", "inconclusive"),
+                         ("trial", "wrong", "inconclusive")]:
+                with self.assertRaises(ValueError):
+                    record_check(path, *args, "Observed task result", day="2026-12-03")
+                self.assertEqual(path.read_text(), initial)
+            recorded = record_check(path, "trial", "development", "inconclusive",
+                                    "Verified configured change; no counterfactual", day="2026-12-03")
+            self.assertEqual(load_history(path)[0]["checks"], [recorded])
+            self.assertEqual(recorded["activity"], "development")
 
     def test_tracked_history_loads(self):
         self.assertTrue(load_history(ROOT / "evaluations" / "history.jsonl"))

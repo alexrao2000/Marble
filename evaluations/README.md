@@ -40,6 +40,30 @@ Append a JSON line with `type: "check"`, unique `id`, `date`, the original
   to the earlier change that was supposed to address it. Reuse the issue slug
   if there is a subsequent fix. Multiple edits alone do not establish recurrence.
 
+Use the optional check **activity** field to identify the purpose of the work:
+`ordinary` for real tasks on other projects, `development` for actual Marble
+development, `replay` for a controlled comparison, and `unknown` when the
+source does not establish the purpose. Historical records without the field
+are unknown. Read-only examination of a hypothesis is exposure; a verified
+outcome from applying a hypothesis on Marble itself is development evidence.
+Workspace telemetry is a heuristic and may not identify cross-project intent.
+An evidence-only note written after ordinary work must not turn that task
+into a maintenance session. Mixed work can contribute separate evidence
+checks according to the purpose of each observed outcome.
+
+For ordinary handoff notes, use the validated local operation:
+
+```sh
+python3 scripts/marble.py record-check --change CHANGE_ID --activity ordinary \
+  --result inconclusive --evidence "Verified outcome and any rework"
+```
+
+It appends to an existing personal change and rejects unsupported activity or
+result values and missing before/after evidence. A successful implementation
+is not a comparison of the agent with and without the hypothesis; mark the
+latter effect inconclusive until comparable evidence exists. Reuse previously
+recorded replay results without creating duplicate independent observations.
+
 Keep the log append-only. Add later evidence as a new check. Keep real
 prompts, screenshots, private names, and provider logs in ignored local
 storage. Use a synthetic reproduction or a non-identifying evidence summary

@@ -11,7 +11,7 @@ import shlex
 import sys
 from uuid import uuid4
 
-from marble_state import ROOT, config, read_json, state_root, write_json
+from marble_state import ROOT, config, read_json, state_root, write_json, development_workspace
 from marble_telemetry import append_jsonl, hook_session
 
 LOG = ROOT / ".private/memory-access.jsonl"
@@ -43,7 +43,7 @@ def title_of(payload):
     return title.strip()[:160] if isinstance(title, str) and title.strip() else None
 
 
-def submit(payload, agent, session, log, active):
+def submit(payload, agent, session, log, active, root=ROOT):
     # Claude provides a submission boundary; Codex additionally supplies its native turn ID.
     path = active_path(active, agent, session)
     previous = read_json(path, {})
@@ -54,6 +54,7 @@ def submit(payload, agent, session, log, active):
     record = {**event_header(agent, session, "task"), "id": digest(f"{agent}:{session}:{task}"),
               "task": task, "number": previous.get("number", 0) + 1,
               "project": Path(payload.get("cwd") or "unknown").name,
+              "workspace_activity": "development" if development_workspace(payload.get("cwd"), root, ROOT) else "other",
               "title": title_of(payload) or previous.get("title"), "model": payload.get("model")}
     append_jsonl(log, record)
     write_json(path, {"task": task, "number": record["number"], "title": record["title"],
@@ -323,7 +324,7 @@ def ingest(payload, agent, root, log=LOG, active=ACTIVE):
     if not isinstance(session, str) or not session:
         return
     if event == "UserPromptSubmit":
-        submit(payload, agent, session, log, active)
+        submit(payload, agent, session, log, active, root)
     elif event == "Stop":
         stop(agent, session, active)
     else:

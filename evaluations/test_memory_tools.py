@@ -40,11 +40,11 @@ class IndexTest(unittest.TestCase):
 
 
 class MemoryUseTest(unittest.TestCase):
-    def record(self, root, *calls):
+    def record(self, root, *calls, cwd="/work/app"):
         (root / "observations").mkdir(exist_ok=True)
         (root / "observations/fact.md").write_text("fact")
         def event(kind, second, **message):
-            return {"type": kind, "timestamp": f"2026-01-01T00:00:{second:02}Z", "cwd": "/work/app", "message": message}
+            return {"type": kind, "timestamp": f"2026-01-01T00:00:{second:02}Z", "cwd": str(cwd), "message": message}
         def reply(identifier, second, *blocks):
             return event("assistant", second, id=identifier, model="m", content=list(blocks),
                          usage={"input_tokens": 100, "output_tokens": 7})
@@ -73,6 +73,16 @@ class MemoryUseTest(unittest.TestCase):
             self.assertEqual(self.record(root, ("Bash", {"command": f"cat {root}/observations/fact.md"}))["lookups"], 1)
             self.assertTrue(self.record(root, ("Edit", {"file_path": f"{root}/observations/fact.md"}))["maintenance"])
 
+    def test_claude_read_only_development_and_evidence_note(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            read = ("Read", {"file_path": f"{root}/observations/fact.md"})
+            self.assertTrue(self.record(root, read, cwd=use.ROOT)["maintenance"])
+            self.assertTrue(self.record(root, read, cwd=root)["maintenance"])
+            self.assertFalse(self.record(root, ("Write", {"file_path": f"{root}/evidence/history.jsonl"}))["maintenance"])
+            self.assertFalse(self.record(root, ("Bash", {"command": f"python {use.ROOT}/scripts/marble.py save -m note evidence/history.jsonl"}))["maintenance"])
+
+
 
 class CodexMemoryUseTest(unittest.TestCase):
     def test_uses_unique_chat_id_and_skips_guardian_reviews(self):
@@ -99,6 +109,47 @@ class CodexMemoryUseTest(unittest.TestCase):
             self.assertNotIn("private result", json.dumps(first))
             self.assertIsNone(inspect("review", "guardian_review"))
 
+
+    def test_development_and_ordinary_evidence_are_distinguished(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "memory").mkdir()
+            (root / "memory/trial.md").write_text("synthetic trial")
+            unrelated = root.parent / "unrelated-app"
+            cases = [
+                ("ordinary-read", unrelated, f"cat {root}/memory/trial.md", False),
+                ("read-only-harness", use.ROOT, f"cat {root}/memory/trial.md", True),
+                ("read-only-personal", root, f"cat {root}/memory/trial.md", True),
+                ("ordinary-evidence-note", unrelated,
+                 f"python3 -c \"Path('{root}/evidence/history.jsonl').write_text('note')\"", False),
+                ("ordinary-evidence-save", unrelated,
+                 f"python3 {use.ROOT}/scripts/marble.py save -m note evidence/history.jsonl", False),
+                ("ordinary-but-guidance-edit", unrelated,
+                 f"python3 -c \"Path('{root}/memory/trial.md').write_text('changed')\"", True),
+                ("combined-guidance-and-note", unrelated,
+                 f"python3 -c \"Path('{root}/memory/trial.md').write_text('changed'); Path('{root}/evidence/history.jsonl').write_text('note')\"", True),
+            ]
+            for identifier, cwd, command, expected in cases:
+                with self.subTest(identifier=identifier):
+                    events = [
+                        ("session_meta", {"id": identifier, "cwd": str(cwd)}),
+                        ("turn_context", {"model": "test-model"}),
+                        ("response_item", {"type": "function_call", "name": "exec_command",
+                                           "call_id": "one", "arguments": json.dumps({"cmd": command})}),
+                        ("response_item", {"type": "function_call_output", "call_id": "one", "output": "synthetic"}),
+                    ]
+                    path = root / f"{identifier}.jsonl"
+                    path.write_text("".join(json.dumps({"timestamp": f"2026-01-01T00:00:{n:02}Z", "type": kind, "payload": payload}) + "\n"
+                                            for n, (kind, payload) in enumerate(events)))
+                    self.assertEqual(use.summarize_codex(path, root)["maintenance"], expected)
+
+    def test_evidence_only_patch_does_not_count_as_maintenance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            patch = f"*** Begin Patch\n*** Update File: {root}/evidence/history.jsonl\n*** End Patch"
+            self.assertFalse(use.patch_edits(patch, root, "/work/app"))
+            patch = patch.replace("*** End Patch", f"*** Update File: {root}/memory/trial.md\n*** End Patch")
+            self.assertTrue(use.patch_edits(patch, root, "/work/app"))
 
     def test_start_snapshot_measures_pending_working_index(self):
         from hashlib import sha256

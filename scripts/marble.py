@@ -277,6 +277,15 @@ def main(argv=None):
     commit.add_argument("paths", nargs="+")
     commit.add_argument("--automatic", action="store_true")
     commit.add_argument("--evidence", type=Path)
+    from evaluation_history import ACTIVITIES, RESULTS, record_check
+    check = commands.add_parser("record-check", help="Record a verified outcome against an existing personal trial")
+    check.add_argument("--change", required=True)
+    check.add_argument("--activity", choices=ACTIVITIES, required=True)
+    check.add_argument("--result", choices=RESULTS, required=True)
+    check.add_argument("--evidence", required=True)
+    check.add_argument("--before")
+    check.add_argument("--after")
+    check.add_argument("--date")
     publication = commands.add_parser("promote")
     publication.add_argument("package", choices=PACKAGES)
     publication.add_argument("--confirm-reviewed", action="store_true")
@@ -308,6 +317,10 @@ def main(argv=None):
                     raise ValueError("Automatic saving requires --evidence PATH")
                 validate_automatic_save(root, args.paths, args.evidence)
             save(root, args.paths, args.message)
+        elif args.command == "record-check":
+            event = record_check(root / "evidence/history.jsonl", args.change, args.activity,
+                                 args.result, args.evidence, args.before, args.after, args.date)
+            print(json.dumps(event))
         elif args.command == "index":
             build_indexes(root, args.check)
             result = {"indexes": [budget(root / name) for name in INDEXES]}

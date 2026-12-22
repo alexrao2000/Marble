@@ -46,6 +46,7 @@ Use `restore --state PATH` for an existing local repository. If it has a persona
 | Edit | Modify the active personal working copy directly. |
 | `index` | Rebuild shared memory and observation indexes. |
 | `save -m MESSAGE PATH...` | Commit selected files and matching saved indexes to personal history. Other changes and staging remain pending. |
+| `record-check --change ID --activity ACTIVITY --result RESULT --evidence TEXT` | Append a validated personal task or replay outcome to an existing hypothesis. |
 | `sync` | Synchronize committed personal history with the configured private remote. Pending files stay local. |
 | `import PACKAGE` | Copy package files into personal state and track their upstream origin. |
 | `promote PACKAGE PATH... --confirm-reviewed` | Prepare specifically reviewed package files in the public harness for separate review and publication. |

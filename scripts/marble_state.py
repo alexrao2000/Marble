@@ -14,6 +14,36 @@ NATIVE_BYTES = 25 * 1024
 STORE_ROOTS = ("memory", "codex/memory", "codex/rules", "observations", "skills", "config", "projects", "evidence")
 
 
+def git_common_directory(workspace):
+    """Recognize a checkout and its linked worktrees without relying on its name."""
+    path = Path(workspace).expanduser().resolve()
+    for directory in (path, *path.parents):
+        marker = directory / ".git"
+        if marker.is_dir():
+            return marker.resolve()
+        if marker.is_file():
+            try:
+                pointer = marker.read_text().strip()
+                if not pointer.startswith("gitdir: "):
+                    return None
+                git_dir = (directory / pointer.removeprefix("gitdir: ")).resolve()
+                common = git_dir / "commondir"
+                return (git_dir / common.read_text().strip()).resolve() if common.is_file() else git_dir
+            except OSError:
+                return None
+    return None
+
+
+def development_workspace(cwd, personal, package=ROOT):
+    if not cwd:
+        return False
+    path = Path(cwd).expanduser().resolve()
+    if any(path.is_relative_to(Path(root).resolve()) for root in (personal, package)):
+        return True
+    common = git_common_directory(path)
+    return common is not None and common == git_common_directory(package)
+
+
 def read_json(path, default=None):
     return json.loads(path.read_text()) if path.exists() else default
 

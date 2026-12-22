@@ -49,6 +49,25 @@ class PersonalStateTest(unittest.TestCase):
         p.write_text(f"---\nname: {slug}\ndescription: Test {slug}\ntype: feedback\n---\nNote.\n")
         return p
 
+    def test_record_check_cli_distinguishes_activity_and_validates(self):
+        self.initialize()
+        ledger = self.state / "evidence/history.jsonl"
+        ledger.parent.mkdir(exist_ok=True)
+        initial = json.dumps({"type": "change", "id": "trial", "issue": "usage",
+                              "date": "2026-12-01", "origin": "user-feedback",
+                              "why": "Observed issue", "criterion": "Verified outcome"})
+        ledger.write_text(initial)
+        command = ("record-check", "--change", "trial", "--activity", "development",
+                   "--date", "2026-12-21", "--evidence", "Observed outcome without comparator")
+        self.command(*command, "--result", "helped", success=False)
+        self.assertEqual(ledger.read_text(), initial)
+        result = json.loads(self.command(*command, "--result", "inconclusive").stdout)
+        self.assertEqual(result["activity"], "development")
+        self.assertEqual(len(ledger.read_text().splitlines()), 2)
+        self.assertIn("evidence/history.jsonl", self.git("status", "--short", "--untracked-files=all"))
+        self.command("save", "-m", "Record outcome", "evidence/history.jsonl")
+        self.assertEqual(self.git("status", "--short"), "")
+
     def test_fresh_selective_save_and_pending_index(self):
         self.initialize()
         self.assertFalse(list((self.state / "memory").glob("feedback_*.md")))

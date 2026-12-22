@@ -2,12 +2,15 @@
 
 from collections import Counter
 from datetime import date
+import fcntl
 import json
 import re
+from uuid import uuid4
 
 
 ORIGINS = ("user-feedback", "self-detected", "mixed", "maintenance", "unknown")
 RESULTS = ("helped", "did-not-help", "inconclusive", "recurred")
+ACTIVITIES = ("ordinary", "development", "replay", "unknown")
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
@@ -15,6 +18,45 @@ def require_text(event, *keys):
     for key in keys:
         if not isinstance(event.get(key), str) or not event[key].strip():
             raise ValueError(f"{key} must contain text")
+
+
+def validate_check(event, changes):
+    require_text(event, "change", "result", "evidence")
+    if event["change"] not in changes or event["result"] not in RESULTS:
+        raise ValueError("unknown change or invalid result")
+    if event.get("activity", "unknown") not in ACTIVITIES:
+        raise ValueError("invalid evidence activity")
+    target = changes[event["change"]]
+    previous = target["checks"][-1] if target["checks"] else target
+    if event["date"] < previous["date"]:
+        raise ValueError("checks for a change must be in date order")
+    if event["result"] in ("helped", "did-not-help"):
+        require_text(event, "before", "after")
+    return target
+
+
+def record_check(path, change, activity, result, evidence, before=None, after=None, day=None):
+    day = day or date.today().isoformat()
+    if date.fromisoformat(day).isoformat() != day:
+        raise ValueError("date must use YYYY-MM-DD")
+    event = {"type": "check", "id": "check-" + uuid4().hex, "change": change,
+             "date": day, "activity": activity, "result": result, "evidence": evidence}
+    if before is not None:
+        event["before"] = before
+    if after is not None:
+        event["after"] = after
+    # Lock the existing append-only ledger across validation and writing.
+    # This never creates a ledger or a change on the recorder's behalf.
+    with path.open("r+", encoding="utf-8") as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        changes = {entry["id"]: entry for entry in load_history(path)}
+        validate_check(event, changes)
+        existing = stream.read()
+        stream.seek(0, 2)
+        separator = "\n" if existing and not existing.endswith("\n") else ""
+        stream.write(separator + json.dumps(event, ensure_ascii=False) + "\n")
+        stream.flush()
+    return event
 
 
 def load_history(path):
@@ -40,15 +82,7 @@ def load_history(path):
                     raise ValueError("commit must be a full Git SHA")
                 changes[event["id"]] = {**event, "checks": []}
             elif event["type"] == "check":
-                require_text(event, "change", "result", "evidence")
-                if event["change"] not in changes or event["result"] not in RESULTS:
-                    raise ValueError("unknown change or invalid result")
-                target = changes[event["change"]]
-                previous = target["checks"][-1] if target["checks"] else target
-                if event["date"] < previous["date"]:
-                    raise ValueError("checks for a change must be in date order")
-                if event["result"] in ("helped", "did-not-help"):
-                    require_text(event, "before", "after")
+                target = validate_check(event, changes)
                 target["checks"].append(event)
             else:
                 raise ValueError("event type must be change or check")
@@ -61,11 +95,13 @@ def evaluation_report(changes):
     issues = {}
     outcomes = Counter()
     origins = Counter()
+    activities = Counter()
     for change in sorted(changes, key=lambda item: item["date"]):
         issue = issues.setdefault(change["issue"], {"changes": [], "recurrences": 0})
         issue["changes"].append(change)
         origins[change["origin"]] += 1
         checks = change["checks"]
+        activities.update(check.get("activity", "unknown") for check in checks)
         result = checks[-1]["result"] if checks else "pending"
         outcomes[result] += 1
         issue["current_result"] = result
@@ -74,6 +110,7 @@ def evaluation_report(changes):
         "tracked_changes": len(changes),
         "origin_counts": dict(origins),
         "outcome_counts": dict(outcomes),
+        "evidence_activity_counts": dict(activities),
         "recurrences": sum(issue["recurrences"] for issue in issues.values()),
         "issues": issues,
     }

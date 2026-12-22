@@ -10,8 +10,9 @@ the model and the project folder's name, and never prompts or replies. A resumed
 again, and the report uses its last record.
 
 A lookup is a Read, Grep or Glob under memory/ or observations/, or a shell command that names Marble
-and one of its entries. Sessions that edit Marble are marked `maintenance`, because their lookups are
-not recall. `lookup_seconds` is the whole model turn when a turn only looks things up, and otherwise
+and one of its entries. Sessions in a Marble workspace or with detected harness edits are marked
+`maintenance`. Explicit ledger-only notes do not imply maintenance; this is a
+workspace/tool heuristic, not task intent. `lookup_seconds` is the whole model turn when a turn only looks things up, and otherwise
 just the time the lookup calls ran. Codex measures matched tool-call durations. Both adapters report observed reads, not missed retrievals.
 """
 import argparse
@@ -21,10 +22,11 @@ import json
 from hashlib import sha256
 from pathlib import Path
 import re
+import shlex
 from statistics import median
 import subprocess
 import sys
-from marble_state import state_root, write_json, read_json
+from marble_state import state_root, write_json, read_json, development_workspace
 from marble_telemetry import append, load, hook_session
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -96,11 +98,50 @@ def lookups(call, root, names):
     return None
 
 
+def evidence_note(command, root):
+    """Exclude explicit ledger-only writes and saves from maintenance detection."""
+    try:
+        arguments = shlex.split(command)
+    except ValueError:
+        arguments = []
+    for index, arg in enumerate(arguments):
+        if Path(arg).name == "marble.py" and arguments[index + 1:index + 2] == ["save"]:
+            # Match the actual save command contract, including an optional message.
+            selected = arguments[index + 2:]
+            if len(selected) == 3 and selected[0] in ("-m", "--message"):
+                selected = selected[2:]
+            return selected in (["evidence/history.jsonl"], [str(root / "evidence/history.jsonl")])
+    ledger = str(root / "evidence/history.jsonl")
+    if ledger not in command:
+        return False
+    remaining = command.replace(ledger, "")
+    # If other Marble paths occur, leave the existing conservative edit heuristic in place.
+    return not any(str(base) in remaining for base in (root, ROOT))
+
+
+def patch_edits(command, root, cwd):
+    targets = re.findall(r"^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$", command, re.MULTILINE)
+    if not targets:
+        return any(str(base) in command for base in (root, ROOT))
+    for target in targets:
+        path = (Path(cwd or ".") / target.strip()).resolve()
+        if path == (root / "evidence/history.jsonl").resolve():
+            continue
+        if development_workspace(path.parent, root, ROOT):
+            return True
+    return False
+
+
 def edits(call, root):
     used, marble = call.get("input") or {}, str(root)
     if call["name"] in ("Edit", "Write"):
         return any(str(used.get("file_path", "")).startswith(f"{base}/{folder}/") for base in (marble, str(ROOT)) for folder in FOLDERS) or "/.claude/projects/" in str(used.get("file_path", "")) and "/memory/" in str(used.get("file_path", ""))
-    return call["name"] == "Bash" and any(base in str(used.get("command", "")) for base in (marble, str(ROOT))) and bool(re.search(r"git commit|marble.py.{0,30}save|apply_patch|write_text|write_bytes", used["command"]))
+    if call["name"] != "Bash":
+        return False
+    command = str(used.get("command", ""))
+    return (not evidence_note(command, root)
+            and any(base in command for base in (marble, str(ROOT)))
+            and bool(re.search(r"git commit|marble.py.{0,30}save|apply_patch|write_text|write_bytes", command)))
 
 
 def marble_at(root, when):
@@ -160,7 +201,8 @@ def summarize(transcript, root=ROOT):
     present = [f"{folder}/{path.name}" for folder in FOLDERS for path in (root / folder).glob("*.md")]
     names = {Path(path).name: path for path in past + present if path.endswith(".md") and Path(path).name not in NOT_ENTRIES}
 
-    opened, count, seconds, characters, output, maintenance = Counter(), 0, 0.0, 0, 0, False
+    opened, count, seconds, characters, output = Counter(), 0, 0.0, 0, 0
+    maintenance = development_workspace(events[0].get("cwd"), root, ROOT)
     for turn in turns.values():
         found = [(call, at, lookups(call, root, names)) for call, at in turn["calls"]]
         maintenance = maintenance or any(edits(call, root) for call, _, _ in found)
@@ -218,6 +260,7 @@ def summarize_codex(transcript, root=ROOT):
                         return None
                     session = payload.get("id") or Path(transcript).stem
                     cwd = payload.get("cwd")
+                    maintenance = maintenance or development_workspace(cwd, root, ROOT)
                 elif kind == "turn_context":
                     model = payload.get("model") or model
                     turns += 1
@@ -238,11 +281,19 @@ def summarize_codex(transcript, root=ROOT):
                         if not isinstance(command, str):
                             continue
                         if name in ("exec", "exec_command", "shell", "terminal") or "exec_command" in name:
+                            # Direct tool calls serialize shell arguments as JSON. Keep nested
+                            # orchestrator source as a best-effort fallback.
+                            try:
+                                arguments = json.loads(command)
+                                if isinstance(arguments, dict) and isinstance(arguments.get("cmd"), str):
+                                    command = arguments["cmd"]
+                            except ValueError:
+                                pass
                             tool = {"name": "Bash", "input": {"command": command, "cwd": cwd}}
                             paths = lookups(tool, root, names)
                             maintenance = maintenance or bool(edits(tool, root))
                         elif "apply_patch" in name:
-                            maintenance = maintenance or any(str(base) in command for base in (root, ROOT))
+                            maintenance = maintenance or patch_edits(command, root, cwd)
                             paths = None
                         else:
                             paths = None

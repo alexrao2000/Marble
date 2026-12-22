@@ -46,6 +46,13 @@ class NativeAccessTest(unittest.TestCase):
         self.ingest("PostToolUse", tool_name="Read", tool_use_id=tool_id,
                     tool_input={"file_path": str(path)}, tool_response="private tool content", **fields)
 
+    def test_context_is_observed_per_task(self):
+        self.ingest("UserPromptSubmit", "codex", turn_id="ordinary")
+        self.ingest("UserPromptSubmit", "codex", turn_id="development", cwd=str(self.root))
+        self.ingest("UserPromptSubmit", "codex", turn_id="ordinary-again")
+        tasks = [row for row in access.read_events(self.log) if row["event"] == "task"]
+        self.assertEqual([t["workspace_activity"] for t in tasks], ["other", "development", "other"])
+
     def test_native_loads_reads_and_task_boundaries(self):
         self.ingest("InstructionsLoaded", file_path=str(self.index), load_reason="include")
         self.ingest("UserPromptSubmit", session_title="Synthetic project repair", prompt="private prompt")

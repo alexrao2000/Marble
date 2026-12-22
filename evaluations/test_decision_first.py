@@ -150,7 +150,7 @@ class DecisionFirstEvidenceTests(unittest.TestCase):
         brief = {"id": "synthetic"}
         new = condition_prompt(brief, "convention-first", [])
         old = condition_prompt(brief, "convention-first", [], protocols=LEGACY_PROTOCOLS)
-        self.assertIn("default to revealing occasionally needed content in an anchored overlay, dialog or reserved region", new)
+        self.assertIn("prefer anchored popovers or modal dialogs for hidden components", new)
         self.assertIn("Justify in-flow expansion by its benefit to the primary task", new)
         self.assertIn("preserves the primary workspace, evidence and scroll position", new)
         self.assertIn("give substantial disclosures a clearly clickable full heading", old)

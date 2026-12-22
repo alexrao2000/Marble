@@ -163,13 +163,15 @@ relevant profiles, measure overflow and geometry, and inspect the screenshots.
   Use component-level tabs for alternative views of one subject when simultaneous
   comparison is unnecessary. Keep comparison partners and frequently used controls
   visible together. Infrequently needed content can be hidden by default.
-  Revealing it should normally preserve the surrounding geometry and reading
-  position. Use an anchored popover for compact contextual detail or controls,
-  a dialog for a focused interaction that requires exclusivity, or a reserved
-  inspector for recurring detail. Justify inline expansion by showing how
-  inserting content into the reading or working sequence benefits the primary
-  task enough to warrant moving neighboring content. Match the clickable
-  surface to the scope of the action, show a concise summary when useful, and
+  Prefer popovers and modal dialogs for revealing hidden components. They
+  preserve the surrounding geometry and reading position without reserving
+  space for content that is rarely needed. Use an anchored popover for
+  contextual detail or controls and a modal dialog for a focused interaction
+  that requires exclusivity. Reserve an inspector for recurring detail that
+  needs to remain visible alongside the work. Justify inline expansion by
+  showing how inserting content into the reading or working sequence benefits
+  the primary task enough to warrant moving neighboring content. Match the
+  clickable surface to the scope of the action, show a concise summary when useful, and
   provide keyboard access. Keep persistent actions and their related values
   aligned together.
 - When a page needs several sections, provide persistent, labeled section

@@ -114,6 +114,36 @@ browser scripts to replay a candidate. `--focus-evidence-motion` exercises only
 the previously identified motion issue and reports that narrower scope. Keep
 execution timeout, audit completion, and verified candidate behavior separate.
 
+### Interaction intent ablation
+
+Compare an unprompted control, a general instruction to justify additional
+behavior by the intended action, and that instruction with an explicit
+tab-selection convention. The synthetic dispatch and notebook tasks exercise
+new and extended view switching. A separate dispatch repair fixture contains
+the original narrow-screen scroll-to-heading pattern. All three conditions use
+the same task and starting file, with native skills and personal memory disabled
+to isolate the instruction. Keep each native invocation and browser result.
+
+```sh
+python3 evaluations/design-reasoning/interaction_intent_study.py \
+  --out .private/design-evaluations/interaction-intent
+```
+
+The independent replay measures actual movement during ordinary selection at
+desktop, docked-pane, and phone widths with normal and reduced motion. It checks
+selected-view functionality, tab visibility, draft retention, horizontal page
+overflow, bookmark restoration, and intentional navigation to the audit log.
+Run `--verify-only` to replay retained candidates without another model call.
+Use `--agent` or `--fixture` to narrow the experiment, and provide
+`--claude-executable` if multiple native installations exist. Report timeouts
+separately from partial candidate behavior.
+
+The follow-up `--fixture dispatch-repair --condition general-audit` changes
+only the general instruction, asking the agent to justify inherited
+non-native behavior as well as new additions. It omits any mention of scroll
+position or tabs. Compare its result with the original three conditions on the
+same defective fixture.
+
 ## Native skill comparison
 
 Run the same four briefs with the current frozen guide and the two native

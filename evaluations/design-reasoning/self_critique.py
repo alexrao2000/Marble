@@ -104,9 +104,11 @@ def native_metadata(agent, stream):
     return {"observed_models": sorted(models), "reported_usage": usage, "reported_cost_usd": cost}
 
 
-def invoke(agent, workspace, prompt, output, timeout, images=(), skills=True, structured_schema=None, read_only=False, effort=None):
+def invoke(agent, workspace, prompt, output, timeout, images=(), skills=True, structured_schema=None, read_only=False, effort=None, executable=None):
     session = str(uuid.uuid4()) if agent == "claude" and skills else None
     cmd = command(agent, workspace, skills=skills, session_id=session)
+    if executable is not None:
+        cmd[0] = str(executable)
     if effort is not None:
         if agent == "claude":
             cmd[cmd.index("--effort") + 1] = effort

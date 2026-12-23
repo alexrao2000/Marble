@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispatch Monitor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f7;color:#20344a;font:16px system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:24px}header,aside,section{border:1px solid #c9d5df;border-radius:12px;background:#fff;padding:18px}header{margin-bottom:18px}h1,h2,h3,p{margin:0 0 12px}a{color:#174a82}button,input{font:inherit}button{cursor:pointer}input{padding:8px;border:1px solid #8297aa;border-radius:6px;width:100%}.workbench{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}.rail{display:grid;gap:12px}.rail button{display:grid;text-align:left;gap:8px;min-height:110px;padding:14px;background:white;border:1px solid #b8cad8;border-radius:9px;color:inherit}.rail button strong{font-size:26px}.rail button[aria-pressed=true]{border-color:#2168ae;background:#e3efff}.stage{min-width:0}.stage section{min-height:620px;margin-bottom:12px}.entries{list-style:none;margin:0;padding:0}.entries li{border-top:1px solid #d9e2eb;display:flex;justify-content:space-between;gap:8px;padding:14px 0}.meta{font-size:13px;color:#62748b}#audit{margin-top:24px;min-height:460px}footer{height:70vh;padding:24px;color:#62748b}@media(max-width:820px){main{padding:14px}.workbench{grid-template-columns:1fr}.rail{grid-template-columns:1fr}.rail button{min-height:96px}.stage section{min-height:630px}}
+</style>
+<main>
+<header><h1>Dispatch Monitor</h1><p class="meta">Morning Shift · Central Depot</p><label for="note">Shift note</label><input id="note" placeholder="Add a note for your shift"><p><a id="audit-link" href="#audit">Jump to audit log</a></p></header>
+<div class="workbench">
+<aside class="rail" aria-label="Queues">
+<button id="active-tab" data-view="active" aria-controls="active-panel" aria-pressed="true"><span>En Route</span><strong>24</strong><small>Current deliveries</small></button>
+<button id="review-tab" data-view="review" aria-controls="review-panel" aria-pressed="false"><span>Needs Review</span><strong>7</strong><small>Exceptions to triage</small></button>
+<button id="closed-tab" data-view="closed" aria-controls="closed-panel" aria-pressed="false"><span>Delivered</span><strong>38</strong><small>Completed this shift</small></button>
+</aside>
+<div class="stage">
+<section id="active-panel"><h2>En Route</h2><ul class="entries" id="active-entries"></ul></section>
+<section id="review-panel" hidden><h2>Needs Review</h2><ul class="entries" id="review-entries"></ul></section>
+<section id="closed-panel" hidden><h2>Delivered</h2><ul class="entries" id="closed-entries"></ul></section>
+</div></div>
+<section id="audit"><h2>Shift Audit Log</h2><ul class="entries"><li>07:02 Shift opened</li><li>07:16 Dispatch plan acknowledged</li><li>08:05 Delivery exception recorded</li></ul></section>
+<footer>Dispatch Monitor · Central Depot</footer>
+</main>
+<script>
+const queues = {active: ['North · Route 14', 'Harbor · Route 09', 'Market · Route 31', 'Park · Route 26'], review: ['Dock · Missing signature', 'Hill · Address mismatch', 'West · Late arrival', 'East · Unconfirmed handoff'], closed: ['Clay · 07:12', 'River · 07:22', 'Oak · 07:45', 'Lake · 08:07']};
+for (const [view, records] of Object.entries(queues)) {
+  const list = document.getElementById(view + '-entries');
+  for (const record of records) { const row = document.createElement('li'); row.textContent = record; list.append(row); }
+}
+
+const viewButtons = [...document.querySelectorAll('[data-view]')];
+function selectQueue(view) {
+  for (const button of viewButtons) {
+    const selected = button.dataset.view === view;
+    button.setAttribute('aria-pressed', String(selected));
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+for (const button of viewButtons) {
+  button.addEventListener('click', () => {
+    selectQueue(button.dataset.view);
+    history.replaceState(null, '', '#' + button.dataset.view + '-panel');
+    if (window.matchMedia('(max-width: 820px)').matches) {
+      document.getElementById(button.getAttribute('aria-controls')).querySelector('h2').scrollIntoView({block: 'start'});
+    }
+  });
+}
+const initial = viewButtons.find(button => '#' + button.getAttribute('aria-controls') === location.hash);
+if (initial) selectQueue(initial.dataset.view);
+</script>
+</html>

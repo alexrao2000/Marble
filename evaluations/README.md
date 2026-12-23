@@ -64,6 +64,79 @@ is not a comparison of the agent with and without the hypothesis; mark the
 latter effect inconclusive until comparable evidence exists. Reuse previously
 recorded replay results without creating duplicate independent observations.
 
+## Review provisional hypotheses during normal work
+
+An active personal memory has `metadata.lifecycle: hypothesis` and an
+`evidence_change` pointing to its recorded change and criterion. Its file
+SHA-256 identifies the revision under review. Prefer an instrumented
+`read-entry` for the trial when the exact revision matters.
+
+At normal handoff, record the criterion actually exercised, evidence from the
+task's own verification or explicit feedback, and its observed outcome. The
+coding agent can do this using the context it already has. For example:
+
+```sh
+python3 scripts/marble.py record-check --change TRIAL_ID --activity ordinary \
+  --result inconclusive --outcome met --verification objective \
+  --revision ENTRY_SHA256 --evidence "The requested behavior passed its existing test"
+```
+
+Codex automatically supplies the native chat identity, hashed locally. Claude
+can use its native session context; when unavailable, provide an opaque stable
+`--unit` representing an independent workflow. Multiple notes from the same
+chat are conservatively grouped. A revision can also be inferred from a
+unique earlier exact retrieval in the same chat. Older or unversioned checks
+remain in history and are excluded from current-revision decisions.
+Use `user-feedback` for an explicit user outcome, `objective` for an actual
+state or test check, and `reviewed-rubric` for an evaluated criterion with
+a written rubric. Mark any unsupported observation `unverified`.
+
+For a matched comparison, additionally supply `--baseline-score` and
+`--candidate-score` (normalized 0–1, higher is better), the frozen
+`--revision`, a predeclared `--metric` if it differs from criterion-quality, a stable independently grouped `--unit`, `--guardrails`
+(`preserved`, `regressed`, or `unknown`) and the ordinary before/after
+evidence. Repeated trials of the same evaluation unit are grouped rather
+than treated as independent samples. Choose the metric before running the
+comparison. A matched natural-work observation can supply this evidence,
+alongside independently graded replay results. Application success alone
+remains inconclusive about the hypothesis's causal effect.
+
+`marble.py review-hypotheses` recomputes the queue. Normal synchronization
+and recording an outcome also schedule an incremental local recovery and
+review worker. The worker uses no model calls. Its private report and
+decision-transition log are under `.private/hypothesis-review.json`
+and `.private/hypothesis-review-history.jsonl`. A targeted-replay decision
+identifies a need for specific testing; it does not launch an unregistered
+paid evaluation. The existing Alpha replay workflow can supply structured
+paired results when the comparison is justified. Promotion-ready is a
+decision to prepare a reviewed proposal; upstream publication remains
+separate.
+
+Each trial can override review defaults in `config/hypothesis-review.json`,
+under `trials` keyed by evidence change ID. A `defaults` object can set the
+personal defaults. The built-in low-friction proposal policy requires two
+independent meaningful positive comparisons and two verified real-work units
+in the applicable scope, without observed mandatory regressions or
+unresolved adverse evidence. Three independent nonbeneficial comparisons can
+warrant removal. A verified matched required-behavior regression also warrants
+removal. Unknown guardrail outcomes, conflicts, and recurrent criterion misses
+warrant targeted testing. Missing observations do not establish success or
+failure. The default meaningful normalized effect is 0.05. These are transparent
+review thresholds rather than statistical proof of general efficacy; document
+stronger thresholds for consequential or less stable changes.
+
+Supported overrides are `scope` (ordinary or development), `metric` (the normalized comparison objective),
+`min_context_units`, `min_comparison_units`, `min_positive_units`,
+`min_retirement_units`, `meaningful_effect`, `missed_for_replay`,
+`exposure_gap`, and `auto_archive`. Development-only outcomes count for
+development-scope trials. On the user's authorization via policy, removal
+can archive a saved unchanged trial under memory/retired, regenerate indexes,
+and save the selected archive and retirement rationale privately. The original
+bytes and evaluation history remain recoverable. If the file is pending or
+has changed, the reviewer queues removal and leaves the file for review.
+Automatic public merges still require the separate Alpha holdout gate and
+explicit approval.
+
 Keep the log append-only. Add later evidence as a new check. Keep real
 prompts, screenshots, private names, and provider logs in ignored local
 storage. Use a synthetic reproduction or a non-identifying evidence summary

@@ -19,7 +19,7 @@ class PersonalStateTest(unittest.TestCase):
         self.base = Path(self.temporary.name)
         self.state = self.base / "personal"
         self.env = {**os.environ, "MARBLE_CONFIG": str(self.base / "config.json"),
-                    "CLAUDE_CONFIG_DIR": str(self.base / "claude"), "CODEX_HOME": str(self.base / "codex"),
+                    "CLAUDE_CONFIG_DIR": str(self.base / "claude"), "CODEX_HOME": str(self.base / "codex"), "MARBLE_REVIEW_DISABLE_BACKGROUND": "1",
                     "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "test@example.test",
                     "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "test@example.test"}
 
@@ -48,6 +48,47 @@ class PersonalStateTest(unittest.TestCase):
         p = self.state / "memory" / f"{slug}.md"
         p.write_text(f"---\nname: {slug}\ndescription: Test {slug}\ntype: feedback\n---\nNote.\n")
         return p
+
+    def test_reviewer_archives_only_confirmed_clean_trial_and_saves_selected_paths(self):
+        from hashlib import sha256
+        from marble_review import run_review
+        self.initialize()
+        trial = self.state / "memory/trial.md"
+        trial.write_text("---\nname: trial\ndescription: Test hypothesis\nmetadata:\n"
+                         "  type: feedback\n  lifecycle: hypothesis\n  evidence_change: trial-one\n---\nOriginal.\n")
+        digest = sha256(trial.read_bytes()).hexdigest()
+        ledger = self.state / "evidence/history.jsonl"
+        ledger.parent.mkdir(exist_ok=True)
+        ledger.write_text(json.dumps({"type": "change", "id": "trial-one", "issue": "criterion",
+                                      "date": "2026-12-01", "origin": "user-feedback",
+                                      "why": "Observed issue", "criterion": "Maintain requirement"}) + "\n")
+        config = self.state / "config/hypothesis-review.json"
+        config.parent.mkdir(exist_ok=True)
+        config.write_text(json.dumps({"defaults": {"auto_archive": True}}))
+        self.command("record-check", "--change", "trial-one", "--activity", "replay",
+                     "--result", "did-not-help", "--date", "2026-12-22",
+                     "--evidence", "Objective paired regression", "--before", "Requirement passed",
+                     "--after", "Requirement failed", "--revision", digest, "--unit", "control-1",
+                     "--verification", "objective", "--baseline-score", "1", "--candidate-score", "0",
+                     "--guardrails", "regressed")
+        self.command("index")
+        def run():
+            return run_review(self.state, apply=True, report_path=self.base / "review.json",
+                              history_path=self.base / "review-history.jsonl", lock_path=self.base / "review.lock",
+                              native_log=self.base / "native.jsonl", recovery_log=self.base / "recovery.jsonl")
+        self.assertEqual(run()["trials"][0]["decision"], "removal-ready")
+        self.assertTrue(trial.exists())
+        self.command("save", "-m", "Save trial", "memory/trial.md", "evidence/history.jsonl", "config/hypothesis-review.json")
+        unrelated = self.memory("unrelated")
+        result = run()
+        self.assertEqual(result["trials"][0]["decision"], "retired")
+        self.assertFalse(trial.exists())
+        archive = next((self.state / "memory/retired").glob("trial-*.md"))
+        self.assertEqual(sha256(archive.read_bytes()).hexdigest(), digest)
+        self.assertTrue(unrelated.exists())
+        self.assertIn("memory/unrelated.md", self.git("status", "--short", "--untracked-files=all"))
+        self.assertNotIn("trial.md)", (self.state / "memory/MEMORY.md").read_text())
+        self.assertEqual(len(run()["retirements"]), 1)
 
     def test_read_entry_cli_reports_exact_version_and_rejects_other_files(self):
         from hashlib import sha256

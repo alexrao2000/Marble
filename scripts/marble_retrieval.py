@@ -389,6 +389,9 @@ def main():
         parser.error("Days must be positive.")
     if args.command == "catch-up":
         print(f"Marble retrieval recovery: {recover(args.days)} new task-file observations.")
+        from marble_review import run_review
+        if state_root(required=False) != ROOT:
+            run_review(apply=True)
     else:
         print(json.dumps(report(), indent=2))
 

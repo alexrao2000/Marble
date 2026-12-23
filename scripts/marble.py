@@ -277,7 +277,7 @@ def main(argv=None):
     commit.add_argument("paths", nargs="+")
     commit.add_argument("--automatic", action="store_true")
     commit.add_argument("--evidence", type=Path)
-    from evaluation_history import ACTIVITIES, RESULTS, record_check
+    from evaluation_history import ACTIVITIES, RESULTS, OUTCOMES, VERIFICATIONS, GUARDRAILS, record_check
     check = commands.add_parser("record-check", help="Record a verified outcome against an existing personal trial")
     check.add_argument("--change", required=True)
     check.add_argument("--activity", choices=ACTIVITIES, required=True)
@@ -286,6 +286,16 @@ def main(argv=None):
     check.add_argument("--before")
     check.add_argument("--after")
     check.add_argument("--date")
+    check.add_argument("--outcome", choices=OUTCOMES)
+    check.add_argument("--verification", choices=VERIFICATIONS)
+    check.add_argument("--revision", help="SHA-256 of the trial actually evaluated")
+    check.add_argument("--unit", help="Stable independent workflow or replay-group identifier, hashed locally")
+    check.add_argument("--baseline-score", type=float)
+    check.add_argument("--candidate-score", type=float)
+    check.add_argument("--guardrails", choices=GUARDRAILS)
+    check.add_argument("--metric", help="Predeclared normalized comparison metric identifier")
+    review = commands.add_parser("review-hypotheses", help="Recompute the local hypothesis review queue")
+    review.add_argument("--apply", action="store_true", help="Archive eligible trials when the policy permits")
     entry = commands.add_parser("read-entry", help="Read a personal memory entry with an exact retrieval version receipt")
     entry.add_argument("path")
     publication = commands.add_parser("promote")
@@ -312,8 +322,9 @@ def main(argv=None):
             print(f"Personal state: {root}\n" + git_output(root, "status", "--short", "--branch"))
         elif args.command == "sync":
             sync(root)
-            from marble_retrieval import schedule_recovery
-            schedule_recovery()
+            from marble_review import review_notice, schedule_review
+            review_notice()
+            schedule_review()
         elif args.command == "save":
             if args.automatic:
                 from marble_policy import validate_automatic_save
@@ -322,9 +333,19 @@ def main(argv=None):
                 validate_automatic_save(root, args.paths, args.evidence)
             save(root, args.paths, args.message)
         elif args.command == "record-check":
+            from marble_review import current_session, schedule_review
+            session = current_session()
+            unit = args.unit or (session if args.activity != "replay" else None)
             event = record_check(root / "evidence/history.jsonl", args.change, args.activity,
-                                 args.result, args.evidence, args.before, args.after, args.date)
+                                 args.result, args.evidence, args.before, args.after, args.date,
+                                 outcome=args.outcome, verification=args.verification, revision=args.revision,
+                                 unit=unit, session=session, baseline=args.baseline_score,
+                                 candidate=args.candidate_score, guardrails=args.guardrails, metric=args.metric)
             print(json.dumps(event))
+            schedule_review(force=True)
+        elif args.command == "review-hypotheses":
+            from marble_review import run_review
+            print(json.dumps(run_review(root, apply=args.apply), indent=2))
         elif args.command == "read-entry":
             from marble_retrieval import read_entry
             read_entry(root, args.path)

@@ -58,7 +58,8 @@ def submit(payload, agent, session, log, active, root=ROOT):
               "title": title_of(payload) or previous.get("title"), "model": payload.get("model")}
     append_jsonl(log, record)
     write_json(path, {"task": task, "number": record["number"], "title": record["title"],
-                      "model": record["model"], "open": True})
+                      "model": record["model"], "open": True, "session": session,
+                      "cwd": str(Path(payload.get("cwd") or ".").resolve())})
 
 
 def stop(agent, session, active):

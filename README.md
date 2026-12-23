@@ -47,11 +47,24 @@ Use `restore --state PATH` for an existing local repository. If it has a persona
 | `index` | Rebuild shared memory and observation indexes. |
 | `save -m MESSAGE PATH...` | Commit selected files and matching saved indexes to personal history. Other changes and staging remain pending. |
 | `record-check --change ID --activity ACTIVITY --result RESULT --evidence TEXT` | Append a validated personal task or replay outcome to an existing hypothesis. |
+| `review-hypotheses [--apply]` | Recompute the local review queue; apply eligible personal archival only under the configured policy. |
 | `sync` | Synchronize committed personal history with the configured private remote. Pending files stay local. |
 | `import PACKAGE` | Copy package files into personal state and track their upstream origin. |
 | `promote PACKAGE PATH... --confirm-reviewed` | Prepare specifically reviewed package files in the public harness for separate review and publication. |
 
 Use ordinary Git status, diff, and restore in the personal directory to review or discard selected edits. `save` generates saved indexes from the selected files plus the previous saved version. Working indexes still reflect unsaved entries. `sync` transfers only saved commits to the configured personal destination and refuses divergent histories. `scripts/sync.sh` delegates to personal synchronization. Maintainers explicitly use `scripts/sync.sh --harness` for public harness development.
+
+Normal synchronization and outcome recording now schedule a local background
+hypothesis review. It refreshes recent retrieval telemetry, groups independent
+evidence by current hypothesis revision, and publishes a private queue with
+collecting, further-testing, promotion-ready and removal-ready decisions.
+A recorded project success is an observed criterion outcome; promotion and
+retirement rely on structured comparative evidence. Configure meaningful
+effects, minimum independent observations and scope in
+`config/hypothesis-review.json`. No provider call is made by the reviewer.
+A qualified promotion goes through the existing reviewed publication workflow.
+A policy can permit reversible archival of a saved, unchanged personal trial,
+including an explicit personal history commit. See the evaluation guide.
 
 Personal changes may stay pending while evidence accumulates. Direct user preferences, reproduced observations, and behavioral changes with useful regression results have different validation needs. Review the [evaluation guide](evaluations/README.md). Personal persistence and public promotion are independent decisions. An optional `config/persistence.json` can enable `automatic_saves` and select `accepted_validations` from `explicit-user-preference`, `reproduced-observation`, `behavior-regression`, and `index-retrieval`. Then `save --automatic --evidence PATH -m MESSAGE FILE...` requires each file to have a positive result, exact SHA-256 and evidence reference in the evidence JSON `entries` mapping (`validation`, `result: "passed"`, `sha256`, `evidence`). Marble does not generate or certify the underlying evidence; the evaluator or user supplies it. No agent hook enables automatic saving by default.
 

@@ -1,9 +1,11 @@
 """Read the append-only record of why guidance changed and what happened next."""
 
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timezone
 import fcntl
 import json
+from hashlib import sha256
+import math
 import re
 from uuid import uuid4
 
@@ -11,6 +13,10 @@ from uuid import uuid4
 ORIGINS = ("user-feedback", "self-detected", "mixed", "maintenance", "unknown")
 RESULTS = ("helped", "did-not-help", "inconclusive", "recurred")
 ACTIVITIES = ("ordinary", "development", "replay", "unknown")
+OUTCOMES = ("met", "missed", "unknown")
+VERIFICATIONS = ("objective", "user-feedback", "reviewed-rubric", "unverified")
+GUARDRAILS = ("preserved", "regressed", "unknown")
+DIGEST = re.compile(r"[0-9a-f]{64}")
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
@@ -20,12 +26,46 @@ def require_text(event, *keys):
             raise ValueError(f"{key} must contain text")
 
 
+def unit_digest(unit):
+    return sha256(unit.encode("utf-8")).hexdigest() if unit else None
+
+
+def validate_observation(event):
+    if "outcome" in event and event["outcome"] not in OUTCOMES:
+        raise ValueError("invalid observed criterion outcome")
+    if "verification" in event and event["verification"] not in VERIFICATIONS:
+        raise ValueError("invalid outcome verification")
+    for key in ("revision", "unit", "session"):
+        if key in event and (not isinstance(event[key], str) or not DIGEST.fullmatch(event[key])):
+            raise ValueError(f"invalid {key} digest")
+    if "recorded_at" in event:
+        stamp = datetime.fromisoformat(event["recorded_at"])
+        if stamp.tzinfo is None:
+            raise ValueError("recorded_at must include timezone")
+    comparison = event.get("comparison")
+    if comparison is not None:
+        if not isinstance(comparison, dict) or not event.get("revision") or not event.get("unit"):
+            raise ValueError("paired evidence requires a frozen revision and independent unit")
+        require_text(event, "before", "after")
+        if not isinstance(comparison.get("metric", "criterion-quality"), str) or not SLUG.fullmatch(comparison.get("metric", "criterion-quality")):
+            raise ValueError("paired evidence requires a metric identifier")
+        if comparison.get("guardrails") not in GUARDRAILS:
+            raise ValueError("paired evidence requires a guardrail outcome")
+        for key in ("baseline", "candidate"):
+            score = comparison.get(key)
+            if isinstance(score, bool) or not isinstance(score, (int, float)) or not math.isfinite(score) or not 0 <= score <= 1:
+                raise ValueError("paired scores must be finite numbers between 0 and 1")
+        if event["result"] == "helped" and comparison["candidate"] <= comparison["baseline"]:
+            raise ValueError("helped requires a positive paired change")
+
+
 def validate_check(event, changes):
     require_text(event, "change", "result", "evidence")
     if event["change"] not in changes or event["result"] not in RESULTS:
         raise ValueError("unknown change or invalid result")
     if event.get("activity", "unknown") not in ACTIVITIES:
         raise ValueError("invalid evidence activity")
+    validate_observation(event)
     target = changes[event["change"]]
     previous = target["checks"][-1] if target["checks"] else target
     if event["date"] < previous["date"]:
@@ -35,12 +75,22 @@ def validate_check(event, changes):
     return target
 
 
-def record_check(path, change, activity, result, evidence, before=None, after=None, day=None):
+def record_check(path, change, activity, result, evidence, before=None, after=None, day=None,
+                 *, outcome=None, verification=None, revision=None, unit=None, session=None,
+                 baseline=None, candidate=None, guardrails=None, metric=None):
     day = day or date.today().isoformat()
     if date.fromisoformat(day).isoformat() != day:
         raise ValueError("date must use YYYY-MM-DD")
     event = {"type": "check", "id": "check-" + uuid4().hex, "change": change,
-             "date": day, "activity": activity, "result": result, "evidence": evidence}
+             "date": day, "activity": activity, "result": result, "evidence": evidence,
+             "recorded_at": datetime.now(timezone.utc).isoformat()}
+    for key, value in (("outcome", outcome), ("verification", verification), ("revision", revision),
+                       ("unit", unit_digest(unit)), ("session", unit_digest(session))):
+        if value is not None:
+            event[key] = value
+    if any(value is not None for value in (baseline, candidate, guardrails, metric)):
+        event["comparison"] = {"baseline": baseline, "candidate": candidate, "guardrails": guardrails,
+                               "metric": metric or "criterion-quality"}
     if before is not None:
         event["before"] = before
     if after is not None:

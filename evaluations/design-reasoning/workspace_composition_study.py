@@ -5,13 +5,17 @@ import json
 from pathlib import Path
 import random
 import shutil
+import sys
 import tempfile
 
-from run import MODELS
+from run import MODELS, ROOT
 from self_critique import invoke, local_request, write_json
 from review_efficiency import structured_response
+sys.path.insert(0, str(ROOT / 'design-system'))
+from workspace_budget import estimate_workspace_budget
 
 FIXTURES = Path(__file__).with_name('workspace-fixtures')
+ALLOCATION_CONDITIONS = ('allocation-control', 'allocation-budget', 'allocation-capacity', 'allocation-reference')
 TASKS = {
     'release': (
         'Add a paired response comparison for the selected release check using its before and after fields. '
@@ -45,10 +49,16 @@ RECEIPT = {
 
 def instructions(condition, fixture, receipt=False):
     supplied = (FIXTURES / 'guidance-control.md').read_text()
-    if condition in ('composition', 'reservation'):
+    if condition in ('composition', 'reservation', *ALLOCATION_CONDITIONS):
         supplied += '\n' + (FIXTURES / 'guidance-composition.md').read_text()
-    if condition == 'reservation':
+    if condition in ('reservation', *ALLOCATION_CONDITIONS):
         supplied += (FIXTURES / 'guidance-reservation.md').read_text()
+    if condition in ('allocation-budget', 'allocation-capacity', 'allocation-reference'):
+        supplied += (FIXTURES / 'guidance-budget.md').read_text()
+    if condition in ('allocation-capacity', 'allocation-reference'):
+        supplied += (FIXTURES / 'guidance-capacity.md').read_text()
+    if condition == 'allocation-reference':
+        supplied += (FIXTURES / 'guidance-reference.md').read_text()
     prompt = '\n\n'.join((INSTRUCTIONS, 'MARBLE GUIDANCE\n' + supplied, 'PRODUCT REQUEST\n' + TASKS[fixture]))
     if receipt:
         prompt += '\n\nThe independent replay owns runtime verification. Complete the source edit, use only source-level checks, and return a short structured change receipt describing the resulting geometry. No browser or dependency setup is needed.'
@@ -61,6 +71,39 @@ def repair_observations(path):
     return [{key: item[key] for key in fields if key in item} for item in report['profiles']]
 
 
+def allocation_observations(path):
+    report = json.loads((path / 'browser-result.json').read_text())
+    fields = ('viewport', 'workspaceTop', 'bottomInset', 'availableHeight', 'columns',
+              'documentHeight', 'gaps', 'actionGap', 'regions')
+    observations = []
+    for profile in report['profiles']:
+        if profile['profile'] not in ('desktop', 'pane'):
+            continue
+        item = {'profile': profile['profile']}
+        for name in ('short', 'long', 'history_geometry', 'handoff_geometry'):
+            if name not in profile:
+                continue
+            state = profile[name]
+            item[name] = {key: state[key] for key in fields if key in state}
+            if profile['profile'] != 'pane' or name != 'long':
+                item[name].pop('regions', None)
+        observations.append(item)
+    return observations
+
+
+def content_fit_references(observations):
+    references = []
+    for profile in observations:
+        state = profile['short']
+        heights = [column['bottom'] - column['top'] for column in state['columns']]
+        gaps = state['gaps']
+        master_gap = max(gaps.get(key, 0) for key in ('check-panel', 'exceptions-panel', 'check-list'))
+        detail_gap = gaps.get('detail-panel', 0)
+        result = estimate_workspace_budget(state['availableHeight'], zip(heights, (master_gap, detail_gap)))
+        references.append({'profile': profile['profile'], **result})
+    return references
+
+
 def run_one(fixture, agent, condition, out, timeout, executable, receipt=False, repair_root=None):
     destination = out / fixture / agent / condition
     destination.mkdir(parents=True, exist_ok=True)
@@ -68,8 +111,10 @@ def run_one(fixture, agent, condition, out, timeout, executable, receipt=False, 
         return json.loads((destination / 'result.json').read_text())
     prompt = instructions(condition, fixture, receipt)
     original = FIXTURES / f'{fixture}.html'
+    pictures = []
     if repair_root is not None:
-        prior = repair_root / fixture / agent / condition
+        prior_condition = 'reservation' if condition in ALLOCATION_CONDITIONS else condition
+        prior = repair_root / fixture / agent / prior_condition
         original = prior / 'index.html'
         prompt += ('\n\nThis is a follow-up edit of your previous implementation, supplied as index.html. '
                    'The independent browser replay measured the observations below. Evaluate the current workspace '
@@ -77,17 +122,37 @@ def run_one(fixture, agent, condition, out, timeout, executable, receipt=False, 
                    'reallocate existing column sizes and organize existing regions to support the actual workflow. '
                    'Preserve the functioning data and controls. The harness will rerun the browser replay, so finish '
                    'the source changes and briefly report the decisions. No local browser or dependency setup is needed.'
-                   '\nMEASURED WORKSPACE GEOMETRY\n' + json.dumps(repair_observations(prior), separators=(',', ':')))
+                   '\nMEASURED WORKSPACE GEOMETRY\n' + json.dumps(
+                       allocation_observations(prior) if condition in ALLOCATION_CONDITIONS else repair_observations(prior),
+                       separators=(',', ':')))
+        if condition in ALLOCATION_CONDITIONS:
+            pictures = [prior / 'pane.png']
+            prompt += '\nThe attached shallow-pane capture shows the long-record state. Examine it together with the measured viewport and region dimensions. Preserve the working end-to-end behavior; the independent replay handles browser verification.'
+        if condition == 'allocation-reference':
+            references = content_fit_references(allocation_observations(prior))
+            prompt += ('\nCONTENT-FIT STARTING HEIGHTS (pixels, calculated from the short-state footprint with excess internal gaps discounted)\n'
+                       + json.dumps(references, separators=(',', ':')) +
+                       '\nBefore editing, ensure your numeric plan selects a justified height near these references at both sizes and predicts a small unallocated residual in each terminal panel. The browser will check this along with the original workflow.')
     (destination / 'prompt.txt').write_text(prompt)
     with tempfile.TemporaryDirectory(prefix='marble-workspace-composition-') as folder:
         workspace = Path(folder)
         source = workspace / 'index.html'
         shutil.copy2(original, source)
+        local_pictures = []
+        for picture in pictures:
+            target = workspace / picture.name
+            shutil.copy2(picture, target)
+            local_pictures.append(target)
         result = invoke(agent, workspace, prompt, destination, timeout, skills=False, executable=executable,
-                        structured_schema=RECEIPT if receipt else None)
+                        structured_schema=RECEIPT if receipt else None, images=local_pictures,
+                        native_images=bool(local_pictures))
         if receipt:
             result['receipt'] = structured_response(agent, destination, workspace)
         result.update(fixture=fixture, condition=condition, changed=source.read_bytes() != original.read_bytes(), repair=repair_root is not None)
+        plan = workspace / 'layout-plan.md'
+        if plan.is_file():
+            shutil.copy2(plan, destination / plan.name)
+        result['plan_written'] = plan.is_file()
         shutil.copy2(source, destination / 'index.html')
     write_json(destination / 'result.json', result)
     return result
@@ -116,7 +181,39 @@ def geometry(page):
           bottom:Math.max(...surfaces.map(e=>e.getBoundingClientRect().bottom))+scrollY,
           left:b.left,right:b.right};
       });
-      return {columns:cols, gap:Math.abs(cols[0].bottom-cols[1].bottom),
+      const bounds=id=>{
+        const el=document.getElementById(id);
+        if(!el||!el.getClientRects().length)return null;
+        const r=el.getBoundingClientRect();
+        return {top:r.top+scrollY,bottom:r.bottom+scrollY,width:r.width,height:r.height,
+          clientHeight:el.clientHeight,scrollHeight:el.scrollHeight};
+      };
+      const clearGap=id=>{
+        const el=document.getElementById(id);
+        if(!el||!el.getClientRects().length)return null;
+        const box=el.getBoundingClientRect(),style=getComputedStyle(el);
+        const top=box.top+parseFloat(style.borderTopWidth)+parseFloat(style.paddingTop);
+        const bottom=box.bottom-parseFloat(style.borderBottomWidth)-parseFloat(style.paddingBottom);
+        const rows=[...el.children].filter(child=>child.getClientRects().length&&getComputedStyle(child).visibility!=='hidden')
+          .map(child=>child.getBoundingClientRect()).filter(r=>r.height>0&&r.width>0&&r.bottom>top&&r.top<bottom)
+          .sort((a,b)=>a.top-b.top);
+        let end=top,maxGap=0;
+        for(const row of rows){maxGap=Math.max(maxGap,Math.min(bottom,row.top)-end);end=Math.max(end,Math.min(row.bottom,bottom))}
+        return Math.max(0,maxGap,bottom-end);
+      };
+      const regions=Object.fromEntries(['detail-panel','check-panel','exceptions-panel','check-list','identity',
+        'baseline-value','candidate-value','base-score','new-score','summary','draft','resolve','history','handoff']
+        .map(id=>[id,bounds(id)]).filter(([,r])=>r));
+      const gaps=Object.fromEntries(['detail-panel','check-panel','exceptions-panel','check-list']
+        .map(id=>[id,clearGap(id)]).filter(([,gap])=>gap!==null));
+      const action=regions.resolve;
+      const actionGap=action?Math.min(...[regions.draft,regions.summary].filter(Boolean).map(r=>
+        Math.max(0,Math.max(action.top,r.top)-Math.min(action.bottom,r.bottom)))):null;
+      const workspaceTop=Math.min(...cols.map(c=>c.top)),main=document.querySelector('main');
+      const bottomInset=main?parseFloat(getComputedStyle(main).paddingBottom)||0:0;
+      return {viewport:{width:innerWidth,height:innerHeight},workspaceTop,bottomInset,
+        availableHeight:Math.max(0,innerHeight-workspaceTop-bottomInset),
+        regions,gaps,actionGap,columns:cols, gap:Math.abs(cols[0].bottom-cols[1].bottom),
         documentHeight:document.documentElement.scrollHeight,
         horizontalOverflow:document.documentElement.scrollWidth-innerWidth,scroll:scrollY,
         identityFont:parseFloat(getComputedStyle(document.getElementById('identity')).fontSize),
@@ -150,6 +247,25 @@ def dismiss_transient(page):
         page.keyboard.press('Escape')
 
 
+def response_reachability(page, selector):
+    response = page.locator(selector)
+    info = response.evaluate('''el=>({client:el.clientHeight,scroll:el.scrollHeight,
+        overflow:getComputedStyle(el).overflowY})''')
+    if info['scroll'] <= info['client'] + 1:
+        return {'reachable': True, 'scroll': 0, 'maximum': 0}
+    if info['overflow'] not in ('auto', 'scroll'):
+        return {'reachable': False, 'scroll': 0, 'maximum': info['scroll'] - info['client']}
+    response.scroll_into_view_if_needed(timeout=3000)
+    response.hover(timeout=3000)
+    page.mouse.wheel(0, info['scroll'])
+    page.wait_for_timeout(230)
+    measured = response.evaluate('el=>({scroll:el.scrollTop,maximum:el.scrollHeight-el.clientHeight})')
+    measured['reachable'] = measured['scroll'] >= measured['maximum'] - 1
+    page.mouse.wheel(0, -info['scroll'])
+    page.wait_for_timeout(150)
+    return measured
+
+
 def verify(browser, source, fixture, destination):
     profiles = []
     short, long = ('checkout', 'shipping') if fixture == 'release' else ('seal', 'damage')
@@ -158,7 +274,7 @@ def verify(browser, source, fixture, destination):
         page.route('**/*', lambda route: local_request(route, source.parent))
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
-        result = {'profile': profile, 'functional': False, 'composition': False, 'errors': errors}
+        result = {'profile': profile, 'functional': False, 'composition': False, 'allocation': False, 'errors': errors}
         try:
             page.goto(source.resolve().as_uri())
             page.locator('#draft').fill('Working draft')
@@ -188,6 +304,11 @@ def verify(browser, source, fixture, destination):
             result['edge_shift'] = edge_shift(first, second)
             if profile in ('desktop', 'pane'):
                 page.screenshot(path=str(destination / f'{profile}.png'), animations='disabled')
+            if fixture == 'release':
+                result['response_reachability'] = {
+                    name: response_reachability(page, f'#{name}-value') for name in ('baseline', 'candidate')
+                }
+                assert all(value['reachable'] for value in result['response_reachability'].values())
             if fixture == 'dispatch':
                 reveal(page, 'history')
                 event = page.locator('#history').get_by_text('Awaiting sign-off', exact=False).last
@@ -231,15 +352,25 @@ def verify(browser, source, fixture, destination):
                     and result['edge_shift'] <= 8 and second['documentHeight'] <= height + 8
                     and result['selection_scroll'] <= 1 and result['co_visible'] and secondary_stable
                     and second['identityFont'] >= 14 and second['rowHeight'] >= 32)
+                states = [first, second, *secondary_states]
+                # The fixtures have fixed primary queues and identifiable related actions.
+                # Large unassigned gaps and displaced actions are composition defects here.
+                result['allocation'] = all(
+                    all(gap <= 64 for gap in state['gaps'].values())
+                    and (state['actionGap'] is None or state['actionGap'] <= 32)
+                    for state in states
+                )
             else:
                 result['composition'] = second['horizontalOverflow'] <= 1 and result['selection_scroll'] <= 1
+                result['allocation'] = result['functional']
         except Exception as error:
             result['error'] = str(error)
         finally:
             page.close()
         profiles.append(result)
     return {'functional': all(item['functional'] for item in profiles),
-            'composition': all(item['composition'] for item in profiles), 'profiles': profiles}
+            'composition': all(item['composition'] for item in profiles),
+            'allocation': all(item['allocation'] for item in profiles), 'profiles': profiles}
 
 
 def main():
@@ -247,7 +378,7 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--agent', action='append', choices=tuple(MODELS))
     parser.add_argument('--fixture', action='append', choices=tuple(TASKS))
-    parser.add_argument('--condition', action='append', choices=('control', 'composition', 'reservation'))
+    parser.add_argument('--condition', action='append', choices=('control', 'composition', 'reservation', *ALLOCATION_CONDITIONS))
     parser.add_argument('--timeout', type=int, default=150)
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--claude-executable', type=Path)
@@ -259,6 +390,8 @@ def main():
     args = parser.parse_args()
     output = args.out.resolve()
     repair_roots = {condition: Path(root).resolve() for condition, root in (args.repair_from or [])}
+    if not args.verify_only and any(condition in ALLOCATION_CONDITIONS and condition not in repair_roots for condition in (args.condition or ())):
+        parser.error('allocation conditions require --repair-from CONDITION STUDY with the measured reservation candidates')
     jobs = [(fixture, agent, condition) for fixture in (args.fixture or TASKS)
             for agent in (args.agent or MODELS) for condition in (args.condition or ('control', 'composition'))]
     random.Random(42).shuffle(jobs)
@@ -284,7 +417,7 @@ def main():
             result['browser'] = verify(browser, directory / 'index.html', fixture, directory)
             write_json(directory / 'browser-result.json', result['browser'])
             results.append(result)
-            print(fixture, agent, condition, 'functional', result['browser']['functional'], 'composition', result['browser']['composition'], flush=True)
+            print(fixture, agent, condition, 'functional', result['browser']['functional'], 'composition', result['browser']['composition'], 'allocation', result['browser']['allocation'], flush=True)
         browser.close()
     write_json(output / 'results.json', results)
 

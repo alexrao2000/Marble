@@ -165,6 +165,44 @@ related details cannot fit side by side. Preserve mouse, keyboard and touch
 interaction as applicable. Replay populated, empty, and selection states in the
 relevant profiles, measure overflow and geometry, and inspect the screenshots.
 
+## Shared workspace composition
+
+- Prefer common top and bottom edges for related columns in a bounded working
+  view. Allocate each region according to the primary task. Independent reading
+  flows and responsive stacked layouts can end at their natural content heights.
+- Before adding or reorganizing panels, measure the actual desktop and shallow
+  pane. Record viewport height, workspace top, bottom inset, short-data column
+  footprints, and large *unassigned* internal gaps. A stable response region or
+  scrollable detail with a clear purpose is useful allocated space.
+- Calculate available height as viewport height minus workspace top and bottom
+  inset. Use the [workspace budget calculator](workspace_budget.py)
+  for a measured starting height. One measured case uses these inputs.
+
+  ```sh
+  python3 design-system/workspace_budget.py --available-height 526 --column 444 12 --column 460 163
+  ```
+
+  Each column supplies its measured height and largest unassigned internal gap
+  in CSS pixels. The reference discounts excessive gaps relative to ordinary
+  spacing, then suggests a content-fit height and a little headroom within the
+  available ceiling. Choose a useful target for both viewport sizes and explain
+  any larger allocation in terms of the task.
+- Before implementing, make a concise allocation plan. Estimate the fixed
+  content heights, useful variable regions, chosen shared height and residual
+  space inside each column. Keep comparison partners and actions with their
+  related data. Reconsider column widths, spanning summaries, redundant elements,
+  component tabs for alternate views, contained scrolling, and overlays for
+  secondary detail. Leave surplus viewport height on the supporting backdrop
+  when the workspace has reached a comfortable useful size.
+- Implement a bounded outer workspace and shrinkable internal tracks for variable
+  content. An auto-sized grid row follows its tallest child. Grid stretch and
+  `min-height: 0` require an independently bounded size to contain long content.
+  Reserve a consistent region for
+  short and long records and views. Verify the same outer boundaries, access to
+  full detail, useful internal space, and adjacent actions on the running UI
+  through data selection and temporary disclosure. Correct discrepancies and
+  check the responsive stacked layout as well.
+
 ## Information architecture
 
 - Organize interfaces around the decisions and workflows a person actually

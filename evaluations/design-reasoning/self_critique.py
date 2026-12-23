@@ -104,7 +104,7 @@ def native_metadata(agent, stream):
     return {"observed_models": sorted(models), "reported_usage": usage, "reported_cost_usd": cost}
 
 
-def invoke(agent, workspace, prompt, output, timeout, images=(), skills=True, structured_schema=None, read_only=False, effort=None, executable=None):
+def invoke(agent, workspace, prompt, output, timeout, images=(), skills=True, structured_schema=None, read_only=False, effort=None, executable=None, native_images=False):
     session = str(uuid.uuid4()) if agent == "claude" and skills else None
     cmd = command(agent, workspace, skills=skills, session_id=session)
     if executable is not None:
@@ -115,24 +115,25 @@ def invoke(agent, workspace, prompt, output, timeout, images=(), skills=True, st
         else:
             cmd[cmd.index('model_reasoning_effort="medium"')] = f'model_reasoning_effort="{effort}"'
     input_data = prompt.encode()
-    if structured_schema is not None:
-        if agent == "claude":
-            cmd.extend(["--json-schema", json.dumps(structured_schema), "--input-format", "stream-json"])
-            if read_only:
-                available = "Read,Skill" if skills else "Read"
-                cmd[cmd.index("--tools") + 1] = available
-                cmd[cmd.index("--allowedTools") + 1] = available
-            content = [{"type": "text", "text": prompt}]
-            for path in images:
-                media_type = "image/jpeg" if path.suffix.lower() in (".jpg", ".jpeg") else "image/png"
-                content.append({"type": "image", "source": {"type": "base64", "media_type": media_type,
-                                                               "data": base64.b64encode(path.read_bytes()).decode()}})
-            input_data = (json.dumps({"type": "user", "message": {"role": "user", "content": content},
-                                      "parent_tool_use_id": None, "session_id": session or ""}) + "\n").encode()
-        else:
-            schema_path = workspace / "response-schema.json"
-            write_json(schema_path, structured_schema)
-            cmd[-3:-3] = ["--output-schema", str(schema_path)]
+    if agent == "claude" and (structured_schema is not None or native_images):
+        if structured_schema is not None:
+            cmd.extend(["--json-schema", json.dumps(structured_schema)])
+        cmd.extend(["--input-format", "stream-json"])
+        if read_only:
+            available = "Read,Skill" if skills else "Read"
+            cmd[cmd.index("--tools") + 1] = available
+            cmd[cmd.index("--allowedTools") + 1] = available
+        content = [{"type": "text", "text": prompt}]
+        for path in images:
+            media_type = "image/jpeg" if path.suffix.lower() in (".jpg", ".jpeg") else "image/png"
+            content.append({"type": "image", "source": {"type": "base64", "media_type": media_type,
+                                                           "data": base64.b64encode(path.read_bytes()).decode()}})
+        input_data = (json.dumps({"type": "user", "message": {"role": "user", "content": content},
+                                  "parent_tool_use_id": None, "session_id": session or ""}) + "\n").encode()
+    elif agent == "codex" and structured_schema is not None:
+        schema_path = workspace / "response-schema.json"
+        write_json(schema_path, structured_schema)
+        cmd[-3:-3] = ["--output-schema", str(schema_path)]
     if agent == "codex":
         for path in reversed(images):
             cmd[-3:-3] = ["--image", str(path)]

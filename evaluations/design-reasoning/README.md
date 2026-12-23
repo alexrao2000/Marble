@@ -183,6 +183,51 @@ measurements without pass/fail dispositions; the model independently decides
 what to change. Compare the entire control and guided edit/repair pipelines
 because their first-pass implementations differ.
 
+The `allocation-control` and `allocation-budget` conditions instead begin
+from the **same** retained reservation candidate for each fixture and model.
+Both receive the same shallow-pane capture and measurements, including the
+viewport dimensions, height available after header and inset, actual region
+sizes, gaps and action proximity. Only `allocation-budget` receives the
+numeric layout-planning checkpoint and explicit finite-sizing guidance.
+Remeasure the retained reservation candidates before starting this comparison:
+
+```sh
+python3 evaluations/design-reasoning/workspace_composition_study.py \
+  --out .private/design-evaluations/workspace-reservation --condition reservation --verify-only
+python3 evaluations/design-reasoning/workspace_composition_study.py \
+  --out .private/design-evaluations/workspace-allocation \
+  --condition allocation-control --condition allocation-budget \
+  --repair-from allocation-control .private/design-evaluations/workspace-reservation \
+  --repair-from allocation-budget .private/design-evaluations/workspace-reservation
+```
+
+For these fixtures, the useful-space check reports unassigned vertical gaps
+in the main terminal panels and fixed queue (maximum 64 CSS pixels) and the
+distance from the review action to its nearest related draft or summary
+(maximum 32 CSS pixels). These are fixture-specific checks. The reserved
+response and history regions may consume a consistent block of space, and
+manual screenshot review still evaluates the purpose and presentation of the
+allocated area. Treat geometry, useful allocation, and functionality as joint
+promotion criteria.
+
+`allocation-capacity` adds a content-driven common height and residual-space
+calculation to the numeric planning condition. Reuse the same measured
+reservation sources with `--condition allocation-capacity --repair-from
+allocation-capacity .private/design-evaluations/workspace-reservation`.
+The plan is retained as `layout-plan.md` when the model writes it. Compare
+its chosen bounds with the independently measured screenshot and browser
+states, since the model's predicted dimensions remain hypotheses.
+
+`allocation-reference` computes a content-fit starting height from the
+measured short-state column footprints, discounting unusually large unused
+internal gaps. It suggests an upper bound of the reference plus 32 CSS pixels
+within the available viewport. The suggestion guides planning for these
+fixtures. The model may recompose the workspace, and the actual geometry,
+useful-space, and functional checks decide the result.
+Run it against the same measured reservation artifacts with
+`--condition allocation-reference --repair-from allocation-reference
+.private/design-evaluations/workspace-reservation`.
+
 ## Native skill comparison
 
 Run the same four briefs with the current frozen guide and the two native

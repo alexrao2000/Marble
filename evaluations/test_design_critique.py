@@ -6,13 +6,16 @@ import unittest
 sys.path.insert(0, str(Path(__file__).parent / "design-reasoning"))
 from critique_review import accepted, AXES
 from convention_audit import load_conventions, convention_gate
-from workspace_composition_study import FIXTURES as WORKSPACE_FIXTURES, TASKS as WORKSPACE_TASKS, instructions as workspace_instructions
+from workspace_composition_study import FIXTURES as WORKSPACE_FIXTURES, TASKS as WORKSPACE_TASKS, instructions as workspace_instructions, content_fit_references
 
 
 class WorkspaceCompositionStudyTests(unittest.TestCase):
     def test_matched_prompts_differ_only_by_frozen_composition_guidance(self):
         delta = '\n' + (WORKSPACE_FIXTURES / 'guidance-composition.md').read_text()
         reservation_delta = (WORKSPACE_FIXTURES / 'guidance-reservation.md').read_text()
+        budget_delta = (WORKSPACE_FIXTURES / 'guidance-budget.md').read_text()
+        capacity_delta = (WORKSPACE_FIXTURES / 'guidance-capacity.md').read_text()
+        reference_delta = (WORKSPACE_FIXTURES / 'guidance-reference.md').read_text()
         for fixture in WORKSPACE_TASKS:
             with self.subTest(fixture=fixture):
                 control = workspace_instructions('control', fixture)
@@ -20,6 +23,24 @@ class WorkspaceCompositionStudyTests(unittest.TestCase):
                 self.assertNotIn(delta, control)
                 self.assertEqual(treatment.replace(delta, '', 1), control)
                 self.assertEqual(workspace_instructions('reservation', fixture).replace(reservation_delta, '', 1), treatment)
+                measured_control = workspace_instructions('allocation-control', fixture)
+                self.assertEqual(measured_control, workspace_instructions('reservation', fixture))
+                self.assertEqual(workspace_instructions('allocation-budget', fixture).replace(budget_delta, '', 1), measured_control)
+                self.assertEqual(workspace_instructions('allocation-capacity', fixture).replace(capacity_delta, '', 1), workspace_instructions('allocation-budget', fixture))
+                self.assertEqual(workspace_instructions('allocation-reference', fixture).replace(reference_delta, '', 1), workspace_instructions('allocation-capacity', fixture))
+
+    def test_content_fit_discounts_idle_area_and_respects_viewport_ceiling(self):
+        observations = [{'profile': 'pane', 'short': {'availableHeight': 526,
+            'columns': [{'top': 90, 'bottom': 534}, {'top': 90, 'bottom': 550}],
+            'gaps': {'exceptions-panel': 12, 'detail-panel': 163}}}]
+        result = content_fit_references(observations)[0]
+        self.assertEqual(result['estimated_useful_column_heights_px'], [444, 313])
+        self.assertEqual(result['content_fit_reference_px'], 444)
+        self.assertEqual(result['suggested_upper_bound_px'], 476)
+        observations[0]['short']['availableHeight'] = 430
+        result = content_fit_references(observations)[0]
+        self.assertEqual(result['content_fit_reference_px'], 430)
+        self.assertEqual(result['suggested_upper_bound_px'], 430)
 
 
 class CritiqueGateTests(unittest.TestCase):

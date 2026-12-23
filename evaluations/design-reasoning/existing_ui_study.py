@@ -10,7 +10,7 @@ import tempfile
 import time
 import uuid
 
-from run import ROOT, MODELS, command
+from run import ROOT, MODELS, command, install_study_skills
 from self_critique import native_metadata, local_request
 from viewport_profiles import load_viewport_profiles
 from skill_study import skill_activations, claude_events, codex_events
@@ -142,8 +142,7 @@ def study(agent, output, snapshot, timeout):
     run.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="marble-existing-ui-") as folder:
         workspace = Path(folder)
-        shutil.copytree(snapshot / "design-system", workspace / "design-system")
-        shutil.copytree(snapshot / "skills", workspace / (".claude" if agent == "claude" else ".agents") / "skills")
+        install_study_skills(workspace, snapshot, agent)
         shutil.copytree(snapshot / "memory", workspace / "memory")
         shutil.copy2(snapshot / "index.html", workspace / "index.html")
         guidance = (snapshot / "guidance.txt").read_text() if (snapshot / "guidance.txt").exists() else GUIDANCE

@@ -133,6 +133,25 @@ class CritiqueGateTests(unittest.TestCase):
             observed = json.loads(motion_observations(baseline).split("BROWSER MOTION OBSERVATIONS\n", 1)[1])
             self.assertEqual(observed, {"tab_switches": profiles, "evidence_selection": profiles})
 
+    def test_frozen_skill_links_resolve_in_both_native_workspaces(self):
+        import tempfile
+        from run import install_study_skills
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            snapshot = root / "snapshot"
+            (snapshot / "design-system").mkdir(parents=True)
+            (snapshot / "design-system/README.md").write_text("Frozen guide")
+            (snapshot / "skills/marble-ui").mkdir(parents=True)
+            (snapshot / "skills/marble-ui/SKILL.md").write_text("[Guide](../../design-system/README.md)")
+            for agent, native in (("claude", ".claude"), ("codex", ".agents")):
+                workspace = root / agent
+                workspace.mkdir()
+                install_study_skills(workspace, snapshot, agent)
+                guide = workspace / native / "skills/marble-ui/../../design-system/README.md"
+                self.assertEqual(guide.resolve(), (workspace / "design-system/README.md").resolve())
+                self.assertEqual(guide.read_text(), "Frozen guide")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -169,7 +169,8 @@ def alpha_evidence_motion(template, url, browser_executable=None):
                     expect(page.locator("#harnessResults tbody tr")).to_have_count(5, timeout=30000)
                     page.wait_for_timeout(400)
                     variant = page.locator('#harnessResults tbody tr:not([data-selected="true"]) button').first
-                    modes[reduced] = measure_transition(page, variant.click, "#harnessDetail")
+                    # Either the evidence surface or its replaced content may carry the transition.
+                    modes[reduced] = measure_transition(page, variant.click, "#harnessDetail", include_descendants=True)
                 except Exception as error:
                     modes[reduced] = {"error": str(error)[:500]}
                 finally:

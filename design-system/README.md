@@ -327,6 +327,11 @@ for dropdown geometry and dimension stability where applicable.
   document position and keep the tab control accessible. Arrange the view and
   its tab strip close enough for selection changes to be apparent. Reserve
   deliberate page scrolling for an explicit navigation to a section or anchor.
+  When implementing a state transition, start with the control's native
+  behavior. Add programmatic scrolling, focus movement, resizing, or another
+  side effect only when it serves the intended action. Verify the user's
+  outcome and the surrounding state rather than making a particular scroll
+  position a success criterion for ordinary tab selection.
 - Draw active indicators without shifting labels or reserving a blank icon slot.
   Animate tab changes by default, including the incoming content and selected
   indicator. Choose a brief directional transition for ordered adjacent views

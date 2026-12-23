@@ -1,5 +1,6 @@
 """Replay a designer's own frozen UI, then assess its autonomous revision."""
 import argparse
+import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import hashlib
@@ -13,7 +14,7 @@ import time
 import uuid
 from urllib.parse import unquote, urlparse
 
-from run import BRIEFS, MODELS, ROOT, command
+from run import BRIEFS, MODELS, ROOT, command, install_study_skills
 from convention_audit import audit_instructions, load_conventions, audit_errors
 from viewport_profiles import load_viewport_profiles
 
@@ -103,9 +104,33 @@ def native_metadata(agent, stream):
     return {"observed_models": sorted(models), "reported_usage": usage, "reported_cost_usd": cost}
 
 
-def invoke(agent, workspace, prompt, output, timeout, images=(), skills=True):
+def invoke(agent, workspace, prompt, output, timeout, images=(), skills=True, structured_schema=None, read_only=False, effort=None):
     session = str(uuid.uuid4()) if agent == "claude" and skills else None
     cmd = command(agent, workspace, skills=skills, session_id=session)
+    if effort is not None:
+        if agent == "claude":
+            cmd[cmd.index("--effort") + 1] = effort
+        else:
+            cmd[cmd.index('model_reasoning_effort="medium"')] = f'model_reasoning_effort="{effort}"'
+    input_data = prompt.encode()
+    if structured_schema is not None:
+        if agent == "claude":
+            cmd.extend(["--json-schema", json.dumps(structured_schema), "--input-format", "stream-json"])
+            if read_only:
+                available = "Read,Skill" if skills else "Read"
+                cmd[cmd.index("--tools") + 1] = available
+                cmd[cmd.index("--allowedTools") + 1] = available
+            content = [{"type": "text", "text": prompt}]
+            for path in images:
+                media_type = "image/jpeg" if path.suffix.lower() in (".jpg", ".jpeg") else "image/png"
+                content.append({"type": "image", "source": {"type": "base64", "media_type": media_type,
+                                                               "data": base64.b64encode(path.read_bytes()).decode()}})
+            input_data = (json.dumps({"type": "user", "message": {"role": "user", "content": content},
+                                      "parent_tool_use_id": None, "session_id": session or ""}) + "\n").encode()
+        else:
+            schema_path = workspace / "response-schema.json"
+            write_json(schema_path, structured_schema)
+            cmd[-3:-3] = ["--output-schema", str(schema_path)]
     if agent == "codex":
         for path in reversed(images):
             cmd[-3:-3] = ["--image", str(path)]
@@ -113,7 +138,7 @@ def invoke(agent, workspace, prompt, output, timeout, images=(), skills=True):
     status, exit_code = "completed", None
     try:
         with (output / "native-output.jsonl").open("wb") as stdout, (output / "stderr.log").open("wb") as stderr:
-            result = subprocess.run(cmd, cwd=workspace, input=prompt.encode(), stdout=stdout,
+            result = subprocess.run(cmd, cwd=workspace, input=input_data, stdout=stdout,
                                     stderr=stderr, timeout=timeout, check=False)
             exit_code = result.returncode
             if exit_code:
@@ -230,8 +255,7 @@ def revise(job, snapshot, output, timeout, browser_executable=None):
         render_prototype(baseline, before, browser_executable)
     with tempfile.TemporaryDirectory(prefix="marble-self-critique-") as folder:
         workspace = Path(folder)
-        shutil.copytree(snapshot / "design-system", workspace / "design-system")
-        shutil.copytree(snapshot / "skills", workspace / (".claude" if agent == "claude" else ".agents") / "skills")
+        install_study_skills(workspace, snapshot, agent)
         shutil.copy2(baseline, workspace / source.name)
         images = []
         for picture in sorted(before.glob("*.png")) + sorted(before.glob("*.jpg")):

@@ -45,6 +45,15 @@ def archive_design_system(revision, workspace):
         source.extractall(workspace, filter="data")
 
 
+def install_study_skills(workspace, snapshot, agent):
+    shutil.copytree(snapshot / "design-system", workspace / "design-system")
+    native = workspace / (".claude" if agent == "claude" else ".agents")
+    shutil.copytree(snapshot / "skills", native / "skills")
+    # Native skill entrypoints refer to the guide from their installed paths.
+    # In an isolated workspace both paths resolve to the same frozen files.
+    (native / "design-system").symlink_to("../design-system", target_is_directory=True)
+
+
 def command(agent, workspace, skills=False, session_id=None):
     if agent == "claude":
         return [
@@ -72,9 +81,7 @@ def run_one(brief, agent, condition, output, timeout, snapshot=None, family=None
         workspace = Path(temp)
         skills = condition == "skills"
         if skills:
-            shutil.copytree(snapshot / "design-system", workspace / "design-system")
-            skill_root = workspace / (".claude" if agent == "claude" else ".agents") / "skills"
-            shutil.copytree(snapshot / "skills", skill_root)
+            install_study_skills(workspace, snapshot, agent)
         else:
             archive_design_system(REVISIONS[condition], workspace)
         (workspace / "AGENTS.md").write_text(INSTRUCTIONS)

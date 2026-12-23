@@ -12,7 +12,7 @@ from self_critique import ALPHA_BRIEF, invoke, write_json
 from convention_audit import load_conventions, audit_instructions, audit_errors
 from existing_ui_study import memory_read
 from motion_replay import alpha_evidence_motion, alpha_tab_motion
-from run import MODELS, ROOT
+from run import MODELS, ROOT, install_study_skills
 from skill_study import skill_activations, claude_events, codex_events
 
 SKILLS = ("marble-ui", "compact-metadata", "aligned-dropdowns")
@@ -23,8 +23,7 @@ ROUTE_FIRST = """This workbench contains selects, measurements and interface lab
 
 
 def populate(workspace, snapshot, agent):
-    shutil.copytree(snapshot / "design-system", workspace / "design-system")
-    shutil.copytree(snapshot / "skills", workspace / (".claude" if agent == "claude" else ".agents") / "skills")
+    install_study_skills(workspace, snapshot, agent)
     if (snapshot / "memory").exists():
         shutil.copytree(snapshot / "memory", workspace / "memory")
 

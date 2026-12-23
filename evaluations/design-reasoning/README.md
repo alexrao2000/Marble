@@ -89,6 +89,31 @@ Optionally supply one relevant UI feedback entry with `--ui-memory`. The
 applicable specialist skills early and prioritizes a concise critique. Keep its
 results separate from unprompted specialist selection.
 
+### Critique efficiency replay
+
+The efficiency study reuses a completed staged study's frozen template, captures,
+motion measurements, and relevant UI memory. It attaches the captures directly,
+uses native structured critique output, and lets the reviewer consult the frozen
+guidance without building a second inspection workflow. Native installed skill
+links share one frozen design-system directory. An implementation experiment
+supplies source landmarks and selects a bounded improvement from the critique.
+The optional focused evidence-motion experiment supplies the relevant source
+excerpt and requests a short change receipt before independent browser replay.
+
+```sh
+python3 evaluations/design-reasoning/review_efficiency.py \
+  --study .private/design-evaluations/workbench-staged \
+  --out .private/design-evaluations/workbench-efficient
+```
+
+Use `--agent claude --effort low` in a separate output directory for the critique
+effort comparison. Supply `--compare-previous AGENT PATH` for a blind cross-model
+comparison of the new and earlier critique against the same captures and frozen
+conventions. Add `--implement`, the source-only fixture URL, and both Alpha
+browser scripts to replay a candidate. `--focus-evidence-motion` exercises only
+the previously identified motion issue and reports that narrower scope. Keep
+execution timeout, audit completion, and verified candidate behavior separate.
+
 ## Native skill comparison
 
 Run the same four briefs with the current frozen guide and the two native

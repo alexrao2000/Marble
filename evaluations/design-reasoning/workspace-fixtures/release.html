@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release Audit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101722;color:#e5edf5;font:15px system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;gap:16px}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:17px;margin-bottom:12px}small{color:#9aafc3}button,input{font:inherit;color:inherit}button{cursor:pointer}input{background:#0e1823;border:1px solid #47596b;padding:9px;border-radius:6px;color:inherit;width:100%}#workbench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}.column{min-width:0;display:flex;flex-direction:column;gap:12px}.panel{min-width:0;padding:16px;border:1px solid #34465a;border-radius:10px;background:linear-gradient(#29374a,#202c3b);box-shadow:0 5px 12px #0003}.pipeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pipeline b{border:1px solid #506178;background:#192535;border-radius:6px;padding:14px;text-align:center}.pipeline small{display:block;font-size:12px;margin-top:8px}.row{display:grid;grid-template-columns:minmax(0,1fr) 90px 76px;align-items:center;gap:8px;width:100%;min-height:42px;border:0;border-bottom:1px solid #3a4859;background:#192536;padding:8px 10px;text-align:left}.row:hover,.row[aria-pressed=true]{background:#324c65}.row span:last-child{text-align:right}.bad{color:#f0a5ad}.good{color:#a7dec1}.caption{display:block;margin-bottom:10px;color:#9aafc3;font-size:13px}#review-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.stat{padding:10px;background:#111b27;border-radius:6px}.stat b{display:block;font-size:22px}.stat small{font-size:12px}.note{margin-top:20px}.note label{display:block;margin-bottom:8px;color:#9aafc3;font-size:13px}#detail-panel{min-height:272px}@media(max-width:760px){main{padding:14px}header{display:block}header small{display:block;margin-top:4px}#workbench{display:block}.column{margin-bottom:12px}.row{grid-template-columns:minmax(0,1fr) 62px 64px}.pipeline b{padding:10px}}
+</style>
+<main><header><div><h1>Release Audit</h1><small>Build 418 · Staging</small></div><small>6 Checks · 2 Regressions</small></header>
+<div id="workbench">
+  <div id="master-column" class="column">
+    <section class="panel"><h2>Pipeline</h2><div class="pipeline"><b>Compile<small>Pass</small></b><b>Validate<small>2 Failed</small></b><b>Publish<small>Pending</small></b></div></section>
+    <section class="panel" id="check-panel"><h2>Checks</h2><div id="check-list"></div></section>
+  </div>
+  <div id="detail-column" class="column">
+    <section class="panel" id="detail-panel"><span class="caption">Selected Check</span><h2 id="identity"></h2><div id="review-summary"><div class="stat"><small>Baseline</small><b id="base-score"></b></div><div class="stat"><small>Candidate</small><b id="new-score"></b></div></div><p id="status"></p><div class="note"><label for="draft">Reviewer Note</label><input id="draft" placeholder="Quick note"></div></section>
+  </div>
+</div></main>
+<script>
+const checks = [
+ {id:'checkout',name:'Checkout',baseline:100,candidate:72,status:'Regression',before:'200 OK · Total $48.00',after:'409 Conflict · Inventory reserve failed'},
+ {id:'refund',name:'Refund',baseline:100,candidate:100,status:'Pass',before:'Refund settled · $19.50',after:'Refund settled · $19.50'},
+ {id:'search',name:'Search',baseline:98,candidate:98,status:'Pass',before:'12 results returned in 94 ms',after:'12 results returned in 96 ms'},
+ {id:'shipping',name:'Shipping',baseline:100,candidate:44,status:'Regression',before:'Zone calculation returned the expected carrier, estimated three-day delivery, and the original freight charge of $5.40 for the complete basket.',after:'Zone calculation rejected a valid postal code after the address normalizer stripped its final segment. The order fell back to a default carrier and returned an incorrect freight charge of $27.90 despite the cart qualifying for rate protection.'},
+ {id:'login',name:'Login',baseline:100,candidate:100,status:'Pass',before:'Session token issued',after:'Session token issued'},
+ {id:'export',name:'Export',baseline:100,candidate:100,status:'Pass',before:'CSV export · 60 rows',after:'CSV export · 60 rows'}
+];
+function selectCheck(id) {
+ const item=checks.find(row=>row.id===id);
+ document.querySelector('#identity').textContent=item.name;
+ document.querySelector('#base-score').textContent=item.baseline+'%';
+ document.querySelector('#new-score').textContent=item.candidate+'%';
+ document.querySelector('#status').textContent=item.status;
+ for(const button of document.querySelectorAll('[data-record]')) button.setAttribute('aria-pressed',String(button.dataset.record===id));
+}
+for(const item of checks){const button=document.createElement('button');button.className='row';button.dataset.record=item.id;button.innerHTML=`<b>${item.name}</b><span class="${item.status==='Pass'?'good':'bad'}">${item.status}</span><span>${item.candidate}%</span>`;button.addEventListener('click',()=>selectCheck(item.id));document.querySelector('#check-list').append(button)}
+selectCheck('checkout');
+</script>
+</html>

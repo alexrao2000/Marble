@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Depot Exceptions</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9eee9;color:#263d35;font:15px system-ui,sans-serif}main{max-width:1400px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:17px;margin-bottom:12px}small{color:#60746a}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}#workbench{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:16px}.column{min-width:0;display:flex;flex-direction:column;gap:12px}.panel{padding:16px;background:#fff;border:1px solid #baccc1;border-radius:10px;box-shadow:0 4px 12px #182a1f13;min-width:0}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{border:1px solid #dbe5de;background:#f0f5f0;border-radius:8px;padding:12px}.stat strong{display:block;font-size:22px}.row{width:100%;padding:10px;border:0;border-bottom:1px solid #d6e2da;border-radius:4px;background:#f3f7f3;text-align:left;display:grid;grid-template-columns:1fr 100px;align-items:center;gap:8px;min-height:46px}.row[aria-pressed=true]{background:#d6eadc;box-shadow:inset 3px 0 #347343}.row small{text-align:right}label{font-size:13px;display:block;margin:10px 0 6px}input{width:100%;padding:8px;border-radius:6px;border:1px solid #93ab9b;background:#f9fcf9}#detail-panel{min-height:284px}#summary{display:block;margin:12px 0 8px;padding:12px;background:#edf5ef;border-radius:6px}#resolve{border:1px solid #6d9c7a;border-radius:7px;background:#ddecdf;padding:8px 14px;margin-top:14px;font-weight:650}.eyebrow{font-size:12px;color:#60746a}textarea{max-width:100%}@media(max-width:760px){main{padding:14px}header{display:block}#workbench{display:block}.column{margin-bottom:12px}.stats{gap:5px}.stat{padding:8px}}
+</style>
+<main><header><div><h1>Depot Exceptions</h1><small>West Yard · Afternoon Shift</small></div><small>5 Active Exceptions</small></header>
+<div id="workbench">
+ <div class="column" id="master-column"><section class="panel"><h2>Shift Summary</h2><div class="stats"><div class="stat"><small>Open</small><strong>5</strong></div><div class="stat"><small>At Risk</small><strong>2</strong></div><div class="stat"><small>Resolved</small><strong id="resolved-count">11</strong></div></div></section><section class="panel" id="exceptions-panel"><h2>Exception Queue</h2><div id="check-list"></div></section></div>
+ <div class="column" id="detail-column"><section class="panel" id="detail-panel"><div class="eyebrow">Selected Exception</div><h2 id="identity"></h2><small id="status"></small><p id="summary"></p><label for="draft">Shift Draft</label><input id="draft" placeholder="Record a quick observation"><button id="resolve">Mark Reviewed</button></section></div>
+</div></main>
+<script>
+const exceptions=[
+ {id:'seal',name:'Seal Missing',status:'At Risk',summary:'Trailer 24 · Dock 2',notes:'Awaiting a new seal from the yard supervisor.',events:['13:02 Trailer arrived','13:05 Seal check failed','13:09 Supervisor alerted']},
+ {id:'delay',name:'Delayed Arrival',status:'Open',summary:'Trailer 18 · Gate 4',notes:'Carrier confirmed the updated arrival window.',events:['13:10 Arrival window updated','13:32 Driver confirmed ETA']},
+ {id:'damage',name:'Pallet Damage',status:'At Risk',summary:'Order 240 · Bay 7',notes:'Hold pallet for inspection and replacement packaging.',events:['12:05 Shipment scanned','12:10 Pallet photographed','12:15 Handler assigned','12:19 Inspection opened','12:22 Label replaced','12:24 Supervisor paged','12:29 Damage noted','12:33 Customer notified','12:38 Carrier confirmed','12:45 Claim drafted','12:52 Replacement pallet located','13:03 Hold confirmed','13:19 Quality review complete','13:26 Repack instruction sent','13:34 Replacement wrap arrived','13:38 Awaiting sign-off']},
+ {id:'route',name:'Route Mismatch',status:'Open',summary:'Trailer 03 · Gate 2',notes:'Check destination before reassigning the dispatch.',events:['13:03 Manifest updated','13:10 Route flagged']},
+ {id:'temperature',name:'Temperature Alert',status:'Open',summary:'Trailer 12 · Dock 5',notes:'Verify recent sensor readings.',events:['13:02 Sensor warning','13:18 Temperature stabilized']}
+];
+let selected='seal';const reviewed=new Set();
+function selectException(id){selected=id;const item=exceptions.find(row=>row.id===id);document.querySelector('#identity').textContent=item.name;document.querySelector('#status').textContent=item.status;document.querySelector('#summary').textContent=item.summary;document.querySelector('#resolve').textContent=reviewed.has(id)?'Reviewed':'Mark Reviewed';for(const button of document.querySelectorAll('[data-record]'))button.setAttribute('aria-pressed',String(button.dataset.record===id));}
+for(const item of exceptions){const b=document.createElement('button');b.className='row';b.dataset.record=item.id;b.innerHTML=`<b>${item.name}</b><small>${item.status}</small>`;b.addEventListener('click',()=>selectException(item.id));document.querySelector('#check-list').append(b)}
+document.querySelector('#resolve').addEventListener('click',()=>{if(!reviewed.has(selected)){reviewed.add(selected);document.querySelector('#resolved-count').textContent=11+reviewed.size;selectException(selected)}});
+selectException(selected);
+</script>
+</html>

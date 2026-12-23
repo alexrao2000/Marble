@@ -144,6 +144,45 @@ non-native behavior as well as new additions. It omits any mention of scroll
 position or tabs. Compare its result with the original three conditions on the
 same defective fixture.
 
+### Workspace composition ablation
+
+The release-review and depot-dispatch fixtures request a new component in an
+existing two-column workspace. All runs receive the same product brief, source,
+and pinned excerpt of the existing Marble guide. The composition condition adds
+only the proposed shared-bottom-edge and workspace-allocation guidance. Native
+personal-state access is disabled for this controlled prompt comparison.
+
+```sh
+python3 evaluations/design-reasoning/workspace_composition_study.py \
+  --out .private/design-evaluations/workspace-composition
+```
+
+Use `--verify-only` to rerun browser measurements on saved outputs. Each
+candidate is exercised at desktop, shallow pane, narrow pane, and phone sizes.
+The replay checks the complete new functionality, note retention, access to
+long histories, co-visibility of comparison partners, ordinary state-change
+geometry and page overflow. For side-by-side desktop and pane compositions, a
+common row-ending boundary within 8 CSS pixels and a usable viewport-sized
+workspace are preferred. The responsive stacked layouts have separate checks.
+Inspect actual screenshots for clutter or padding used solely to meet a metric.
+Treat successful partial edits and completed agent sessions separately. Favor
+promotion only when a matched improvement retains working interactions and
+functional access, with no demonstrated regression in the other comparisons.
+
+The `reservation` follow-up adds the pinned explicit sizing and short/long
+state reasoning to the initial composition instruction. Use `--condition
+reservation --receipt` for a short native structured change receipt. The
+independent replay checks both primary selections and secondary-history/note
+states for movement of the same outer workspace boundaries. The receipt mode
+avoids redundant native browser setup; compare execution time separately when
+the output protocol differs.
+
+Use `--repair-from CONDITION STUDY` to run a second pass on that condition's
+retained candidate. The prompt supplies the prior viewport and state
+measurements without pass/fail dispositions; the model independently decides
+what to change. Compare the entire control and guided edit/repair pipelines
+because their first-pass implementations differ.
+
 ## Native skill comparison
 
 Run the same four briefs with the current frozen guide and the two native

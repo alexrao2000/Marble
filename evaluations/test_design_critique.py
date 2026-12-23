@@ -6,6 +6,20 @@ import unittest
 sys.path.insert(0, str(Path(__file__).parent / "design-reasoning"))
 from critique_review import accepted, AXES
 from convention_audit import load_conventions, convention_gate
+from workspace_composition_study import FIXTURES as WORKSPACE_FIXTURES, TASKS as WORKSPACE_TASKS, instructions as workspace_instructions
+
+
+class WorkspaceCompositionStudyTests(unittest.TestCase):
+    def test_matched_prompts_differ_only_by_frozen_composition_guidance(self):
+        delta = '\n' + (WORKSPACE_FIXTURES / 'guidance-composition.md').read_text()
+        reservation_delta = (WORKSPACE_FIXTURES / 'guidance-reservation.md').read_text()
+        for fixture in WORKSPACE_TASKS:
+            with self.subTest(fixture=fixture):
+                control = workspace_instructions('control', fixture)
+                treatment = workspace_instructions('composition', fixture)
+                self.assertNotIn(delta, control)
+                self.assertEqual(treatment.replace(delta, '', 1), control)
+                self.assertEqual(workspace_instructions('reservation', fixture).replace(reservation_delta, '', 1), treatment)
 
 
 class CritiqueGateTests(unittest.TestCase):
